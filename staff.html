@@ -175,6 +175,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <div class="row">
         <input type="search" id="search" placeholder="Search name, athlete ID or code" aria-label="Search athletes" style="flex: 1 1 260px">
         <button class="btn ghost" id="exportBtn" type="button">Download list (CSV)</button>
+        <span class="confirm" id="wipeWrap"><button class="btn danger" id="wipeBtn" type="button">Remove all athletes</button></span>
       </div>
       <div class="tablewrap">
         <table>
@@ -418,10 +419,48 @@ function renderAthletes() {
     else { ch.className = "chip upd"; ch.textContent = "Not opened"; }
     stc.append(ch);
     const p = tr.insertCell(); p.append(a.parentName || ""); if (a.parentEmail) { const s = document.createElement("div"); s.className = "sub"; s.textContent = a.parentEmail; p.append(s); }
-    const act = tr.insertCell(); act.style.textAlign = "right";
+    const act = tr.insertCell(); act.style.textAlign = "right"; act.style.whiteSpace = "nowrap";
     if (a.code) act.append(resetButton(a));
+    act.append(" ", removeButton(a));
   });
 }
+// removes athletes and any placement saved under their codes
+async function removeAthletes(list) {
+  for (let i = 0; i < list.length; i += 200) {
+    const b = writeBatch(db);
+    list.slice(i, i + 200).forEach(a => { b.delete(doc(db, "roster", a.id)); if (a.code) b.delete(doc(db, "placements", a.code)); });
+    await b.commit();
+  }
+  await loadAll();
+}
+function removeButton(a) {
+  const wrap = document.createElement("span"); wrap.className = "confirm";
+  const b = document.createElement("button"); b.className = "btn ghost small"; b.type = "button"; b.textContent = "Remove";
+  b.onclick = () => {
+    wrap.replaceChildren();
+    const yes = document.createElement("button"); yes.className = "btn danger small"; yes.type = "button"; yes.textContent = "Remove " + (a.firstName || "athlete");
+    const no = document.createElement("button"); no.className = "btn ghost small"; no.type = "button"; no.textContent = "Cancel";
+    no.onclick = () => wrap.replaceChildren(b);
+    yes.onclick = async () => { yes.disabled = true; try { await removeAthletes([a]); say("genMsg", `${fullName(a)} removed.`, "ok"); } catch (e) { say("genMsg", "Couldn't remove. Try again.", "err"); yes.disabled = false; } };
+    wrap.append(yes, no);
+  };
+  wrap.append(b); return wrap;
+}
+$("wipeBtn").addEventListener("click", () => {
+  const w = $("wipeWrap"), n = roster.length;
+  if (!n) return say("genMsg", "There are no athletes to remove.", "warn");
+  w.replaceChildren();
+  const t = document.createElement("span"); t.className = "sub"; t.textContent = `Removes all ${n} athletes, their codes and placements. Old cards stop working.`;
+  const yes = document.createElement("button"); yes.className = "btn danger small"; yes.type = "button"; yes.textContent = `Yes, remove all ${n}`;
+  const no = document.createElement("button"); no.className = "btn ghost small"; no.type = "button"; no.textContent = "Cancel";
+  const reset = () => { const b = document.createElement("button"); b.className = "btn danger"; b.id = "wipeBtn"; b.type = "button"; b.textContent = "Remove all athletes"; w.replaceChildren(b); b.addEventListener("click", () => $("wipeBtn").dispatchEvent(new Event("wipe"))); };
+  no.onclick = () => location.reload();
+  yes.onclick = async () => { yes.disabled = true; no.disabled = true; say("genMsg", "Removing…");
+    try { await removeAthletes(roster.slice()); say("genMsg", `Removed ${n} athletes. Upload the new list in Add athletes.`, "ok"); }
+    catch (e) { say("genMsg", "Couldn't remove everyone. Check your internet and try again.", "err"); }
+    no.disabled = false; no.textContent = "Done"; yes.remove(); t.remove(); };
+  w.append(t, yes, no);
+});
 function resetButton(a) {
   const wrap = document.createElement("span"); wrap.className = "confirm";
   const b = document.createElement("button"); b.className = "btn ghost small"; b.type = "button"; b.textContent = "New code";
