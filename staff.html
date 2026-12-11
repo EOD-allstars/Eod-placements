@@ -152,6 +152,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
   <div id="app" hidden>
     <div class="tabs" role="tablist" aria-label="Staff sections">
       <button class="tab" role="tab" id="t-athletes" aria-controls="tab-athletes" aria-selected="true" type="button">Athletes &amp; codes</button>
+      <button class="tab" role="tab" id="t-new" aria-controls="tab-new" aria-selected="false" type="button">New athletes</button>
       <button class="tab" role="tab" id="t-add" aria-controls="tab-add" aria-selected="false" type="button">Add athletes</button>
       <button class="tab" role="tab" id="t-teams" aria-controls="tab-teams" aria-selected="false" type="button">Teams</button>
       <button class="tab" role="tab" id="t-cards" aria-controls="tab-cards" aria-selected="false" type="button">Code cards</button>
@@ -183,10 +184,33 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       </div>
     </section>
 
+    <!-- new athletes -->
+    <section class="panel" id="tab-new" role="tabpanel" aria-labelledby="t-new" hidden>
+      <h2>New athletes</h2>
+      <p class="help">Athletes trying out for the first time. Upload them from the tryout hub (Directors hub, then <b>Pink Reveal: new tryout athletes</b>) in the Add athletes tab, then give them codes and print their cards here.</p>
+      <div class="stats">
+        <div class="stat"><b id="nTotal">0</b><span>New athletes</span></div>
+        <div class="stat"><b id="nCoded">0</b><span>With a code</span></div>
+        <div class="stat"><b id="nNoCode">0</b><span>Need a code</span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="nGen" type="button" disabled>Generate codes</button>
+        <button class="btn ghost" id="nPrint" type="button">Print new athletes' cards (Avery)</button>
+        <p class="msg" id="nMsg" aria-live="polite"></p>
+      </div>
+      <input type="search" id="nSearch" placeholder="Search name, athlete ID or code" aria-label="Search new athletes">
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Athlete</th><th>ID</th><th>Code</th><th>Parent</th><th></th></tr></thead>
+          <tbody id="nRows"><tr><td colspan="5" class="sub">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- add athletes -->
     <section class="panel" id="tab-add" role="tabpanel" aria-labelledby="t-add" hidden>
       <h2>Upload athletes from a spreadsheet</h2>
-      <p class="help">Export a CSV with these columns: <b>Athlete ID, First name, Last name, Parent name, Parent email, Parent phone</b>. Use the same athlete IDs as the tryout hub. Uploading again updates details and never changes a code.</p>
+      <p class="help">Export a CSV with these columns: <b>Athlete ID, First name, Last name, Parent name, Parent email, Parent phone</b>, plus an optional <b>Athlete type</b> column (New or Current). The tryout hub's Pink Reveal exports include it. Use the same athlete IDs as the tryout hub. Uploading again updates details and never changes a code.</p>
       <div class="row">
         <button class="btn ghost" id="templateBtn" type="button">Download template</button>
         <label for="csvFile" class="btn ghost" style="flex-direction: row; font: 800 14px var(--display); letter-spacing: normal; text-transform: none">Choose CSV file<input id="csvFile" type="file" accept=".csv,text/csv" hidden></label>
@@ -195,7 +219,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <div id="preview" class="stack" hidden>
         <p class="msg" id="previewSum"></p>
         <div class="tablewrap">
-          <table><thead><tr><th></th><th>Athlete</th><th>ID</th><th>Parent</th><th>Email</th></tr></thead><tbody id="previewRows"></tbody></table>
+          <table><thead><tr><th></th><th>Athlete</th><th>ID</th><th>Type</th><th>Parent</th><th>Email</th></tr></thead><tbody id="previewRows"></tbody></table>
         </div>
         <div class="row"><button class="btn" id="saveBtn" type="button" disabled>Save athletes</button><p class="msg" id="saveMsg" aria-live="polite"></p></div>
       </div>
@@ -212,6 +236,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
           <label for="oPEmail">Parent email<input id="oPEmail" type="email"></label>
           <label for="oPPhone">Parent phone<input id="oPPhone" type="tel"></label>
         </div>
+        <label class="check" for="oNew"><input type="checkbox" id="oNew" checked> New athlete (trying out for the first time)</label>
         <div class="row"><button class="btn" type="submit">Add and give a code</button><p class="msg" id="oneMsg" aria-live="polite"></p></div>
       </form>
     </section>
@@ -241,8 +266,11 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <p class="help">8 cards per A4 page. Each QR code opens the site with that athlete's code filled in. In the print window, choose "Save as PDF" or print straight away.</p>
       <div class="row">
         <input type="search" id="cardSearch" placeholder="Only print some: search names or IDs" aria-label="Filter cards" style="flex: 1 1 260px">
-        <button class="btn" id="printBtn" type="button">Print cards</button>
+        <button class="btn" id="averyBtn" type="button">Print Avery cards</button>
+        <button class="btn ghost" id="printBtn" type="button">Print plain cards</button>
       </div>
+      <p class="help">Avery cards use the Pink Reveal design on Avery AV936230 business card sheets (10 per A4 sheet). Each sheet of fronts is followed by its sheet of backs, so print double-sided, flipping on the long edge. Do a test page on plain paper first and hold it against a card sheet to check the line-up.</p>
+      <label class="check" for="cardNew"><input type="checkbox" id="cardNew"> New athletes only</label>
       <p class="sub" id="cardCount"></p>
       <div class="sheet" id="sheet"></div>
     </section>
@@ -310,7 +338,7 @@ async function loadAll() {
   placements = new Map(ps.docs.map(d => [d.id, d.data()]));
   const s = await getDoc(doc(db, "settings", "public"));
   if (s.exists()) { const d = s.data(); settings = { releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "" }; }
-  renderAthletes(); renderCards(); renderSettings();
+  renderAthletes(); renderNew(); renderCards(); renderSettings();
 }
 
 // batched writes, 400 at a time
@@ -354,10 +382,9 @@ onAuthStateChanged(auth, async user => {
 });
 
 // ---------- tabs ----------
-const TABS = ["athletes", "add", "teams", "cards", "settings"];
-TABS.forEach(t => $("t-" + t).addEventListener("click", () => {
-  TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("tab-" + u).hidden = u !== t; });
-}));
+const TABS = ["athletes", "new", "add", "teams", "cards", "settings"];
+function openTab(t) { TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("tab-" + u).hidden = u !== t; }); }
+TABS.forEach(t => $("t-" + t).addEventListener("click", () => openTab(t)));
 
 // ---------- athletes list ----------
 function renderAthletes() {
@@ -414,7 +441,7 @@ function resetButton(a) {
         if (pl) { b.set(doc(db, "placements", code), pl); b.delete(doc(db, "placements", old)); }
         await b.commit();
         if (pl) { placements.set(code, pl); placements.delete(old); }
-        a.code = code; renderAthletes(); renderCards(); say("genMsg", `${fullName(a)} has a new code: ${code}`, "ok");
+        a.code = code; renderAthletes(); renderNew(); renderCards(); say("genMsg", `${fullName(a)} has a new code: ${code}`, "ok");
       }
       catch (e) { say("genMsg", "Couldn't save the new code. Try again.", "err"); yes.disabled = false; }
     };
@@ -431,13 +458,103 @@ $("genBtn").addEventListener("click", async () => {
   need.forEach(a => { a._new = uniqueCode(used); ops.push([doc(db, "roster", a.id), { code: a._new, codeCreatedAt: serverTimestamp() }]); });
   try { await commitAll(ops); need.forEach(a => { a.code = a._new; delete a._new; }); say("genMsg", `Done. ${need.length} code${need.length === 1 ? "" : "s"} created.`, "ok"); }
   catch (e) { need.forEach(a => delete a._new); say("genMsg", "Couldn't save the codes. Nothing was changed. Try again.", "err"); }
-  renderAthletes(); renderCards();
+  renderAthletes(); renderNew(); renderCards();
 });
 $("exportBtn").addEventListener("click", () => {
-  const rows = [["Athlete ID", "First name", "Last name", "Code", "Teams", "Status", "Parent name", "Parent email", "Parent phone"]]
-    .concat(roster.map(a => { const pl = a.code ? placements.get(a.code) : null; return [a.id, a.firstName, a.lastName, a.code || "", pl ? (pl.teams || []).join(" / ") : "", pl ? pl.status || "pending" : "", a.parentName || "", a.parentEmail || "", a.parentPhone || ""]; }));
+  const rows = [["Athlete ID", "First name", "Last name", "Code", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Athlete type"]]
+    .concat(roster.map(a => { const pl = a.code ? placements.get(a.code) : null; return [a.id, a.firstName, a.lastName, a.code || "", pl ? (pl.teams || []).join(" / ") : "", pl ? pl.status || "pending" : "", a.parentName || "", a.parentEmail || "", a.parentPhone || "", a.type === "new" ? "New" : a.type === "current" ? "Current" : ""]; }));
   download("eod-athlete-codes.csv", rows.map(r => r.map(csvCell).join(",")).join("\n"));
 });
+
+// ---------- new athletes ----------
+function renderNew() {
+  const all = roster.filter(isNew), coded = all.filter(a => a.code).length;
+  $("nTotal").textContent = all.length; $("nCoded").textContent = coded; $("nNoCode").textContent = all.length - coded;
+  $("nGen").disabled = all.length === coded;
+  $("nGen").textContent = all.length === coded ? (all.length ? "Everyone has a code" : "Generate codes") : `Generate ${all.length - coded} code${all.length - coded === 1 ? "" : "s"}`;
+  const q = $("nSearch").value.trim().toLowerCase();
+  const list = all.filter(a => !q || [fullName(a), a.id, a.code || "", (a.code || "").replace(/-/g, ""), a.parentName || ""].join(" ").toLowerCase().includes(q.replace(/\s+/g, " ")));
+  const tb = $("nRows"); tb.replaceChildren();
+  if (!list.length) { const td = tb.insertRow().insertCell(); td.colSpan = 5; td.className = "sub"; td.textContent = all.length ? "No new athletes match that search." : "No new athletes yet. Upload them in the Add athletes tab with the tryout hub's new tryout athletes export."; return; }
+  list.forEach(a => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = fullName(a);
+    const i = tr.insertCell(); i.textContent = a.id; i.className = "sub";
+    const c = tr.insertCell();
+    if (a.code) { c.textContent = a.code; c.className = "code"; } else { const s = document.createElement("span"); s.className = "chip none"; s.textContent = "No code yet"; c.append(s); }
+    const p = tr.insertCell(); p.append(a.parentName || ""); if (a.parentEmail) { const s = document.createElement("div"); s.className = "sub"; s.textContent = a.parentEmail; p.append(s); }
+    const act = tr.insertCell(); act.style.textAlign = "right"; if (a.code) act.append(resetButton(a));
+  });
+}
+$("nSearch").addEventListener("input", renderNew);
+$("nGen").addEventListener("click", async () => {
+  const need = roster.filter(a => isNew(a) && !a.code);
+  if (!need.length) return;
+  $("nGen").disabled = true; say("nMsg", `Generating ${need.length} codes…`);
+  const used = usedCodes(), ops = [];
+  need.forEach(a => { a._new = uniqueCode(used); ops.push([doc(db, "roster", a.id), { code: a._new, codeCreatedAt: serverTimestamp() }]); });
+  try { await commitAll(ops); need.forEach(a => { a.code = a._new; delete a._new; }); say("nMsg", `Done. ${need.length} code${need.length === 1 ? "" : "s"} created.`, "ok"); }
+  catch (e) { need.forEach(a => delete a._new); say("nMsg", "Couldn't save the codes. Nothing was changed. Try again.", "err"); }
+  renderAthletes(); renderNew(); renderCards();
+});
+$("nPrint").addEventListener("click", () => {
+  const list = roster.filter(a => isNew(a) && a.code);
+  if (!list.length) return say("nMsg", "Generate codes first, then print.", "err");
+  averyPrint(list);
+});
+
+// ---------- Avery AV936230 cards from card-template.html ----------
+// Card 85 x 54 mm with 1.5 mm bleed (88 x 57). A4, 2 across x 5 down: left 15 mm, top 13.5 mm, column pitch 95 mm, row pitch 54 mm.
+// Backs are mirrored left/right for long-edge double-sided printing.
+const AV = { left: 15, top: 13.5, colPitch: 95, rowPitch: 54, bleed: 1.5, cols: 2, rows: 5 };
+let tplCache = null;
+async function loadTemplate() {
+  if (tplCache) return tplCache;
+  const r = await fetch("card-template.html", { cache: "no-cache" });
+  if (!r.ok) throw new Error("card-template.html is missing from the site");
+  const t = await r.text();
+  const style = t.slice(t.indexOf("<style>") + 7, t.indexOf("</style>"));
+  const w = t.indexOf('<div class="wrap">') + '<div class="wrap">'.length, b = t.indexOf('<div class="card back">');
+  let front = t.slice(w, b), back = t.slice(b, t.lastIndexOf("</div></body>"));
+  // the logo image is big: turn it into one shared link instead of copying it into every card
+  const m = front.match(/data:image\/png;base64,[A-Za-z0-9+/=]+/);
+  if (m) { const blob = await (await fetch(m[0])).blob(); front = front.split(m[0]).join(URL.createObjectURL(blob)); }
+  tplCache = { style, front, back };
+  return tplCache;
+}
+const escHtml = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function averyPrint(list) {
+  if (!list.length) return alert("No cards to print. Check the athletes have codes.");
+  const win = window.open("", "_blank");
+  if (!win) return alert("Your browser blocked the print window. Allow pop-ups for this site and try again.");
+  win.document.write("<p style='font:16px sans-serif;padding:20px'>Making " + list.length + " cards…</p>");
+  let tpl;
+  try { tpl = await loadTemplate(); } catch (e) { win.document.body.innerHTML = "<p style='font:16px sans-serif;padding:20px'>Couldn't load the card design. Make sure card-template.html is uploaded to the site.</p>"; return; }
+  const per = AV.cols * AV.rows, scale = (88 * 96 / 25.4) / 316.8;
+  const pos = (k, mirror) => { let c = k % AV.cols; const r = Math.floor(k / AV.cols); if (mirror) c = AV.cols - 1 - c;
+    return `left:${(AV.left + c * AV.colPitch - AV.bleed).toFixed(2)}mm;top:${(AV.top + r * AV.rowPitch - AV.bleed).toFixed(2)}mm`; };
+  let pages = "";
+  for (let i = 0; i < list.length; i += per) {
+    const chunk = list.slice(i, i + per);
+    pages += `<section class="page">${chunk.map((a, k) => `<div class="slot" style="${pos(k, false)}">${tpl.front.split("{{ATHLETE_NAME}}").join(escHtml(fullName(a))).split("{{ATHLETE_CODE}}").join(escHtml(a.code))}</div>`).join("")}</section>`;
+    pages += `<section class="page">${chunk.map((a, k) => `<div class="slot" style="${pos(k, true)}">${tpl.back}</div>`).join("")}</section>`;
+  }
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Pink Reveal cards (${list.length})</title><style>${tpl.style}
+@page{size:A4;margin:0}
+html,body{margin:0;padding:0;background:#888}
+.page{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;margin:0 auto 8mm;break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto}
+.slot{position:absolute;width:88mm;height:57mm;overflow:hidden}
+.slot>.card{transform:scale(${scale.toFixed(5)});transform-origin:0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{html,body{background:#fff}.page{margin:0}}
+</style></head><body>${pages}<script>
+(async()=>{try{await document.fonts.ready}catch(e){}
+document.querySelectorAll('.nm').forEach(n=>{n.style.whiteSpace='nowrap';let f=22;while(n.scrollWidth>n.clientWidth+1&&f>12){f-=1;n.style.fontSize=f+'px';n.style.letterSpacing=(f/22*1.4).toFixed(2)+'px'}});
+await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+setTimeout(()=>window.print(),300)})();
+<\/script></body></html>`;
+  win.document.open(); win.document.write(html); win.document.close();
+}
 
 // ---------- CSV ----------
 function parseCSV(text) {
@@ -459,7 +576,9 @@ function download(name, text) {
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 const HEAD = { id: ["athleteid", "id", "athlete"], firstName: ["firstname", "first"], lastName: ["lastname", "last", "surname"],
-  parentName: ["parentname", "parent", "guardian", "guardianname"], parentEmail: ["parentemail", "email", "guardianemail"], parentPhone: ["parentphone", "phone", "mobile", "guardianphone"] };
+  parentName: ["parentname", "parent", "guardian", "guardianname"], parentEmail: ["parentemail", "email", "guardianemail"], parentPhone: ["parentphone", "phone", "mobile", "guardianphone"], type: ["athletetype", "type", "newathlete", "category"] };
+const typeOf = v => /new|try/i.test(v || "") ? "new" : /current|return|existing/i.test(v || "") ? "current" : "";
+const isNew = a => a.type === "new";
 let pending = [];
 function buildPreview(text) {
   const rows = parseCSV(text);
@@ -467,12 +586,12 @@ function buildPreview(text) {
   const head = rows[0].map(h => h.toLowerCase().replace(/[^a-z]/g, ""));
   const col = {}; Object.entries(HEAD).forEach(([k, names]) => { col[k] = head.findIndex(h => names.includes(h)); });
   const hasHeader = col.id >= 0 && col.firstName >= 0;
-  if (!hasHeader) { Object.assign(col, { id: 0, firstName: 1, lastName: 2, parentName: 3, parentEmail: 4, parentPhone: 5 }); }
+  if (!hasHeader) { Object.assign(col, { id: 0, firstName: 1, lastName: 2, parentName: 3, parentEmail: 4, parentPhone: 5, type: 6 }); }
   const body = hasHeader ? rows.slice(1) : rows;
   const existing = new Map(roster.map(a => [a.id, a])), seen = new Map();
   pending = body.map(r => {
     const g = k => (col[k] >= 0 ? r[col[k]] || "" : "");
-    const a = { id: g("id").replace(/\//g, "-"), firstName: g("firstName"), lastName: g("lastName"), parentName: g("parentName"), parentEmail: g("parentEmail"), parentPhone: g("parentPhone") };
+    const a = { id: g("id").replace(/\//g, "-"), firstName: g("firstName"), lastName: g("lastName"), parentName: g("parentName"), parentEmail: g("parentEmail"), parentPhone: g("parentPhone"), type: typeOf(g("type")) };
     a.problem = !a.id ? "Missing athlete ID" : !a.firstName ? "Missing first name" : seen.has(a.id) ? "Duplicate athlete ID" : "";
     if (a.id) seen.set(a.id, (seen.get(a.id) || 0) + 1);
     a.status = a.problem ? "bad" : existing.has(a.id) ? "upd" : "new";
@@ -489,16 +608,17 @@ function buildPreview(text) {
     const s = tr.insertCell(); const chip = document.createElement("span"); chip.className = "chip " + a.status; chip.textContent = a.problem || (a.status === "new" ? "New" : "Update"); s.append(chip);
     tr.insertCell().textContent = `${a.firstName} ${a.lastName}`.trim();
     tr.insertCell().textContent = a.id;
+    tr.insertCell().textContent = a.type === "new" ? "New" : a.type === "current" ? "Current" : "";
     tr.insertCell().textContent = a.parentName;
     tr.insertCell().textContent = a.parentEmail;
   });
 }
 $("csvText").addEventListener("input", () => buildPreview($("csvText").value));
 $("csvFile").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; const t = await f.text(); $("csvText").value = t; buildPreview(t); });
-$("templateBtn").addEventListener("click", () => download("eod-athletes-template.csv", "Athlete ID,First name,Last name,Parent name,Parent email,Parent phone\n"));
+$("templateBtn").addEventListener("click", () => download("eod-athletes-template.csv", "Athlete ID,First name,Last name,Parent name,Parent email,Parent phone,Athlete type\n"));
 $("saveBtn").addEventListener("click", async () => {
   $("saveBtn").disabled = true; say("saveMsg", "Saving…");
-  const ops = pending.map(a => [doc(db, "roster", a.id), { firstName: a.firstName, lastName: a.lastName, parentName: a.parentName, parentEmail: a.parentEmail, parentPhone: a.parentPhone, updatedAt: serverTimestamp() }]);
+  const ops = pending.map(a => [doc(db, "roster", a.id), { firstName: a.firstName, lastName: a.lastName, parentName: a.parentName, parentEmail: a.parentEmail, parentPhone: a.parentPhone, ...(a.type ? { type: a.type } : {}), updatedAt: serverTimestamp() }]);
   try {
     await commitAll(ops); await loadAll();
     say("saveMsg", `Saved ${pending.length} athlete${pending.length === 1 ? "" : "s"}. Go to Athletes & codes to generate their codes.`, "ok");
@@ -508,7 +628,7 @@ $("saveBtn").addEventListener("click", async () => {
 $("oneForm").addEventListener("submit", async e => {
   e.preventDefault();
   const a = { id: $("oId").value.trim().replace(/\//g, "-"), firstName: $("oFirst").value.trim(), lastName: $("oLast").value.trim(),
-    parentName: $("oPName").value.trim(), parentEmail: $("oPEmail").value.trim(), parentPhone: $("oPPhone").value.trim() };
+    parentName: $("oPName").value.trim(), parentEmail: $("oPEmail").value.trim(), parentPhone: $("oPPhone").value.trim(), type: $("oNew").checked ? "new" : "current" };
   if (!a.id || !a.firstName) return say("oneMsg", "Athlete ID and first name are needed.", "err");
   const ex = roster.find(r => r.id === a.id);
   const code = ex && ex.code ? ex.code : uniqueCode(usedCodes());
@@ -663,7 +783,8 @@ function qrSvg(text) {
 }
 function renderCards() {
   const q = $("cardSearch").value.trim().toLowerCase();
-  const list = roster.filter(a => a.code && (!q || `${fullName(a)} ${a.id}`.toLowerCase().includes(q)));
+  const newOnly = $("cardNew").checked;
+  const list = roster.filter(a => a.code && (!newOnly || isNew(a)) && (!q || `${fullName(a)} ${a.id}`.toLowerCase().includes(q)));
   $("cardCount").textContent = `${list.length} card${list.length === 1 ? "" : "s"} · ${Math.ceil(list.length / 8)} page${Math.ceil(list.length / 8) === 1 ? "" : "s"}` + (roster.some(a => !a.code) ? " · some athletes don't have a code yet" : "");
   const sheet = $("sheet"); sheet.replaceChildren();
   const short = SITE.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -683,6 +804,11 @@ function renderCards() {
   });
 }
 $("cardSearch").addEventListener("input", renderCards);
+$("averyBtn").addEventListener("click", () => {
+  const q = $("cardSearch").value.trim().toLowerCase(), newOnly = $("cardNew").checked;
+  averyPrint(roster.filter(a => a.code && (!newOnly || isNew(a)) && (!q || `${fullName(a)} ${a.id}`.toLowerCase().includes(q))));
+});
+$("cardNew").addEventListener("change", renderCards);
 $("printBtn").addEventListener("click", () => window.print());
 
 // ---------- settings ----------
