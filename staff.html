@@ -156,7 +156,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <button class="tab" role="tab" id="t-add" aria-controls="tab-add" aria-selected="false" type="button">Add athletes</button>
       <button class="tab" role="tab" id="t-teams" aria-controls="tab-teams" aria-selected="false" type="button">Teams</button>
       <button class="tab" role="tab" id="t-cards" aria-controls="tab-cards" aria-selected="false" type="button">Code cards</button>
-      <button class="tab" role="tab" id="t-settings" aria-controls="tab-settings" aria-selected="false" type="button">Decision day</button>
+      <button class="tab" role="tab" id="t-settings" aria-controls="tab-settings" aria-selected="false" type="button">The Pink Reveal</button>
     </div>
 
     <!-- athletes -->
@@ -245,7 +245,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
     <!-- teams -->
     <section class="panel" id="tab-teams" role="tabpanel" aria-labelledby="t-teams" hidden>
       <h2>Upload team placements</h2>
-      <p class="help">Upload a CSV with <b>Athlete ID</b> and <b>Team 1, Team 2, Team 3</b> columns. Names are optional. Athletes need to be in the athlete list with a code first. Team names must match the site's team list. Placements stay locked until the Decision Day time. Uploading again updates teams and keeps every code and every family's response.</p>
+      <p class="help">Upload a CSV with <b>Athlete ID</b> and <b>Team 1, Team 2, Team 3</b> columns. Names are optional. Athletes need to be in the athlete list with a code first. Team names must match the site's team list. Placements stay locked until the The Pink Reveal time. Uploading again updates teams and keeps every code and every family's response.</p>
       <div class="row">
         <button class="btn ghost" id="tTemplate" type="button">Download template</button>
         <label for="tFile" class="btn ghost" style="flex-direction: row; font: 800 14px var(--display); letter-spacing: normal; text-transform: none">Choose CSV file<input id="tFile" type="file" accept=".csv,text/csv" hidden></label>
@@ -278,14 +278,14 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
 
     <!-- settings -->
     <section class="panel" id="tab-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
-      <h2>Decision day</h2>
-      <p class="help">Placements stay locked until this exact time, checked against Google's clock, not anyone's phone. The countdown and the code cards use it too.</p>
+      <h2>The Pink Reveal</h2>
+      <p class="help">Placements stay locked until this exact time, checked against Google's clock, not anyone's phone. With no date set, reveals stay locked and families see "Countdown will begin soon".</p>
       <form id="setForm" class="stack" novalidate>
         <div class="grid2">
           <label for="releaseAt">Reveals open (Sydney time)<input id="releaseAt" type="datetime-local" required></label>
           <label for="confirmBy">Families confirm by<input id="confirmBy" type="text" placeholder="e.g. Friday 20 November"></label>
         </div>
-        <div class="row"><button class="btn" type="submit">Save</button><p class="msg" id="setMsg" aria-live="polite"></p></div>
+        <div class="row"><button class="btn" type="submit">Save and start countdown</button><button class="btn ghost" type="button" id="clearDate">No date yet (keep locked)</button><p class="msg" id="setMsg" aria-live="polite"></p></div>
       </form>
     </section>
   </div>
@@ -296,7 +296,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, getDoc, setDoc, writeBatch, serverTimestamp, Timestamp, query, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, writeBatch, serverTimestamp, Timestamp, query, limit, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyBz7Tjw7siXLx7cnCIZXhLzxy2YNI7ICxY",
@@ -807,7 +807,7 @@ $("tPublish").addEventListener("click", async () => {
   });
   try {
     await commitAll(ops); await loadAll();
-    say("tMsg", `Published ${pendingTeams.length} placement${pendingTeams.length === 1 ? "" : "s"}. They stay locked until the Decision Day time.`, "ok");
+    say("tMsg", `Published ${pendingTeams.length} placement${pendingTeams.length === 1 ? "" : "s"}. They stay locked until The Pink Reveal time.`, "ok");
   } catch (e) { say("tMsg", "Couldn't publish. Nothing was changed. Check your internet and try again.", "err"); syncPublish(); }
 });
 
@@ -831,7 +831,7 @@ function renderCards() {
     const c = document.createElement("div"); c.className = "card";
     const top = document.createElement("div"); top.className = "c-top";
     const logo = document.createElement("img"); logo.src = "eod-logo.png"; logo.alt = "";
-    const tt = document.createElement("div"); const e1 = document.createElement("p"); e1.textContent = "2027 Team Reveals"; const st = document.createElement("strong"); st.textContent = "Decision Day"; tt.append(e1, st);
+    const tt = document.createElement("div"); const e1 = document.createElement("p"); e1.textContent = "2027 Team Reveals"; const st = document.createElement("strong"); st.textContent = "The Pink Reveal"; tt.append(e1, st);
     top.append(logo, tt);
     const nm = document.createElement("p"); nm.className = "c-name"; nm.textContent = fullName(a);
     const cd = document.createElement("p"); cd.className = "c-code"; cd.textContent = a.code;
@@ -864,7 +864,8 @@ function fromSydney(v) {
 function renderSettings() {
   if (settings.releaseAt) $("releaseAt").value = sydneyInputValue(settings.releaseAt);
   $("confirmBy").value = settings.confirmBy;
-  say("setMsg", settings.releaseAt ? `Reveals open ${whenText()}.` : "No date set yet.", settings.releaseAt ? "ok" : "warn");
+  if (!settings.releaseAt) $("releaseAt").value = "";
+  say("setMsg", settings.releaseAt ? (settings.releaseAt <= new Date() ? `Reveals are OPEN (since ${whenText()}).` : `Countdown running. Reveals open ${whenText()}.`) : "No date set. Reveals are locked and families see \"Countdown will begin soon\".", settings.releaseAt && settings.releaseAt > new Date() ? "ok" : "warn");
 }
 $("setForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -874,6 +875,14 @@ $("setForm").addEventListener("submit", async e => {
   try {
     await setDoc(doc(db, "settings", "public"), { releaseAt: Timestamp.fromDate(when), confirmBy: $("confirmBy").value.trim(), updatedAt: serverTimestamp() }, { merge: true });
     settings = { releaseAt: when, confirmBy: $("confirmBy").value.trim() };
+    renderSettings(); renderCards();
+  } catch (err) { say("setMsg", "Couldn't save. Try again.", "err"); }
+});
+$("clearDate").addEventListener("click", async () => {
+  if (!confirm("Remove the date? Reveals stay locked and families see \"Countdown will begin soon\".")) return;
+  try {
+    await setDoc(doc(db, "settings", "public"), { releaseAt: deleteField(), updatedAt: serverTimestamp() }, { merge: true });
+    settings = { ...settings, releaseAt: null };
     renderSettings(); renderCards();
   } catch (err) { say("setMsg", "Couldn't save. Try again.", "err"); }
 });

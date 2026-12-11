@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08070A">
-<title>EOD Decision Day</title>
+<title>EOD · The Pink Reveal</title>
 <meta name="description" content="EOD Allstars 2027 team reveals. Enter your athlete code to see your placement.">
 <link rel="icon" href="eod-logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Michroma&family=Montserrat:wght@500;600;700;800;900&family=Yellowtail&family=Pinyon+Script&display=swap">
@@ -111,6 +111,9 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
   font-size: clamp(40px, 11.5vw, 110px); line-height: .92; filter: drop-shadow(0 0 30px rgba(255,79,168,.5)); max-width: 100%; }
 .gate-title span { background: linear-gradient(180deg, #FFFFFF 0%, #FFE0F0 45%, #FF4FA8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .gate-title span:last-child { background: linear-gradient(180deg, #FFFFFF 0%, #DCD7E0 48%, #FFFFFF 52%, #8E8A94 100%); -webkit-background-clip: text; background-clip: text; }
+.soon { margin: 6px 0 0; font-family: var(--wide); font-weight: 900; text-transform: uppercase; letter-spacing: .06em; font-size: clamp(18px, 4.6vw, 30px); color: var(--pink); text-align: center; animation: soonPulse 2.4s ease-in-out infinite; }
+@keyframes soonPulse { 50% { opacity: .55; } }
+.count[hidden] { display: none !important; }
 .count { display: flex; align-items: flex-start; justify-content: center; gap: clamp(4px, 1.6vw, 12px); margin-top: 4px; width: min(100%, 460px); }
 .count i { font-style: normal; font-family: var(--wide); font-size: clamp(20px, 5vw, 36px); color: var(--pink); padding-top: .35em; opacity: .7; }
 .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; max-width: 96px; padding: 12px 4px 10px;
@@ -646,8 +649,8 @@ button:disabled { opacity: .6; cursor: default; }
   <section class="scene on" id="gate">
     <img class="eod gate-logo" data-logo="e" alt="EOD Allstars">
     <p class="eyebrow">2027 Team Reveals</p>
-    <h1 class="gate-title"><span>Decision</span> <span>Day</span></h1>
-    <div class="count" role="timer" aria-live="off" aria-label="Time until decision day">
+    <h1 class="gate-title"><span>The Pink</span> <span>Reveal</span></h1>
+    <div class="count" role="timer" aria-live="off" aria-label="Time until The Pink Reveal">
       <div class="cell"><b id="cd-d">00</b><span>Days</span></div>
       <i aria-hidden="true">:</i>
       <div class="cell"><b id="cd-h">00</b><span>Hours</span></div>
@@ -656,6 +659,7 @@ button:disabled { opacity: .6; cursor: default; }
       <i aria-hidden="true">:</i>
       <div class="cell"><b id="cd-s">00</b><span>Sec</span></div>
     </div>
+    <p class="soon" id="soon" hidden>Countdown will begin soon</p>
     <p class="gate-date" id="gateDate">&nbsp;</p>
     <form class="code" id="codeForm" autocomplete="off" novalidate>
       <label for="athleteCode">Athlete code</label>
@@ -1434,8 +1438,9 @@ const S = (() => {
     });
   }
 
-  // ---------- decision day ----------
-  const SET = { releaseAt: new Date(CFG.defaultRelease), confirmBy: "" };
+  // ---------- the pink reveal ----------
+  // No date until staff set one. With no date, reveals stay locked and the page says the countdown will begin soon.
+  const SET = { releaseAt: null, confirmBy: "" };
   // EOD is the built-in staff demo. Every other code is looked up in Firestore.
   const DEMO = {
     EOD: { demo: true, firstName: "Mia", lastName: "Thompson", teams: ["Pink Kitties", "Tiny Diamonds", "Open Premier", "Notorious"], status: "pending" }
@@ -1447,10 +1452,14 @@ const S = (() => {
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
   const fmtDay = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" });
   const fmtTime = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", hour: "numeric", minute: "2-digit" });
-  const releaseLabel = () => `${fmtDay.format(SET.releaseAt)} · ${fmtTime.format(SET.releaseAt).replace(" ", "")}`;
-  const live = () => Date.now() >= SET.releaseAt.getTime();
+  const releaseLabel = () => SET.releaseAt ? `${fmtDay.format(SET.releaseAt)} · ${fmtTime.format(SET.releaseAt).replace(" ", "")}` : "soon";
+  const live = () => !!SET.releaseAt && Date.now() >= SET.releaseAt.getTime();
+  const lockedMsg = () => SET.releaseAt ? `Reveals open ${releaseLabel()}. See you then!` : "Reveals are locked until the countdown begins. Keep your card safe!";
   const pad = n => String(n).padStart(2, "0");
   function countdown() {
+    const none = !SET.releaseAt;
+    document.querySelector(".count").hidden = none; $("soon").hidden = !none;
+    if (none) { $("gateDate").textContent = "Date to be announced"; return; }
     let s = Math.max(0, Math.floor((SET.releaseAt - Date.now()) / 1000));
     const d = Math.floor(s / 86400); s -= d * 86400;
     const h = Math.floor(s / 3600); s -= h * 3600;
@@ -1460,7 +1469,7 @@ const S = (() => {
   }
   countdown(); setInterval(countdown, 1000);
   withTimeout(dbReady, 8000).then(d => d.settings()).then(s => {
-    if (s && s.releaseAt) SET.releaseAt = s.releaseAt;
+    SET.releaseAt = (s && s.releaseAt) || null;
     if (s) SET.confirmBy = s.confirmBy;
     countdown();
   }).catch(() => {});
@@ -1483,7 +1492,7 @@ const S = (() => {
     e.preventDefault();
     const code = normCode($("athleteCode").value.trim()), msg = $("codeMsg"), btn = $("enter");
     if (!code) return codeError("Enter the code from your athlete card.");
-        if (!DEMO[code] && !live()) return codeError(`Reveals open ${releaseLabel()}. See you then!`);
+        if (!DEMO[code] && !live()) return codeError(lockedMsg());
     btn.disabled = true; msg.classList.remove("err"); msg.textContent = "Checking your code…";
     let p = null;
     try {
@@ -1492,7 +1501,7 @@ const S = (() => {
     }
     catch (err) { btn.disabled = false; return codeError("We couldn't connect. Check your internet and try again."); }
     btn.disabled = false;
-    if (p && p.locked) return codeError(`Reveals open ${releaseLabel()}. See you then!`);
+    if (p && p.locked) return codeError(lockedMsg());
     if (!p) return codeError("That code doesn't match an athlete. Check your card and try again.");
     if (!Array.isArray(p.teams) || !p.teams.length) return codeError("Your placement isn't ready yet. Please contact the gym.");
     P = p;
