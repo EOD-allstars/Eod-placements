@@ -126,6 +126,27 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
   .card { height: 62mm; }
 }
 </style>
+<style>
+.visits{display:block;width:fit-content;margin:6px auto 14px;padding:9px 16px;border-radius:999px;background:#fde4f1;color:#b0145f;font-weight:700;font-size:14px;text-decoration:none}
+.visits b{font-size:16px}
+</style>
+<script>
+// Reveal page visits from GoatCounter (needs "Allow adding visitor counts on your website" ticked in GoatCounter settings)
+(function(){
+  const GC="https://eod-reveal.goatcounter.com/counter/TOTAL.json";
+  const d=new Date(),today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  function load(){
+    Promise.all([get(GC),get(GC+"?start="+today)]).then(([t,n])=>{
+      const el=document.getElementById("visits");if(!el||!t)return;
+      document.getElementById("vTotal").textContent=t.count||"0";
+      document.getElementById("vToday").textContent=(n&&n.count)||"0";
+      el.hidden=false;
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load);else load();
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -137,6 +158,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
     </div>
     <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn ghost small" id="signOut" type="button">Sign out</button></div>
   </header>
+  <a class="visits" id="visits" href="https://eod-reveal.goatcounter.com" target="_blank" rel="noopener" hidden>👀 <b id="vTotal">–</b> visits to the reveal page · <span id="vToday">–</span> today</a>
 
   <!-- sign in -->
   <section class="panel narrow" id="signin">
