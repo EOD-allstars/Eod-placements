@@ -1492,6 +1492,8 @@ const S = (() => {
     e.preventDefault();
     const code = normCode($("athleteCode").value.trim()), msg = $("codeMsg"), btn = $("enter");
     if (!code) return codeError("Enter the code from your athlete card.");
+    // count code entries in GoatCounter: a total, plus one tally per code so the staff site can show who has tried
+    if (!DEMO[code]) try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "code-entered", title: "Code entered", event: true }); window.goatcounter.count({ path: "code-" + code, title: "Code " + code, event: true }); } catch (_) {}
         if (!DEMO[code] && !live()) return codeError(lockedMsg());
     btn.disabled = true; msg.classList.remove("err"); msg.textContent = "Checking your code…";
     let p = null;

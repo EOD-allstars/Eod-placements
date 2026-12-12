@@ -137,6 +137,8 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
   const d=new Date(),today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
   function load(){
+    const GE="https://eod-reveal.goatcounter.com/counter/code-entered.json";
+    get(GE).then(c=>{const e=document.getElementById("vCodes");if(e)e.textContent=(c&&c.count)||"0"});
     Promise.all([get(GC),get(GC+"?start="+today)]).then(([t,n])=>{
       const el=document.getElementById("visits");if(!el||!t)return;
       document.getElementById("vTotal").textContent=t.count||"0";
@@ -158,7 +160,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
     </div>
     <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn ghost small" id="signOut" type="button">Sign out</button></div>
   </header>
-  <a class="visits" id="visits" href="https://eod-reveal.goatcounter.com" target="_blank" rel="noopener" hidden>👀 <b id="vTotal">–</b> visits to the reveal page · <span id="vToday">–</span> today</a>
+  <a class="visits" id="visits" href="https://eod-reveal.goatcounter.com" target="_blank" rel="noopener" hidden>👀 <b id="vTotal">–</b> visits to the reveal page · <span id="vToday">–</span> today · 🔑 <b id="vCodes">–</b> codes entered by <b id="vFam">–</b> families</a>
 
   <!-- sign in -->
   <section class="panel narrow" id="signin">
@@ -362,6 +364,26 @@ async function loadAll() {
   const s = await getDoc(doc(db, "settings", "public"));
   if (s.exists()) { const d = s.data(); settings = { releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "" }; }
   renderAthletes(); renderNew(); renderCards(); renderSettings();
+  loadEntries();
+}
+// how many times each code has been typed in on the reveal page (from GoatCounter)
+const ENTRIES = new Map();
+async function loadEntries() {
+  const codes = roster.map(a => a.code).filter(Boolean);
+  let i = 0;
+  const next = async () => {
+    while (i < codes.length) {
+      const c = codes[i++];
+      try {
+        const r = await fetch(`https://eod-reveal.goatcounter.com/counter/code-${encodeURIComponent(c)}.json`, { cache: "no-store" });
+        if (r.ok) { const j = await r.json(); const n = parseInt(String(j.count || "0").replace(/[^0-9]/g, ""), 10) || 0; if (n) ENTRIES.set(c, n); }
+      } catch (_) {}
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, next));
+  const fam = ENTRIES.size, el = document.getElementById("vFam");
+  if (el) el.textContent = fam;
+  renderAthletes();
 }
 
 // batched writes, 400 at a time
@@ -440,6 +462,8 @@ function renderAthletes() {
     else if (pl.openedAt) { ch.className = "chip upd"; ch.textContent = "Opened"; }
     else { ch.className = "chip upd"; ch.textContent = "Not opened"; }
     stc.append(ch);
+    const en = a.code ? ENTRIES.get(a.code) : 0;
+    if (en) { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "6px"; k.title = "Times this code was typed in on the reveal page"; k.textContent = `🔑 Entered ${en}×`; stc.append(k); }
     const p = tr.insertCell(); p.append(a.parentName || ""); if (a.parentEmail) { const s = document.createElement("div"); s.className = "sub"; s.textContent = a.parentEmail; p.append(s); }
     const act = tr.insertCell(); act.style.textAlign = "right"; act.style.whiteSpace = "nowrap";
     if (a.code) act.append(resetButton(a));
