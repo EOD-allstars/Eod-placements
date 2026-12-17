@@ -1622,7 +1622,7 @@ const S = (() => {
     $("reqSend").disabled = true; m.className = "dlg-msg"; m.textContent = "Sending…";
     try {
       const d = await withTimeout(dbReady, 8000); await withTimeout(d.requestCode(r), 10000);
-      m.textContent = `Thanks! We'll check the details and email the code to ${r.email}.`;
+      m.textContent = `Thanks! We'll check the details and email the code to ${r.email}. Keep an eye on your junk folder too.`;
       $("reqSend").hidden = true; $("reqForm").querySelectorAll("input").forEach(i => { i.disabled = true; });
       $("reqForm").reset();
     } catch (err) { bad("We couldn't send that. Check your internet and try again."); }
