@@ -856,6 +856,7 @@ button:disabled { opacity: .6; cursor: default; }
       </div>
       <label>Athlete date of birth<input id="rqDob" type="date" required></label>
       <label>Parent email<input id="rqEmail" type="email" autocomplete="email" maxlength="120" required></label>
+      <label>Parent mobile <span style="font-weight:600">(optional, if you'd like it by text)</span><input id="rqPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="04xx xxx xxx"></label>
       <p class="dlg-msg" id="reqMsg" aria-live="polite"></p>
       <button class="btn" id="reqSend" type="submit">Send request</button>
     </form>
@@ -1614,15 +1615,16 @@ const S = (() => {
   $("reqOpen").addEventListener("click", () => { $("reqMsg").textContent = ""; $("reqMsg").className = "dlg-msg"; $("reqSend").hidden = false; $("reqForm").querySelectorAll("input").forEach(i => { i.disabled = false; }); openDlg("reqDlg"); });
   $("reqForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const r = { first: $("rqFirst").value.trim(), last: $("rqLast").value.trim(), dob: $("rqDob").value, email: $("rqEmail").value.trim().toLowerCase() };
+    const r = { first: $("rqFirst").value.trim(), last: $("rqLast").value.trim(), dob: $("rqDob").value, email: $("rqEmail").value.trim().toLowerCase(), phone: $("rqPhone").value.replace(/[^0-9+]/g, "") };
     const m = $("reqMsg"), bad = t => { m.textContent = t; m.className = "dlg-msg err"; };
     if (!r.first || !r.last) return bad("Enter your athlete's first and last name.");
     if (!r.dob) return bad("Enter your athlete's date of birth.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) return bad("Check the email address.");
+    if (r.phone && !/^(\+?61|0)4\d{8}$/.test(r.phone)) return bad("Check the mobile number, e.g. 0412 345 678.");
     $("reqSend").disabled = true; m.className = "dlg-msg"; m.textContent = "Sending…";
     try {
       const d = await withTimeout(dbReady, 8000); await withTimeout(d.requestCode(r), 10000);
-      m.textContent = `Thanks! We'll check the details and email the code to ${r.email}. Keep an eye on your junk folder too.`;
+      m.textContent = r.phone ? `Thanks! We'll check the details and text the code to ${r.phone} or email it to ${r.email}.` : `Thanks! We'll check the details and email the code to ${r.email}. Keep an eye on your junk folder too.`;
       $("reqSend").hidden = true; $("reqForm").querySelectorAll("input").forEach(i => { i.disabled = true; });
       $("reqForm").reset();
     } catch (err) { bad("We couldn't send that. Check your internet and try again."); }

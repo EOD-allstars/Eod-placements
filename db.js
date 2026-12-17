@@ -54,7 +54,7 @@ window.EODdb = {
     await updateDoc(doc(db, "placements", code), { secondInterest: !!on, secondAt: serverTimestamp() });
   },
   async requestCode(r) {
-    await addDoc(collection(db, "requests"), { first: r.first, last: r.last, dob: r.dob, email: r.email, status: "new", at: serverTimestamp() });
+    await addDoc(collection(db, "requests"), { first: r.first, last: r.last, dob: r.dob, email: r.email, ...(r.phone ? { phone: r.phone } : {}), status: "new", at: serverTimestamp() });
   }
 };
 window.dispatchEvent(new Event("eoddb"));

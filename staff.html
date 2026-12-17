@@ -334,7 +334,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <h2>Follow up</h2>
       <p class="help">Athletes with published placements, by where they're up to. Copy the emails or download the list to chase families up.</p>
       <div class="fchips" id="fuChips"></div>
-      <div class="row"><button class="btn ghost" id="fuCopy" type="button">Copy emails</button><button class="btn ghost" id="fuCsv" type="button">Download list (CSV)</button><p class="msg" id="fuMsg" aria-live="polite"></p></div>
+      <div class="row"><button class="btn ghost" id="fuCopy" type="button">Copy emails</button><button class="btn ghost" id="fuCsv" type="button">Download list (CSV)</button><button class="btn ghost" id="fuSms" type="button">Download for ClickSend</button><button class="btn ghost" id="allSms" type="button">ClickSend list: everyone with a code</button><p class="msg" id="fuMsg" aria-live="polite"></p></div>
       <div class="tablewrap">
         <table>
           <thead><tr><th>Athlete</th><th>Teams</th><th>Status</th><th>Parent</th><th>Email</th><th>Phone</th></tr></thead>
@@ -1121,6 +1121,16 @@ async function shareCard(r, a, btn) {
   const u = URL.createObjectURL(f), l = document.createElement("a"); l.href = u; l.download = f.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
   say("rqMsg", "Card saved to your downloads. Attach it to your email.", "ok"); return true;
 }
+// ---------- texts through ClickSend Email-to-SMS ----------
+const SMS_DOMAIN = "sms.clicksend.com";
+const SITE_SHORT = SITE.replace(/^https?:\/\//, "").replace(/\/$/, "");
+function mobileOf(v) {
+  let d = String(v || "").replace(/[^0-9+]/g, "");
+  if (d.startsWith("+61")) d = "0" + d.slice(3); else if (d.startsWith("61") && d.length === 11) d = "0" + d.slice(2);
+  return /^04\d{8}$/.test(d) ? d : "";
+}
+const smsText = a => `EOD Allstars: ${a.firstName || "Your athlete"}'s Pink Reveal code is ${a.code}. Enter it at ${SITE_SHORT} when the countdown ends. No replies please`;
+const smsHref = (phone, a) => `mailto:${phone}@${SMS_DOMAIN}?body=${encodeURIComponent(smsText(a))}`;
 function renderRequests() {
   const open = requests.filter(r => r.status !== "sent").length, cnt = $("rqCnt");
   cnt.hidden = !open; cnt.textContent = open;
@@ -1133,7 +1143,8 @@ function renderRequests() {
     if (r.status === "sent") { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "8px"; k.textContent = "Emailed"; h.append(k); }
     const sb = document.createElement("p"); sb.className = "sub";
     const b1 = document.createElement("b"); b1.textContent = dobText(r.dob); const b2 = document.createElement("b"); b2.textContent = r.email || "";
-    sb.append("Born ", b1, " · ", b2, r.at ? ` · asked ${fmtDay.format(r.at.toDate())} ${fmtTime.format(r.at.toDate())}` : "");
+    const rp = mobileOf(r.phone);
+    sb.append("Born ", b1, " · ", b2, rp ? " · " : "", rp ? (() => { const b3 = document.createElement("b"); b3.textContent = rp; return b3; })() : "", r.at ? ` · asked ${fmtDay.format(r.at.toDate())} ${fmtTime.format(r.at.toDate())}` : "");
     info.append(h, sb);
     const acts = document.createElement("div"); acts.className = "acts";
     const del = document.createElement("button"); del.type = "button"; del.className = "btn small danger"; del.textContent = "Delete";
@@ -1160,6 +1171,14 @@ function renderRequests() {
           sh.addEventListener("click", async () => { sh.disabled = true; const ok = await shareCard(r, a, sh); sh.disabled = false; if (ok) { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} } });
           const ce = document.createElement("button"); ce.type = "button"; ce.className = "btn small ghost"; ce.textContent = "Copy email";
           ce.addEventListener("click", async () => { try { await navigator.clipboard.writeText(r.email); ce.textContent = "Copied ✓"; } catch (e) { ce.textContent = r.email; } });
+          const ph = mobileOf(r.phone) || mobileOf(a.parentPhone);
+          if (ph) {
+            const tx = document.createElement("a"); tx.className = "btn small"; tx.style.textDecoration = "none"; tx.textContent = "Text code";
+            tx.title = `Opens Mail addressed to ${ph}@${SMS_DOMAIN}. Send it from lydia@evolutionofdance.net and ClickSend texts it.`;
+            tx.href = smsHref(ph, a);
+            tx.addEventListener("click", () => { setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 400); });
+            row.append(tx);
+          }
           row.append(em, sh, ce);
         }
         mt.append(row);
@@ -1215,6 +1234,24 @@ $("fuCopy").addEventListener("click", async () => {
   if (!em.length) return say("fuMsg", "No emails in this list.", "warn");
   try { await navigator.clipboard.writeText(em.join(", ")); say("fuMsg", `Copied ${em.length} email${em.length === 1 ? "" : "s"}. Paste them into the BCC line.`, "ok"); }
   catch (e) { say("fuMsg", "Couldn't copy on this device. Use Download list instead.", "err"); }
+});
+// ClickSend upload: map Phone, First name (parent), Custom 1 (athlete), Custom 2 (code)
+function clicksendCsv(list, file) {
+  const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
+  const ok = [], missing = [];
+  list.forEach(a => { const ph = mobileOf(a.parentPhone); if (ph && a.code) ok.push(a); else missing.push(a); });
+  const rows = [["Phone", "First name", "Athlete", "Code"]].concat(ok.map(a => [mobileOf(a.parentPhone), String(a.parentName || "").trim().split(/\s+/)[0] || "there", a.firstName, a.code]));
+  download(file, rows.map(r => r.map(q).join(",")).join("\n") + "\n");
+  if (missing.length) download(file.replace(".csv", "-no-mobile.csv"), [["Athlete ID", "Athlete", "Parent", "Parent email", "Phone on file"]].concat(missing.map(a => [a.id, fullName(a), a.parentName, a.parentEmail, a.parentPhone])).map(r => r.map(q).join(",")).join("\n") + "\n");
+  return { ok: ok.length, missing: missing.length };
+}
+$("fuSms").addEventListener("click", () => {
+  const r = clicksendCsv(fuList(), `eod-clicksend-${fuSel}.csv`);
+  say("fuMsg", `${r.ok} with a mobile.${r.missing ? ` ${r.missing} without a valid mobile are in a second file.` : ""}`, r.ok ? "ok" : "warn");
+});
+$("allSms").addEventListener("click", () => {
+  const r = clicksendCsv(roster.filter(a => a.code), "eod-clicksend-all-codes.csv");
+  say("fuMsg", `${r.ok} with a mobile.${r.missing ? ` ${r.missing} without a valid mobile are in a second file.` : ""}`, r.ok ? "ok" : "warn");
 });
 $("fuCsv").addEventListener("click", () => {
   const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
