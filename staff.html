@@ -1079,9 +1079,47 @@ function matchesFor(r) {
   return { list: roster.filter(a => (nm2(a.lastName) === l && nm2(a.firstName)[0] === f[0]) || (nm2(a.firstName) === f && l && nm2(a.lastName).startsWith(l.slice(0, 3)))).slice(0, 4), exact: false };
 }
 function mailFor(r, a) {
-  const link = `${SITE}?code=${encodeURIComponent(a.code)}`;
-  const body = `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"},\n\nThanks for getting in touch. Here is ${a.firstName || "your athlete"}'s code for The Pink Reveal:\n\n${a.code}\n\nWhen the countdown ends, open this link and the code will be filled in for you:\n${link}\n\nPlease keep this email somewhere safe.\n\nSee you at the reveal!\nEOD Allstars`;
+  const body = `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"},\n\nThanks for getting in touch. Here is ${a.firstName || "your athlete"}'s code for The Pink Reveal:\n\n${a.code}\n\nWhen the countdown ends, go to ${SITE.replace(/^https?:\/\//, "").replace(/\/$/, "")} and enter the code.\n\nPlease keep this email somewhere safe.\n\nSee you at the reveal!\nEOD Allstars`;
   return `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Your EOD Pink Reveal code")}&body=${encodeURIComponent(body)}`;
+}
+// ---------- shareable code card (PNG with QR) ----------
+const CARD_CACHE = new Map();
+let logoImg = null;
+const logoReady = new Promise(res => { const i = new Image(); i.onload = () => { logoImg = i; res(); }; i.onerror = () => res(); i.src = "eod-logo.png"; });
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function cardFile(a) {
+  if (CARD_CACHE.has(a.code)) return CARD_CACHE.get(a.code);
+  const p = (async () => {
+    await logoReady; try { await document.fonts.ready; } catch (e) {}
+    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    x.fillStyle = "#08070A"; x.fillRect(0, 0, W, H);
+    const g = x.createRadialGradient(W / 2, 260, 40, W / 2, 260, 760); g.addColorStop(0, "rgba(255,79,168,.45)"); g.addColorStop(1, "rgba(255,79,168,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(255,79,168,.55)"; x.lineWidth = 4; rr(x, 30, 30, W - 60, H - 60, 48); x.stroke();
+    if (logoImg) { const lw = 230, lh = lw * logoImg.height / logoImg.width; x.drawImage(logoImg, (W - lw) / 2, 80, lw, lh); }
+    x.textAlign = "center"; x.fillStyle = "#F7A8D3"; x.font = "400 26px Michroma, Arial"; x.fillText("2 0 2 7   T E A M   R E V E A L S", W / 2, 345);
+    x.fillStyle = "#FFFFFF"; x.font = "900 88px Montserrat, Arial"; x.fillText("THE PINK REVEAL", W / 2, 445);
+    x.font = "800 52px Montserrat, Arial"; x.fillStyle = "#ECE9EF"; x.fillText(fullName(a), W / 2, 535, W - 140);
+    const q = qrcode(0, "M"); q.addData(`${SITE}?code=${encodeURIComponent(a.code)}`); q.make();
+    const n = q.getModuleCount(), box = 470, bx = (W - box) / 2, by = 580, pad = 34, cell = (box - pad * 2) / n;
+    x.fillStyle = "#FFFFFF"; rr(x, bx, by, box, box, 32); x.fill(); x.fillStyle = "#08070A";
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(Math.floor(bx + pad + k * cell), Math.floor(by + pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+    x.fillStyle = "#FFFFFF"; x.font = "400 54px Michroma, Arial"; x.fillText(a.code, W / 2, 1130);
+    x.fillStyle = "#F7A8D3"; x.font = "700 34px Montserrat, Arial"; x.fillText(SITE.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, 1195);
+    x.fillStyle = "#B3A9B1"; x.font = "600 28px Montserrat, Arial"; x.fillText("Scan the QR code or visit the site when the countdown ends.", W / 2, 1255, W - 120);
+    const blob = await new Promise(res => c.toBlob(res, "image/png"));
+    return new File([blob], `${fullName(a).replace(/[^A-Za-z0-9]+/g, "-")}-Pink-Reveal-code.png`, { type: "image/png" });
+  })();
+  CARD_CACHE.set(a.code, p); return p;
+}
+async function shareCard(r, a, btn) {
+  const f = await cardFile(a);
+  const text = `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"},\n\nHere is ${a.firstName || "your athlete"}'s code for The Pink Reveal: ${a.code}\n\nWhen the countdown ends, scan the QR code or go to ${SITE.replace(/^https?:\/\//, "").replace(/\/$/, "")} and enter the code.\n\nSee you at the reveal!\nEOD Allstars`;
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], text, title: "Your EOD Pink Reveal code" }); return true; }
+    catch (e) { if (e && e.name === "AbortError") return false; }
+  }
+  const u = URL.createObjectURL(f), l = document.createElement("a"); l.href = u; l.download = f.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  say("rqMsg", "Card saved to your downloads. Attach it to your email.", "ok"); return true;
 }
 function renderRequests() {
   const open = requests.filter(r => r.status !== "sent").length, cnt = $("rqCnt");
@@ -1116,7 +1154,13 @@ function renderRequests() {
         if (a.code) {
           const em = document.createElement("a"); em.className = "btn small"; em.textContent = "Email code"; em.href = mailFor(r, a); em.style.textDecoration = "none";
           em.addEventListener("click", () => { setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 400); });
-          row.append(em);
+          cardFile(a);
+          const sh = document.createElement("button"); sh.type = "button"; sh.className = "btn small ghost"; sh.textContent = "Share card";
+          sh.title = "Make a code card with a QR code and send it by Mail, Messages or anything else";
+          sh.addEventListener("click", async () => { sh.disabled = true; const ok = await shareCard(r, a, sh); sh.disabled = false; if (ok) { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} } });
+          const ce = document.createElement("button"); ce.type = "button"; ce.className = "btn small ghost"; ce.textContent = "Copy email";
+          ce.addEventListener("click", async () => { try { await navigator.clipboard.writeText(r.email); ce.textContent = "Copied ✓"; } catch (e) { ce.textContent = r.email; } });
+          row.append(em, sh, ce);
         }
         mt.append(row);
       });
