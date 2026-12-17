@@ -380,6 +380,7 @@ button:disabled { opacity: .6; cursor: default; }
 .replays { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; }
 .linkish { font: 700 13px var(--display); color: var(--chrome); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; }
 .deadline { margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--pink-soft); }
+.deadline.late { color: #FFD27A; }
 .sum-foot { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 26px 0 6px;
   background: linear-gradient(180deg, rgba(8,7,10,0) 0%, rgba(8,7,10,.9) 22%, rgba(8,7,10,.96) 100%); }
 .sum-foot .btn { padding: 13px 22px; }
@@ -387,6 +388,39 @@ button:disabled { opacity: .6; cursor: default; }
 .sum-actions .btn { width: 100%; }
 .sum-actions .ghost { color: var(--chrome); background: rgba(0,0,0,.35); }
 .note { margin: 0; min-height: 1.2em; font-size: 13px; font-weight: 700; text-align: center; color: var(--pink-soft); }
+.req-open { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.second { text-align: center; }
+.second p { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.second p b { color: var(--pink-soft); }
+.second .linkish { font-size: 12.5px; }
+.nextup { background: rgba(20,19,24,.72); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.nextup h3 { margin: 0; font-family: var(--wide); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--pink-soft); font-weight: 400; }
+.nextup ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.nextup li { display: flex; gap: 10px; font-size: 13.5px; color: #FFFFFF; font-weight: 600; }
+.nextup li b { flex: 0 0 auto; min-width: 92px; color: var(--pink-soft); font-weight: 800; }
+.nextup .btn { align-self: flex-start; padding: 9px 16px; font-size: 13px; text-decoration: none; color: var(--chrome); }
+.train-h { margin: 4px 0 0; font-family: var(--wide); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+#enrolLink { text-align: center; text-decoration: none; box-sizing: border-box; width: 100%; }
+.dlg { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dlg-box { position: relative; width: min(100%, 440px); max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: #141318; border: 1px solid rgba(255,79,168,.35); border-radius: 20px; padding: 22px 20px 20px;
+  display: flex; flex-direction: column; gap: 10px; text-align: left; color: #FFFFFF; box-shadow: 0 0 60px rgba(255,79,168,.18); }
+.dlg-box h3 { margin: 0 30px 0 0; font-weight: 900; font-size: 20px; }
+.dlg-box p { margin: 0; font-size: 14px; line-height: 1.5; color: #D6D0D4; }
+.dlg-box .firm { background: rgba(255,79,168,.1); border: 1px solid rgba(255,79,168,.35); border-radius: 12px; padding: 10px 12px; color: #FFFFFF; }
+.dlg-box .firm b { color: var(--pink-soft); }
+.dlg-sub { font-size: 13px !important; color: var(--muted) !important; }
+.dlg-box label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.dlg-box input[type=text], .dlg-box input[type=email], .dlg-box input[type=date] { font: 600 16px var(--display); color: #FFFFFF; background: #08070A; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 11px 12px; min-width: 0; }
+.dlg-box input:focus { outline: 2px solid var(--pink); outline-offset: 1px; }
+.dlg-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.dlg-box label > input { width: 100%; box-sizing: border-box; }
+@media (max-width: 400px) { .dlg-2 { grid-template-columns: 1fr; } }
+.dlg-check { flex-direction: row !important; align-items: center; gap: 10px !important; font-size: 13.5px !important; color: #FFFFFF !important; cursor: pointer; }
+.dlg-check input { width: 20px; height: 20px; accent-color: var(--pink); flex: none; }
+.dlg-msg { min-height: 1.2em; font-size: 13px !important; font-weight: 700; color: var(--pink-soft) !important; }
+.dlg-msg.err { color: #FF8FC5 !important; }
+.dlg-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #FFFFFF; cursor: pointer; font-size: 14px; }
+.dlg .btn { width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   .tension .scene.on, .tension2 .scene.on, .hit .scene.on { animation: none !important; }
@@ -669,6 +703,7 @@ button:disabled { opacity: .6; cursor: default; }
       </div>
       <p class="code-msg" id="codeMsg" aria-live="polite">Your code is on the card you received at tryouts.</p>
     </form>
+    <button class="linkish req-open" id="reqOpen" type="button">Don't have your code? Request it here</button>
   </section>
 
   <section class="scene" id="start" data-start>
@@ -769,6 +804,16 @@ button:disabled { opacity: .6; cursor: default; }
       <p id="sumSub"></p>
     </div>
     <div class="cards" id="cards"></div>
+    <p class="fine" id="trainNote" hidden>Training times are proposed and may change. The final timetable will be confirmed before the season starts.</p>
+    <div class="second" id="second" hidden>
+      <p id="secondState"></p>
+      <button class="linkish" id="secondOpen" type="button">Express interest in a second cheer team</button>
+    </div>
+    <div class="nextup" id="nextUp" hidden>
+      <h3>What's next</h3>
+      <ul id="keyDates"></ul>
+      <a class="btn ghost" id="infoLink" href="#" target="_blank" rel="noopener" hidden>View the 2027 info pack</a>
+    </div>
     <div class="replays">
       <button class="linkish" id="replayCheer" type="button">Replay cheer reveal</button>
       <button class="linkish" id="replayDance" type="button">Replay dance reveal</button>
@@ -777,6 +822,7 @@ button:disabled { opacity: .6; cursor: default; }
       <p class="deadline" id="deadline"></p>
       <div class="sum-actions">
         <button class="btn" id="accept" type="button">Accept my 2027 placements</button>
+        <a class="btn" id="enrolLink" href="#" target="_blank" rel="noopener" hidden>Open the enrolment form</a>
         <button class="btn ghost" id="chat" type="button">I'd like to chat with a coach first</button>
       </div>
       <p class="note" id="note" aria-live="polite"></p>
@@ -798,6 +844,35 @@ button:disabled { opacity: .6; cursor: default; }
     <span id="muteLabel">Sound on</span>
   </button>
   <button class="ctl" id="skip" type="button" hidden>Skip to summary</button>
+
+  <div class="dlg" id="reqDlg" role="dialog" aria-modal="true" aria-labelledby="reqTitle" hidden>
+    <form class="dlg-box" id="reqForm" novalidate>
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="reqTitle">Request your code</h3>
+      <p class="dlg-sub">Enter your athlete's details. Once we've checked them, we'll email the code to you.</p>
+      <div class="dlg-2">
+        <label>Athlete first name<input id="rqFirst" type="text" autocomplete="off" maxlength="60" required></label>
+        <label>Athlete last name<input id="rqLast" type="text" autocomplete="off" maxlength="60" required></label>
+      </div>
+      <label>Athlete date of birth<input id="rqDob" type="date" required></label>
+      <label>Parent email<input id="rqEmail" type="email" autocomplete="email" maxlength="120" required></label>
+      <p class="dlg-msg" id="reqMsg" aria-live="polite"></p>
+      <button class="btn" id="reqSend" type="submit">Send request</button>
+    </form>
+  </div>
+
+  <div class="dlg" id="secDlg" role="dialog" aria-modal="true" aria-labelledby="secTitle" hidden>
+    <form class="dlg-box" id="secForm" novalidate>
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="secTitle">Second cheer team</h3>
+      <p>Once all placements have been accepted, some cheer teams may have positions available. If you'd like your athlete to be considered for a second cheer team, let us know here.</p>
+      <p class="firm"><b>A second team is not guaranteed.</b> Any offer depends on whether an available position suits your athlete's role and ability, and is at the coaches' discretion.</p>
+      <p>If a suitable position becomes available, a coach will contact you.</p>
+      <label class="dlg-check"><input type="checkbox" id="secOk"> I understand a second team is not guaranteed</label>
+      <p class="dlg-msg" id="secMsg" aria-live="polite"></p>
+      <button class="btn" id="secSend" type="submit" disabled>Express interest</button>
+    </form>
+  </div>
 </main>
 
 <script src="teams.js"></script>
@@ -1440,10 +1515,10 @@ const S = (() => {
 
   // ---------- the pink reveal ----------
   // No date until staff set one. With no date, reveals stay locked and the page says the countdown will begin soon.
-  const SET = { releaseAt: null, confirmBy: "" };
+  const SET = { releaseAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", infoUrl: "", keyDates: "", training: {} };
   // EOD is the built-in staff demo. Every other code is looked up in Firestore.
   const DEMO = {
-    EOD: { demo: true, firstName: "Mia", lastName: "Thompson", teams: ["Pink Kitties", "Tiny Diamonds", "Open Premier", "Notorious"], status: "pending" }
+    EOD: { demo: true, firstName: "Mia", lastName: "Thompson", teams: ["Pink Assassins", "Tiny Diamonds", "Open Premier", "Notorious"], status: "pending", secondOk: true }
   };
   const dbReady = new Promise(res => {
     if (window.EODdb) return res(window.EODdb);
@@ -1459,7 +1534,7 @@ const S = (() => {
   function countdown() {
     const none = !SET.releaseAt;
     document.querySelector(".count").hidden = none; $("soon").hidden = !none;
-    if (none) { $("gateDate").textContent = "Date to be announced"; return; }
+    if (none) { $("gateDate").innerHTML = "&nbsp;"; return; }
     let s = Math.max(0, Math.floor((SET.releaseAt - Date.now()) / 1000));
     const d = Math.floor(s / 86400); s -= d * 86400;
     const h = Math.floor(s / 3600); s -= h * 3600;
@@ -1468,11 +1543,16 @@ const S = (() => {
     $("gateDate").textContent = live() ? "Reveals are open now" : releaseLabel();
   }
   countdown(); setInterval(countdown, 1000);
-  withTimeout(dbReady, 8000).then(d => d.settings()).then(s => {
-    SET.releaseAt = (s && s.releaseAt) || null;
-    if (s) SET.confirmBy = s.confirmBy;
-    countdown();
-  }).catch(() => {});
+  withTimeout(dbReady, 8000).then(d => d.settings()).then(s => { if (s) Object.assign(SET, s); if (P) buildSummary(); }).catch(() => {});
+  // The countdown time stays hidden in the database until the countdown start time. Until then, check every 20 seconds.
+  async function checkCountdown() {
+    try {
+      const d = await withTimeout(dbReady, 8000), c = await withTimeout(d.countdown(), 10000);
+      SET.releaseAt = c ? c.releaseAt : null; countdown();
+    } catch (e) {}
+    if (!SET.releaseAt) setTimeout(checkCountdown, 20000);
+  }
+  checkCountdown();
 
   // ---------- athlete code ----------
   function normCode(v) {
@@ -1520,6 +1600,33 @@ const S = (() => {
     S.prefetch(cheerOf().length ? "cheer" : "dance");
     if (cheerOf().length) warm("reel");
     setTimeout(() => { warm("celebrate"); if (danceOf().length) { warm("dance"); S.prefetch("dance"); } }, 4000);
+  });
+
+  // ---------- dialogs ----------
+  const openDlg = id => { $(id).hidden = false; const f = $(id).querySelector("input"); if (f) setTimeout(() => f.focus(), 50); };
+  const closeDlg = id => { $(id).hidden = true; };
+  document.querySelectorAll(".dlg").forEach(d => {
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) closeDlg(d.id); });
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".dlg").forEach(d => { d.hidden = true; }); });
+
+  // ---------- request a code ----------
+  $("reqOpen").addEventListener("click", () => { $("reqMsg").textContent = ""; $("reqMsg").className = "dlg-msg"; $("reqSend").hidden = false; $("reqForm").querySelectorAll("input").forEach(i => { i.disabled = false; }); openDlg("reqDlg"); });
+  $("reqForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const r = { first: $("rqFirst").value.trim(), last: $("rqLast").value.trim(), dob: $("rqDob").value, email: $("rqEmail").value.trim().toLowerCase() };
+    const m = $("reqMsg"), bad = t => { m.textContent = t; m.className = "dlg-msg err"; };
+    if (!r.first || !r.last) return bad("Enter your athlete's first and last name.");
+    if (!r.dob) return bad("Enter your athlete's date of birth.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) return bad("Check the email address.");
+    $("reqSend").disabled = true; m.className = "dlg-msg"; m.textContent = "Sending…";
+    try {
+      const d = await withTimeout(dbReady, 8000); await withTimeout(d.requestCode(r), 10000);
+      m.textContent = `Thanks! We'll check the details and email the code to ${r.email}.`;
+      $("reqSend").hidden = true; $("reqForm").querySelectorAll("input").forEach(i => { i.disabled = true; });
+      $("reqForm").reset();
+    } catch (err) { bad("We couldn't send that. Check your internet and try again."); }
+    $("reqSend").disabled = false;
   });
 
   // waits until the song reaches `sec`
@@ -1613,35 +1720,72 @@ const S = (() => {
     const n = P.teams.length;
     $("sumSub").textContent = n === 1 ? `Your team for the ${SEASON} season.` : `${WORDS[n] || n} teams, one big season.`;
     $("sumTitle").textContent = `Your ${SEASON} placements`;
-    const box = $("cards"); box.replaceChildren();
+    const box = $("cards"); box.replaceChildren(); let anyTrain = false;
     cheerOf().concat(danceOf()).forEach(team => {
       const t = TEAMS[team] || {};
       const card = document.createElement("div"); card.className = "card";
       const tile = document.createElement("div"); tile.className = "tile"; tile.append(logoNode(team));
       const body = document.createElement("div"); body.className = "card-body";
       const kind = document.createElement("p"); kind.className = "kind";
-      kind.textContent = (t.discipline === "dance" ? "Dance" : "Cheer") + (t.level ? " · " + t.level : "");
+      kind.textContent = (t.discipline === "dance" ? "Dance" : "Cheer") + (t.level && !/^\[/.test(t.level) ? " · " + t.level : "");
       const h = document.createElement("h3"); h.textContent = team;
       body.append(kind, h);
-      if (t.training && t.training.length) {
+      const tt = trainingOf(team);
+      if (tt.length) {
+        anyTrain = true;
+        const th = document.createElement("p"); th.className = "train-h"; th.textContent = "Proposed training";
         const tr = document.createElement("p"); tr.className = "train";
-        t.training.forEach(([d, time]) => { const s = document.createElement("span"), b = document.createElement("b"); b.textContent = d; s.append(b, time); tr.append(s); });
-        body.append(tr);
+        tt.forEach(([d, time]) => { const s = document.createElement("span"), b = document.createElement("b"); b.textContent = d; s.append(b, time); tr.append(s); });
+        body.append(th, tr);
       }
       card.append(tile, body); box.append(card);
     });
+    $("trainNote").hidden = !anyTrain;
     $("replayCheer").hidden = !cheerOf().length;
     $("replayDance").hidden = !danceOf().length;
-    $("deadline").textContent = SET.confirmBy ? `Please confirm by ${SET.confirmBy}` : "";
+    // what's next: key dates and the info pack
+    const kd = String(SET.keyDates || "").split("\n").map(l => l.trim()).filter(Boolean), ul = $("keyDates"); ul.replaceChildren();
+    kd.forEach(l => { const li = document.createElement("li"), i = l.indexOf("|"); if (i > 0) { const b = document.createElement("b"); b.textContent = l.slice(0, i).trim(); li.append(b, l.slice(i + 1).trim()); } else li.textContent = l; ul.append(li); });
+    ul.hidden = !kd.length;
+    $("infoLink").hidden = !SET.infoUrl; if (SET.infoUrl) $("infoLink").href = SET.infoUrl;
+    $("nextUp").hidden = !kd.length && !SET.infoUrl;
+    renderSecond();
     renderStatus();
   }
+  // "Mon 4:30–6pm, Thu 5–6:30pm" set on the staff page becomes [["MON","4:30–6pm"],["THU","5–6:30pm"]]
+  function trainingOf(team) {
+    const tr = SET.training || {}, key = Object.keys(tr).find(k => k.toLowerCase().replace(/\s+/g, "") === team.toLowerCase().replace(/\s+/g, ""));
+    if (!key) return [];
+    return String(tr[key]).split(/[,\n]+/).map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(\S+)\s+(.*)$/); return m ? [m[1].toUpperCase().slice(0, 3), m[2]] : ["", x]; });
+  }
+  // enrolment: the date staff pick, and whether it has passed (end of that day in Sydney)
+  const enrolDate = () => { if (!SET.enrolBy) return null; const d = new Date(SET.enrolBy + "T23:59:59+11:00"); return isNaN(d) ? null : d; };
+  const enrolLabel = () => { const d = enrolDate(); return d ? new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" }).format(d) : (SET.confirmBy || ""); };
+  const enrolLate = () => { const d = enrolDate(); return !!d && Date.now() > d.getTime(); };
+  function enrolUrl() {
+    if (!SET.enrolUrl) return "";
+    const f = k => encodeURIComponent(P[k] || "");
+    return SET.enrolUrl.replace(/\{first\}/gi, f("firstName")).replace(/\{last\}/gi, f("lastName")).replace(/\{code\}/gi, encodeURIComponent(P.code || "")).replace(/\{id\}/gi, f("athleteId"));
+  }
+  function renderSecond() {
+    const box = $("second"), on = !!P.secondOk && cheerOf().length > 0;
+    box.hidden = !on; if (!on) return;
+    if (P.secondInterest) {
+      $("secondState").innerHTML = "<b>✓ Second cheer team interest sent.</b> This is not guaranteed. A coach will contact you if a suitable position becomes available.";
+      $("secondOpen").textContent = "Withdraw interest";
+    } else { $("secondState").textContent = ""; $("secondOpen").textContent = "Express interest in a second cheer team"; }
+  }
   function renderStatus(msg) {
-    const a = $("accept"), c = $("chat");
-    a.disabled = false; c.disabled = false; c.hidden = false;
-    a.textContent = `Accept my ${SEASON} placements`; c.textContent = "I'd like to chat with a coach first";
+    const a = $("accept"), c = $("chat"), url = enrolUrl(), el = $("enrolLink"), when = enrolLabel(), late = enrolLate();
+    a.disabled = false; c.disabled = false; c.hidden = false; a.hidden = false; el.hidden = true;
+    a.textContent = url ? `Accept & enrol for ${SEASON}` : `Accept my ${SEASON} placements`; c.textContent = "I'd like to chat with a coach first";
+    $("deadline").textContent = !when ? "" : late ? `Enrolment was due ${when}. Please complete it as soon as possible.` : `Please accept and enrol by ${when}`;
+    $("deadline").classList.toggle("late", late);
     if (P.status === "accepted") {
-      a.disabled = true; a.textContent = "Placements accepted"; c.hidden = true;
-      note.textContent = msg || "You've accepted your placements. Welcome to the team!";
+      c.hidden = true;
+      if (url) { a.hidden = true; el.hidden = false; el.href = url; el.textContent = "Open the enrolment form"; }
+      else { a.disabled = true; a.textContent = "Placements accepted"; }
+      note.textContent = msg || (url ? "Placement accepted. If you haven't finished the enrolment form yet, open it here." : "You've accepted your placements. Welcome to the team!");
     } else if (P.status === "chat") {
       c.disabled = true; c.textContent = "Coach chat requested";
       note.textContent = msg || "A coach will be in touch soon. You can still accept here any time.";
@@ -1685,7 +1829,30 @@ const S = (() => {
   });
   $("replayCheer").addEventListener("click", playCheer);
   $("replayDance").addEventListener("click", playDance);
-  $("accept").addEventListener("click", () => respond("accepted"));
+  $("accept").addEventListener("click", () => {
+    // open the enrolment form straight from the tap so phones don't block it, then save the acceptance
+    const url = enrolUrl();
+    if (url) { const w = window.open(url, "_blank", "noopener"); if (!w) setTimeout(() => { note.textContent = "Tap \"Open the enrolment form\" to finish enrolling."; }, 1200); }
+    respond("accepted");
+  });
+  // ---------- second cheer team ----------
+  $("secondOpen").addEventListener("click", async () => {
+    if (!P.secondInterest) { $("secOk").checked = false; $("secSend").disabled = true; $("secMsg").textContent = ""; openDlg("secDlg"); return; }
+    if (!confirm("Withdraw your interest in a second cheer team?")) return;
+    await saveSecond(false);
+  });
+  $("secOk").addEventListener("change", () => { $("secSend").disabled = !$("secOk").checked; });
+  async function saveSecond(on) {
+    if (P.demo) { P.secondInterest = on; renderSecond(); closeDlg("secDlg"); note.textContent = "Demo only. Nothing was saved."; return true; }
+    try { const d = await withTimeout(dbReady, 8000); await withTimeout(d.second(P.code, on), 10000); P.secondInterest = on; renderSecond(); return true; }
+    catch (e) { return false; }
+  }
+  $("secForm").addEventListener("submit", async e => {
+    e.preventDefault(); if (!$("secOk").checked) return;
+    $("secSend").disabled = true; $("secMsg").textContent = "Saving…";
+    if (await saveSecond(true)) closeDlg("secDlg");
+    else { $("secMsg").textContent = "We couldn't save that. Check your internet and try again."; $("secSend").disabled = false; }
+  });
   $("chat").addEventListener("click", () => respond("chat"));
 })();
 </script>

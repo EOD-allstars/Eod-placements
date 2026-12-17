@@ -1,7 +1,7 @@
 // Family-side database access for the EOD Decision Day site.
 // Families never sign in: knowing a code is what unlocks a placement, and only after release.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const db = getFirestore(initializeApp({
   apiKey: "AIzaSyBz7Tjw7siXLx7cnCIZXhLzxy2YNI7ICxY",
@@ -13,11 +13,26 @@ const db = getFirestore(initializeApp({
 }));
 
 window.EODdb = {
+  // Family info: enrolment link and date, training times, key dates, info pack
   async settings() {
     const s = await getDoc(doc(db, "settings", "public"));
     if (!s.exists()) return null;
     const d = s.data();
-    return { releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "" };
+    return { confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", infoUrl: d.infoUrl || "",
+      keyDates: d.keyDates || "", training: d.training || {} };
+  },
+  // The countdown. The database won't hand this over until the countdown start time, so nobody can see it early.
+  // Returns { releaseAt } once the countdown has started, or null before then.
+  async countdown() {
+    try {
+      const s = await getDoc(doc(db, "settings", "countdown"));
+      if (!s.exists()) return null;
+      const d = s.data();
+      return d.releaseAt ? { releaseAt: d.releaseAt.toDate() } : null;
+    } catch (e) {
+      if (e && e.code === "permission-denied") return null;
+      throw e;
+    }
   },
   // { ...placement } if found, null if the code is wrong, { locked: true } if reveals aren't open yet
   async lookup(code) {
@@ -34,6 +49,12 @@ window.EODdb = {
   },
   async respond(code, status) {
     await updateDoc(doc(db, "placements", code), { status, respondedAt: serverTimestamp() });
+  },
+  async second(code, on) {
+    await updateDoc(doc(db, "placements", code), { secondInterest: !!on, secondAt: serverTimestamp() });
+  },
+  async requestCode(r) {
+    await addDoc(collection(db, "requests"), { first: r.first, last: r.last, dob: r.dob, email: r.email, status: "new", at: serverTimestamp() });
   }
 };
 window.dispatchEvent(new Event("eoddb"));

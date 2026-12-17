@@ -53,7 +53,7 @@ p { margin: 0; }
 .narrow { max-width: 420px; margin: 40px auto 0; }
 
 label { font: 400 10px var(--wide); letter-spacing: .2em; text-transform: uppercase; color: var(--chrome); display: flex; flex-direction: column; gap: 6px; }
-input[type=text], input[type=email], input[type=password], input[type=search], input[type=datetime-local], input[type=tel], textarea {
+input[type=text], input[type=email], input[type=password], input[type=search], input[type=datetime-local], input[type=tel], input[type=date], input[type=url], textarea {
   font: 600 15px var(--display); color: #FFFFFF; background: rgba(0,0,0,.45); border: 1.5px solid rgba(255,255,255,.22); border-radius: 12px; padding: 11px 14px; width: 100%; min-width: 0; letter-spacing: normal; text-transform: none; }
 textarea { min-height: 120px; font: 500 13px/1.5 ui-monospace, Menlo, monospace; resize: vertical; }
 input::placeholder, textarea::placeholder { color: rgba(236,233,239,.35); }
@@ -98,6 +98,25 @@ label.check { flex-direction: row; align-items: center; gap: 10px; font: 700 14p
 label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
 .chip.ok { background: rgba(127,216,166,.15); color: var(--good); }
 .chip.chat { background: rgba(247,168,211,.16); color: var(--pink-soft); }
+.chip.two { background: rgba(255,79,168,.2); color: #FFFFFF; }
+.tab b.cnt { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--pink); color: var(--ink); font-size: 11px; }
+.sec { border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.trgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 8px 14px; }
+.trrow { display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 10px; align-items: center; font-size: 13px; font-weight: 800; }
+.trrow input { padding: 8px 10px; font-size: 13px; }
+.trrow small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); }
+.rq { background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 14px; }
+.rq.sent { opacity: .6; }
+.rq h3 { margin: 0; font-size: 15px; }
+.rq .sub b { color: var(--chrome); }
+.rq .mt { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.rq .mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.rq .mrow .code { flex: 1; }
+.rq .acts { display: flex; gap: 6px; align-items: flex-start; }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchip { font: 800 13px var(--display); padding: 8px 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.25); background: transparent; color: var(--chrome); cursor: pointer; }
+.fchip[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: var(--ink); }
+.fchip b { margin-left: 4px; }
 
 /* code cards: white for printing */
 .sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -181,6 +200,8 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <button class="tab" role="tab" id="t-teams" aria-controls="tab-teams" aria-selected="false" type="button">Teams</button>
       <button class="tab" role="tab" id="t-cards" aria-controls="tab-cards" aria-selected="false" type="button">Code cards</button>
       <button class="tab" role="tab" id="t-settings" aria-controls="tab-settings" aria-selected="false" type="button">The Pink Reveal</button>
+      <button class="tab" role="tab" id="t-requests" aria-controls="tab-requests" aria-selected="false" type="button">Code requests<b class="cnt" id="rqCnt" hidden></b></button>
+      <button class="tab" role="tab" id="t-follow" aria-controls="tab-follow" aria-selected="false" type="button">Follow up</button>
     </div>
 
     <!-- athletes -->
@@ -300,16 +321,56 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <div class="sheet" id="sheet"></div>
     </section>
 
+    <!-- code requests -->
+    <section class="panel" id="tab-requests" role="tabpanel" aria-labelledby="t-requests" hidden>
+      <h2>Code requests</h2>
+      <p class="help">Families who asked for their code on the reveal page. Check the name and date of birth match, then tap <b>Email code</b>. Your email app opens with the code and a message ready to send. Delete requests once they're done, so dates of birth aren't kept.</p>
+      <div class="row"><button class="btn ghost" id="rqReload" type="button">Refresh</button><button class="btn danger" id="rqClear" type="button">Delete all emailed</button><p class="msg" id="rqMsg" aria-live="polite"></p></div>
+      <div class="stack" id="rqList" style="gap:10px"></div>
+    </section>
+
+    <!-- follow up -->
+    <section class="panel" id="tab-follow" role="tabpanel" aria-labelledby="t-follow" hidden>
+      <h2>Follow up</h2>
+      <p class="help">Athletes with published placements, by where they're up to. Copy the emails or download the list to chase families up.</p>
+      <div class="fchips" id="fuChips"></div>
+      <div class="row"><button class="btn ghost" id="fuCopy" type="button">Copy emails</button><button class="btn ghost" id="fuCsv" type="button">Download list (CSV)</button><p class="msg" id="fuMsg" aria-live="polite"></p></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Athlete</th><th>Teams</th><th>Status</th><th>Parent</th><th>Email</th><th>Phone</th></tr></thead>
+          <tbody id="fuRows"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- settings -->
     <section class="panel" id="tab-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
       <h2>The Pink Reveal</h2>
-      <p class="help">Placements stay locked until this exact time, checked against Google's clock, not anyone's phone. With no date set, reveals stay locked and families see "Countdown will begin soon".</p>
+      <p class="help">Placements stay locked until the reveal time, checked against Google's clock, not anyone's phone. Families see "Countdown will begin soon" until the countdown starts. The start time is kept hidden in the database, so nobody can find it early, even by looking at the page code.</p>
       <form id="setForm" class="stack" novalidate>
         <div class="grid2">
+          <label for="startAt">Countdown starts (Sydney time)<input id="startAt" type="datetime-local"></label>
           <label for="releaseAt">Reveals open (Sydney time)<input id="releaseAt" type="datetime-local" required></label>
-          <label for="confirmBy">Families confirm by<input id="confirmBy" type="text" placeholder="e.g. Friday 20 November"></label>
         </div>
-        <div class="row"><button class="btn" type="submit">Save and start countdown</button><button class="btn ghost" type="button" id="clearDate">No date yet (keep locked)</button><p class="msg" id="setMsg" aria-live="polite"></p></div>
+        <p class="help" style="margin-top:-8px">Leave Countdown starts empty to start the countdown as soon as you save.</p>
+        <div class="row"><button class="btn" type="submit">Save times</button><button class="btn ghost" type="button" id="clearDate">No date yet (keep locked)</button><p class="msg" id="setMsg" aria-live="polite"></p></div>
+      </form>
+
+      <form id="famForm" class="sec" novalidate>
+        <h2>Accept &amp; enrol</h2>
+        <p class="help">The accept button becomes <b>Accept &amp; enrol for 2027</b> and opens your enrolment form. Without a link, it's just <b>Accept my 2027 placements</b>. Families can still enrol after the date, but the page tells them it was due.</p>
+        <div class="grid2">
+          <label for="enrolUrl">Enrolment form link (Jotform)<input id="enrolUrl" type="url" placeholder="https://form.jotform.com/..."></label>
+          <label for="enrolBy">Accept &amp; enrol by<input id="enrolBy" type="date"></label>
+        </div>
+        <p class="help" style="margin-top:-6px">To fill in the athlete's name on the form, add <b>{first}</b>, <b>{last}</b>, <b>{code}</b> or <b>{id}</b> to the link. I can set this up once the form is made.</p>
+        <h2 style="margin-top:6px">What's next</h2>
+        <label for="infoUrl">2027 info pack link<input id="infoUrl" type="url" placeholder="https://..."></label>
+        <label for="keyDates">Key dates · one per line, date | what<textarea id="keyDates" style="min-height:96px" placeholder="Sat 17 January | First training&#10;Sun 25 January | Uniform fitting"></textarea></label>
+        <h2 style="margin-top:6px">Proposed training times</h2>
+        <p class="help" style="margin-top:-6px">Shown on each team card as "Proposed training", with a note that times may change. Separate days with commas, e.g. <b>Mon 4:30–6pm, Thu 5–6:30pm</b>. Leave empty to show nothing.</p>
+        <div class="trgrid" id="trGrid"></div>
+        <div class="row"><button class="btn" type="submit">Save family info</button><p class="msg" id="famMsg" aria-live="polite"></p></div>
       </form>
     </section>
   </div>
@@ -320,7 +381,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, getDoc, setDoc, writeBatch, serverTimestamp, Timestamp, query, limit, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp, query, limit, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyBz7Tjw7siXLx7cnCIZXhLzxy2YNI7ICxY",
@@ -351,7 +412,8 @@ function uniqueCode(used) { let c; do { c = randomCode(); } while (used.has(c));
 // ---------- data ----------
 let placements = new Map(); // code -> placement
 let roster = [];          // [{id, firstName, lastName, parentName, parentEmail, parentPhone, code}]
-let settings = { releaseAt: null, confirmBy: "" };
+let settings = { releaseAt: null, startAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", infoUrl: "", keyDates: "", training: {} };
+let requests = [];
 const fullName = a => `${a.firstName || ""} ${a.lastName || ""}`.trim();
 const usedCodes = () => new Set(roster.map(a => a.code).filter(Boolean));
 
@@ -362,8 +424,13 @@ async function loadAll() {
   const ps = await getDocs(collection(db, "placements"));
   placements = new Map(ps.docs.map(d => [d.id, d.data()]));
   const s = await getDoc(doc(db, "settings", "public"));
-  if (s.exists()) { const d = s.data(); settings = { releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "" }; }
-  renderAthletes(); renderNew(); renderCards(); renderSettings();
+  if (s.exists()) { const d = s.data(); settings = { ...settings, releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", infoUrl: d.infoUrl || "", keyDates: d.keyDates || "", training: d.training || {} }; }
+  // the countdown times live in their own document, which families can't read until the countdown starts
+  const c = await getDoc(doc(db, "settings", "countdown"));
+  if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
+  oldRelease = s.exists() && !!s.data().releaseAt;
+  renderAthletes(); renderNew(); renderCards(); renderSettings(); renderFamily(); renderFollow();
+  loadRequests();
   loadEntries();
 }
 // how many times each code has been typed in on the reveal page (from GoatCounter)
@@ -427,7 +494,7 @@ onAuthStateChanged(auth, async user => {
 });
 
 // ---------- tabs ----------
-const TABS = ["athletes", "new", "add", "teams", "cards", "settings"];
+const TABS = ["athletes", "new", "add", "teams", "cards", "settings", "requests", "follow"];
 function openTab(t) { TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("tab-" + u).hidden = u !== t; }); }
 TABS.forEach(t => $("t-" + t).addEventListener("click", () => openTab(t)));
 
@@ -462,13 +529,28 @@ function renderAthletes() {
     else if (pl.openedAt) { ch.className = "chip upd"; ch.textContent = "Opened"; }
     else { ch.className = "chip upd"; ch.textContent = "Not opened"; }
     stc.append(ch);
+    if (pl && pl.secondInterest) { const k = document.createElement("span"); k.className = "chip two"; k.style.marginLeft = "6px"; k.textContent = "Wants 2nd cheer team"; stc.append(k); }
     const en = a.code ? ENTRIES.get(a.code) : 0;
     if (en) { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "6px"; k.title = "Times this code was typed in on the reveal page"; k.textContent = `🔑 Entered ${en}×`; stc.append(k); }
     const p = tr.insertCell(); p.append(a.parentName || ""); if (a.parentEmail) { const s = document.createElement("div"); s.className = "sub"; s.textContent = a.parentEmail; p.append(s); }
     const act = tr.insertCell(); act.style.textAlign = "right"; act.style.whiteSpace = "nowrap";
+    if (pl) act.append(secondButton(a, pl), " ");
     if (a.code) act.append(resetButton(a));
     act.append(" ", removeButton(a));
   });
+}
+// lets this family see "Express interest in a second cheer team" on their summary
+function secondButton(a, pl) {
+  const b = document.createElement("button"); b.type = "button";
+  const set = () => { b.className = "btn small " + (pl.secondOk ? "" : "ghost"); b.textContent = pl.secondOk ? "2nd team option ✓" : "Offer 2nd team"; b.title = pl.secondOk ? "This family can express interest in a second cheer team. Tap to turn off." : "Let this family express interest in a second cheer team"; };
+  set();
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try { await setDoc(doc(db, "placements", a.code), { secondOk: !pl.secondOk }, { merge: true }); pl.secondOk = !pl.secondOk; set(); renderFollow(); }
+    catch (e) { alert("Couldn't save. Check your internet and try again."); }
+    b.disabled = false;
+  });
+  return b;
 }
 // removes athletes and any placement saved under their codes
 async function removeAthletes(list) {
@@ -907,30 +989,194 @@ function fromSydney(v) {
   const shown = new Date(sydneyInputValue(guess) + ":00Z");
   return new Date(guess.getTime() - (shown - guess));
 }
+let oldRelease = false;
+const whenOf = d => `${fmtDay.format(d)} · ${fmtTime.format(d).replace(" ", "")}`;
 function renderSettings() {
-  if (settings.releaseAt) $("releaseAt").value = sydneyInputValue(settings.releaseAt);
-  $("confirmBy").value = settings.confirmBy;
-  if (!settings.releaseAt) $("releaseAt").value = "";
-  say("setMsg", settings.releaseAt ? (settings.releaseAt <= new Date() ? `Reveals are OPEN (since ${whenText()}).` : `Countdown running. Reveals open ${whenText()}.`) : "No date set. Reveals are locked and families see \"Countdown will begin soon\".", settings.releaseAt && settings.releaseAt > new Date() ? "ok" : "warn");
+  $("releaseAt").value = settings.releaseAt ? sydneyInputValue(settings.releaseAt) : "";
+  $("startAt").value = settings.startAt ? sydneyInputValue(settings.startAt) : "";
+  const now = new Date(), r = settings.releaseAt, st = settings.startAt;
+  if (!r) return say("setMsg", "No date set. Reveals are locked and families see \"Countdown will begin soon\".", "warn");
+  if (r <= now) return say("setMsg", `Reveals are OPEN (since ${whenOf(r)}).`, "warn");
+  if (st && st > now) return say("setMsg", `Hidden until ${whenOf(st)}. Then the countdown starts, and reveals open ${whenOf(r)}.`, "ok");
+  say("setMsg", `Countdown running. Reveals open ${whenOf(r)}.`, "ok");
 }
 $("setForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const v = $("releaseAt").value;
+  const v = $("releaseAt").value, sv = $("startAt").value;
   if (!v) return say("setMsg", "Pick the date and time reveals open.", "err");
-  const when = fromSydney(v);
+  const when = fromSydney(v), start = sv ? fromSydney(sv) : null;
+  if (start && start >= when) return say("setMsg", "The countdown has to start before reveals open.", "err");
   try {
-    await setDoc(doc(db, "settings", "public"), { releaseAt: Timestamp.fromDate(when), confirmBy: $("confirmBy").value.trim(), updatedAt: serverTimestamp() }, { merge: true });
-    settings = { releaseAt: when, confirmBy: $("confirmBy").value.trim() };
+    await setDoc(doc(db, "settings", "countdown"), { releaseAt: Timestamp.fromDate(when), startAt: start ? Timestamp.fromDate(start) : deleteField(), updatedAt: serverTimestamp() }, { merge: true });
+    // the reveal time used to live in the public settings, where anyone could read it
+    await setDoc(doc(db, "settings", "public"), { releaseAt: deleteField(), updatedAt: serverTimestamp() }, { merge: true });
+    settings = { ...settings, releaseAt: when, startAt: start }; oldRelease = false;
     renderSettings(); renderCards();
   } catch (err) { say("setMsg", "Couldn't save. Try again.", "err"); }
 });
 $("clearDate").addEventListener("click", async () => {
   if (!confirm("Remove the date? Reveals stay locked and families see \"Countdown will begin soon\".")) return;
   try {
+    await setDoc(doc(db, "settings", "countdown"), { releaseAt: deleteField(), startAt: deleteField(), updatedAt: serverTimestamp() }, { merge: true });
     await setDoc(doc(db, "settings", "public"), { releaseAt: deleteField(), updatedAt: serverTimestamp() }, { merge: true });
-    settings = { ...settings, releaseAt: null };
+    settings = { ...settings, releaseAt: null, startAt: null };
     renderSettings(); renderCards();
   } catch (err) { say("setMsg", "Couldn't save. Try again.", "err"); }
+});
+
+// ---------- family info: enrolment, what's next, training ----------
+function teamNames() {
+  const set = new Set(Object.keys(CFG.teams || {}));
+  placements.forEach(p => (p.teams || []).forEach(t => set.add(t)));
+  Object.keys(settings.training || {}).forEach(t => set.add(t));
+  const ord = Object.keys(CFG.teams || {});
+  return [...set].sort((a, b) => ((ord.indexOf(a) + 1) || 999) - ((ord.indexOf(b) + 1) || 999) || a.localeCompare(b));
+}
+function renderFamily() {
+  $("enrolUrl").value = settings.enrolUrl; $("enrolBy").value = settings.enrolBy; $("infoUrl").value = settings.infoUrl; $("keyDates").value = settings.keyDates;
+  const g = $("trGrid"); g.replaceChildren();
+  teamNames().forEach((t, i) => {
+    const row = document.createElement("label"); row.className = "trrow"; row.style.cssText = "font:800 13px var(--display);letter-spacing:normal;text-transform:none;flex-direction:row";
+    const nm = document.createElement("span"); nm.textContent = t;
+    const n = [...placements.values()].filter(p => (p.teams || []).includes(t)).length;
+    const sm = document.createElement("small"); sm.textContent = n ? `${n} placed` : (CFG.teams[t] ? (CFG.teams[t].discipline === "dance" ? "Dance" : "Cheer") : "Not in team list"); nm.append(sm);
+    const inp = document.createElement("input"); inp.type = "text"; inp.dataset.team = t; inp.value = (settings.training || {})[t] || ""; inp.placeholder = "e.g. Mon 4:30–6pm, Thu 5–6:30pm";
+    row.append(nm, inp); g.append(row);
+  });
+}
+$("famForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const url = $("enrolUrl").value.trim(), info = $("infoUrl").value.trim();
+  const okUrl = u => !u || /^https:\/\/\S+$/i.test(u);
+  if (!okUrl(url)) return say("famMsg", "The enrolment link needs to start with https://", "err");
+  if (!okUrl(info)) return say("famMsg", "The info pack link needs to start with https://", "err");
+  const training = {};
+  $("trGrid").querySelectorAll("input[data-team]").forEach(i => { const v = i.value.trim(); if (v) training[i.dataset.team] = v; });
+  const data = { enrolUrl: url, enrolBy: $("enrolBy").value, infoUrl: info, keyDates: $("keyDates").value.trim(), training };
+  try {
+    // training is replaced as a whole so cleared teams disappear
+    await setDoc(doc(db, "settings", "public"), { training: deleteField() }, { merge: true });
+    await setDoc(doc(db, "settings", "public"), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+    settings = { ...settings, ...data };
+    say("famMsg", "Saved. Families see this straight away.", "ok");
+  } catch (err) { say("famMsg", "Couldn't save. Try again.", "err"); }
+});
+
+// ---------- code requests ----------
+const nm2 = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+const dobText = d => { const m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${+m[3]}/${+m[2]}/${m[1]}` : (d || ""); };
+async function loadRequests() {
+  try {
+    const snap = await getDocs(collection(db, "requests"));
+    requests = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ((b.at && b.at.toMillis()) || 0) - ((a.at && a.at.toMillis()) || 0));
+  } catch (e) { requests = []; say("rqMsg", "Couldn't load requests. Check the database rules have been updated.", "err"); }
+  renderRequests();
+}
+function matchesFor(r) {
+  const f = nm2(r.first), l = nm2(r.last);
+  const exact = roster.filter(a => nm2(a.firstName) === f && nm2(a.lastName) === l);
+  if (exact.length) return { list: exact, exact: true };
+  return { list: roster.filter(a => (nm2(a.lastName) === l && nm2(a.firstName)[0] === f[0]) || (nm2(a.firstName) === f && l && nm2(a.lastName).startsWith(l.slice(0, 3)))).slice(0, 4), exact: false };
+}
+function mailFor(r, a) {
+  const link = `${SITE}?code=${encodeURIComponent(a.code)}`;
+  const body = `Hi,\n\nHere is ${fullName(a)}'s code for The Pink Reveal:\n\n${a.code}\n\nEnter it at ${SITE} or tap this link to fill it in for you:\n${link}\n\nKeep it safe. Reveals open at the end of the countdown.\n\nEOD Allstars`;
+  return `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Your EOD Pink Reveal code")}&body=${encodeURIComponent(body)}`;
+}
+function renderRequests() {
+  const open = requests.filter(r => r.status !== "sent").length, cnt = $("rqCnt");
+  cnt.hidden = !open; cnt.textContent = open;
+  const box = $("rqList"); box.replaceChildren();
+  if (!requests.length) { const p = document.createElement("p"); p.className = "sub"; p.textContent = "No code requests."; box.append(p); return; }
+  requests.forEach(r => {
+    const c = document.createElement("div"); c.className = "rq" + (r.status === "sent" ? " sent" : "");
+    const info = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = `${r.first || ""} ${r.last || ""}`.trim();
+    if (r.status === "sent") { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "8px"; k.textContent = "Emailed"; h.append(k); }
+    const sb = document.createElement("p"); sb.className = "sub";
+    const b1 = document.createElement("b"); b1.textContent = dobText(r.dob); const b2 = document.createElement("b"); b2.textContent = r.email || "";
+    sb.append("Born ", b1, " · ", b2, r.at ? ` · asked ${fmtDay.format(r.at.toDate())} ${fmtTime.format(r.at.toDate())}` : "");
+    info.append(h, sb);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const del = document.createElement("button"); del.type = "button"; del.className = "btn small danger"; del.textContent = "Delete";
+    del.addEventListener("click", async () => { if (!confirm(`Delete the request for ${h.firstChild.textContent}?`)) return; try { await deleteDoc(doc(db, "requests", r.id)); requests = requests.filter(x => x !== r); renderRequests(); } catch (e) { alert("Couldn't delete. Try again."); } });
+    acts.append(del);
+    const mt = document.createElement("div"); mt.className = "mt";
+    const m = matchesFor(r);
+    if (!m.list.length) { const p = document.createElement("p"); p.className = "sub bad-text"; p.textContent = "No athlete with this name. Search the Athletes & codes list, or check with the family."; mt.append(p); }
+    else {
+      if (!m.exact) { const p = document.createElement("p"); p.className = "sub"; p.style.color = "var(--warn)"; p.textContent = "No exact name match. Closest athletes:"; mt.append(p); }
+      m.list.forEach(a => {
+        const row = document.createElement("div"); row.className = "mrow";
+        const nm = document.createElement("b"); nm.textContent = fullName(a);
+        const cd = document.createElement("span"); cd.className = "code"; cd.textContent = a.code || "No code yet";
+        const pe = document.createElement("span"); pe.className = "sub"; pe.textContent = a.parentEmail ? `On file: ${a.parentEmail}` : "No email on file";
+        if (a.parentEmail && nm2(a.parentEmail) === nm2(r.email)) pe.innerHTML = '<span class="chip ok">Email matches our records</span>';
+        row.append(nm, cd, pe);
+        if (a.code) {
+          const em = document.createElement("a"); em.className = "btn small"; em.textContent = "Email code"; em.href = mailFor(r, a); em.style.textDecoration = "none";
+          em.addEventListener("click", () => { setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 400); });
+          row.append(em);
+        }
+        mt.append(row);
+      });
+    }
+    c.append(info, acts, mt); box.append(c);
+  });
+}
+$("rqReload").addEventListener("click", () => { say("rqMsg", ""); loadRequests(); });
+$("rqClear").addEventListener("click", async () => {
+  const done = requests.filter(r => r.status === "sent");
+  if (!done.length) return say("rqMsg", "Nothing emailed yet.", "warn");
+  if (!confirm(`Delete ${done.length} emailed request${done.length === 1 ? "" : "s"}?`)) return;
+  try { const b = writeBatch(db); done.forEach(r => b.delete(doc(db, "requests", r.id))); await b.commit(); requests = requests.filter(r => r.status !== "sent"); renderRequests(); say("rqMsg", "Deleted.", "ok"); }
+  catch (e) { say("rqMsg", "Couldn't delete. Try again.", "err"); }
+});
+
+// ---------- follow up ----------
+const FU = [
+  ["notopen", "Not opened", p => !p.openedAt && p.status !== "accepted" && p.status !== "chat"],
+  ["opened", "Opened, no answer", p => p.openedAt && (!p.status || p.status === "pending")],
+  ["chat", "Wants a chat", p => p.status === "chat"],
+  ["accepted", "Accepted", p => p.status === "accepted"],
+  ["second", "2nd cheer team interest", p => !!p.secondInterest]
+];
+let fuSel = "notopen";
+function fuList() {
+  const f = FU.find(x => x[0] === fuSel)[2];
+  return roster.filter(a => a.code && placements.has(a.code) && f(placements.get(a.code)));
+}
+function renderFollow() {
+  const ch = $("fuChips"); ch.replaceChildren();
+  FU.forEach(([k, n, f]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "fchip"; b.setAttribute("aria-pressed", String(k === fuSel));
+    const c = roster.filter(a => a.code && placements.has(a.code) && f(placements.get(a.code))).length;
+    const cb = document.createElement("b"); cb.textContent = c; b.append(n, cb);
+    b.addEventListener("click", () => { fuSel = k; renderFollow(); }); ch.append(b);
+  });
+  const tb = $("fuRows"); tb.replaceChildren(); const list = fuList();
+  if (!list.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 6; td.className = "sub"; td.textContent = placements.size ? "No one here." : "No placements published yet."; return; }
+  list.forEach(a => {
+    const p = placements.get(a.code), tr = tb.insertRow();
+    tr.insertCell().textContent = fullName(a);
+    const t = tr.insertCell(); t.textContent = (p.teams || []).join(", "); t.className = "sub";
+    tr.insertCell().textContent = p.status === "accepted" ? "Accepted" : p.status === "chat" ? "Wants a chat" : p.openedAt ? "Opened" : "Not opened";
+    tr.insertCell().textContent = a.parentName || "";
+    tr.insertCell().textContent = a.parentEmail || "";
+    tr.insertCell().textContent = a.parentPhone || "";
+  });
+}
+$("fuCopy").addEventListener("click", async () => {
+  const em = [...new Set(fuList().map(a => (a.parentEmail || "").trim()).filter(Boolean))];
+  if (!em.length) return say("fuMsg", "No emails in this list.", "warn");
+  try { await navigator.clipboard.writeText(em.join(", ")); say("fuMsg", `Copied ${em.length} email${em.length === 1 ? "" : "s"}. Paste them into the BCC line.`, "ok"); }
+  catch (e) { say("fuMsg", "Couldn't copy on this device. Use Download list instead.", "err"); }
+});
+$("fuCsv").addEventListener("click", () => {
+  const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
+  const name = FU.find(x => x[0] === fuSel)[1];
+  const rows = [["Athlete ID", "First name", "Last name", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Code"]].concat(fuList().map(a => { const p = placements.get(a.code); return [a.id, a.firstName, a.lastName, (p.teams || []).join(" / "), name, a.parentName, a.parentEmail, a.parentPhone, a.code]; }));
+  download(`eod-follow-up-${fuSel}.csv`, rows.map(r => r.map(q).join(",")).join("\n") + "\n");
 });
 </script>
 </body>
