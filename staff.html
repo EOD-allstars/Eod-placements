@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>EOD Placements Staff</title>
 <link rel="icon" href="eod-logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Montserrat:wght@500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Michroma&family=Montserrat:wght@500;600;700;800;900&display=swap">
 <style>
 /* Layout: one working column. Header, tab row, then the active panel. Dark EOD look on screen, white cards on paper. */
 :root {
@@ -1087,29 +1087,51 @@ const CARD_CACHE = new Map();
 let logoImg = null;
 const logoReady = new Promise(res => { const i = new Image(); i.onload = () => { logoImg = i; res(); }; i.onerror = () => res(); i.src = "eod-logo.png"; });
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+let cardBg = null, cardSky = null;
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+const cardBgReady = Promise.all([loadImg("card-bg.jpg"), loadImg("card-sky.jpg")]).then(([b, k]) => { cardBg = b; cardSky = k; });
+function fitFont(x, txt, weight, size, family, maxW, min) { let f = size; do { x.font = `${weight} ${f}px ${family}`; if (x.measureText(txt).width <= maxW) break; f -= 2; } while (f > min); return f; }
 function cardFile(a) {
   if (CARD_CACHE.has(a.code)) return CARD_CACHE.get(a.code);
   const p = (async () => {
-    await logoReady; try { await document.fonts.ready; } catch (e) {}
-    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
-    x.fillStyle = "#08070A"; x.fillRect(0, 0, W, H);
-    const g = x.createRadialGradient(W / 2, 260, 40, W / 2, 260, 760); g.addColorStop(0, "rgba(255,79,168,.45)"); g.addColorStop(1, "rgba(255,79,168,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.strokeStyle = "rgba(255,79,168,.55)"; x.lineWidth = 4; rr(x, 30, 30, W - 60, H - 60, 48); x.stroke();
-    if (logoImg) { const lw = 230, lh = lw * logoImg.height / logoImg.width; x.drawImage(logoImg, (W - lw) / 2, 80, lw, lh); }
-    x.textAlign = "center"; x.fillStyle = "#F7A8D3"; x.font = "400 26px Michroma, Arial"; x.fillText("2 0 2 7   T E A M   R E V E A L S", W / 2, 345);
-    x.fillStyle = "#FFFFFF"; x.font = "900 88px Montserrat, Arial"; x.fillText("THE PINK REVEAL", W / 2, 445);
-    x.font = "800 52px Montserrat, Arial"; x.fillStyle = "#ECE9EF"; x.fillText(fullName(a), W / 2, 535, W - 140);
+    await cardBgReady;
+    try { await Promise.all([document.fonts.load("110px Anton"), document.fonts.load("70px Michroma"), document.fonts.load("700 40px Montserrat")]); } catch (e) {}
+    // the printed card (1585 x 1030), with a QR panel underneath
+    const W = 1585, CH = 1030, PH = 760, H = CH + PH, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    x.fillStyle = "#050306"; x.fillRect(0, 0, W, H);
+    if (cardBg) {
+      x.drawImage(cardBg, 0, 0, W, CH);
+      // panel: the card's sky (no logo or words) mirrored downwards, darkened so the QR stands out
+      if (cardSky) { x.save(); x.translate(0, CH * 2); x.scale(1, -1); x.drawImage(cardSky, 0, 0, W, CH); x.restore(); }
+      const g = x.createLinearGradient(0, CH, 0, H); g.addColorStop(0, "rgba(5,3,6,0)"); g.addColorStop(.3, "rgba(5,3,6,.45)"); g.addColorStop(1, "rgba(5,3,6,.6)"); x.fillStyle = g; x.fillRect(0, CH, W, PH);
+    }
+    x.textAlign = "center"; x.textBaseline = "middle";
+    // name
+    const name = fullName(a).toUpperCase();
+    x.fillStyle = "#FFFFFF"; if ("letterSpacing" in x) x.letterSpacing = "7px";
+    fitFont(x, name, 400, 110, "Anton, Impact, Arial", 1440, 50); x.fillText(name, W / 2, 642);
+    // code in its glowing box
+    if ("letterSpacing" in x) x.letterSpacing = "6px";
+    fitFont(x, a.code, 400, 70, "Michroma, Arial", 1300, 40);
+    const tw = x.measureText(a.code).width, bw = tw + 130, bh = 138, bx = (W - bw) / 2, by = 727;
+    x.save(); x.shadowColor = "rgba(255,46,147,.9)"; x.shadowBlur = 30; x.fillStyle = "rgba(10,6,12,.6)"; rr(x, bx, by, bw, bh, 25); x.fill();
+    x.lineWidth = 7.5; x.strokeStyle = "#FF5FAE"; x.stroke(); x.restore();
+    x.fillStyle = "#FFFFFF"; x.strokeStyle = "#FFFFFF"; x.lineWidth = 2.2; x.fillText(a.code, W / 2 + 3, by + bh / 2 + 4); x.strokeText(a.code, W / 2 + 3, by + bh / 2 + 4);
+    // QR panel
     const q = qrcode(0, "M"); q.addData(`${SITE}?code=${encodeURIComponent(a.code)}`); q.make();
-    const n = q.getModuleCount(), box = 470, bx = (W - box) / 2, by = 580, pad = 34, cell = (box - pad * 2) / n;
-    x.fillStyle = "#FFFFFF"; rr(x, bx, by, box, box, 32); x.fill(); x.fillStyle = "#08070A";
-    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(Math.floor(bx + pad + k * cell), Math.floor(by + pad + r * cell), Math.ceil(cell), Math.ceil(cell));
-    x.fillStyle = "#FFFFFF"; x.font = "400 54px Michroma, Arial"; x.fillText(a.code, W / 2, 1130);
-    x.fillStyle = "#F7A8D3"; x.font = "700 34px Montserrat, Arial"; x.fillText(SITE.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, 1195);
-    x.fillStyle = "#B3A9B1"; x.font = "600 28px Montserrat, Arial"; x.fillText("Scan the QR code or visit the site when the countdown ends.", W / 2, 1255, W - 120);
-    // small JPG (720 x 900, about 70 KB) so it fits a picture text (ClickSend MMS limit 250 KB) and the QR still scans
-    const o = document.createElement("canvas"); o.width = 720; o.height = 900; const ox = o.getContext("2d"); ox.imageSmoothingQuality = "high"; ox.drawImage(c, 0, 0, 720, 900);
+    const n = q.getModuleCount(), box = 470, qx = (W - box) / 2, qy = CH + 60, pad = 30, cell = (box - pad * 2) / n;
+    x.save(); x.shadowColor = "rgba(255,46,147,.75)"; x.shadowBlur = 50; x.fillStyle = "#FFFFFF"; rr(x, qx, qy, box, box, 36); x.fill(); x.restore();
+    x.lineWidth = 9; x.strokeStyle = "#FF2E93"; rr(x, qx, qy, box, box, 36); x.stroke();
+    x.fillStyle = "#08070A";
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(Math.floor(qx + pad + k * cell), Math.floor(qy + pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+    if ("letterSpacing" in x) x.letterSpacing = "12px";
+    x.save(); x.shadowColor = "rgba(255,46,147,.9)"; x.shadowBlur = 24; x.fillStyle = "#FFFFFF"; x.font = "400 58px Anton, Impact, Arial"; x.fillText("SCAN WHEN THE COUNTDOWN ENDS", W / 2, CH + 615); x.restore();
+    if ("letterSpacing" in x) x.letterSpacing = "0px";
+    x.fillStyle = "#F7A8D3"; x.font = "700 40px Montserrat, Arial"; x.fillText(SITE.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, CH + 690);
+    // small JPG (900 wide, under 250 KB) so it sends as a picture text and the QR still scans
+    const ow = 900, oh = Math.round(H * ow / W), o = document.createElement("canvas"); o.width = ow; o.height = oh; const ox = o.getContext("2d"); ox.imageSmoothingQuality = "high"; ox.drawImage(c, 0, 0, ow, oh);
     const blob = await new Promise(res => o.toBlob(res, "image/jpeg", 0.85));
-    const file = new File([blob], `${fullName(a).replace(/[^A-Za-z0-9]+/g, "-")}-Pink-Reveal-code.jpg`, { type: "image/jpeg" });
+    const file = new File([blob], `${fullName(a).replace(/[^A-Za-z0-9]+/g, "-")}-Pink-Reveal-card.jpg`, { type: "image/jpeg" });
     // phones only paste PNG pictures from the clipboard into Messages
     file.png = await new Promise(res => o.toBlob(res, "image/png"));
     return file;
@@ -1118,7 +1140,7 @@ function cardFile(a) {
 }
 async function shareCard(r, a, btn) {
   const f = await cardFile(a);
-  const text = `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"},\n\nHere is ${a.firstName || "your athlete"}'s code for The Pink Reveal: ${a.code}\n\nWhen the countdown ends, scan the QR code or go to ${SITE.replace(/^https?:\/\//, "").replace(/\/$/, "")} and enter the code.\n\nSee you at the reveal!\nEOD Allstars`;
+  const text = `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"}, here is ${a.firstName || "your athlete"}'s card for The Pink Reveal. Their code is on the card.\n\nWhen the countdown ends, scan the QR code on the card or tap this link and their code fills in for them:\n${SITE}?code=${encodeURIComponent(a.code)}\n\nPlease do not reply to this message.\nEOD Allstars`;
   if (navigator.canShare && navigator.canShare({ files: [f] })) {
     try { await navigator.share({ files: [f], text, title: "Your EOD Pink Reveal code" }); return true; }
     catch (e) { if (e && e.name === "AbortError") return false; }
@@ -1128,7 +1150,7 @@ async function shareCard(r, a, btn) {
 }
 // ---------- text from Lydia's own phone, with the card picture ----------
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const phoneText = (r, a) => `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"}, here is ${a.firstName || "your athlete"}'s code for The Pink Reveal: ${a.code}\n\nWhen the countdown ends, scan the QR code on the card or tap ${SITE}?code=${encodeURIComponent(a.code)}\n\nEOD Allstars`;
+const phoneText = (r, a) => `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"}, here is ${a.firstName || "your athlete"}'s card for The Pink Reveal. Their code is on the card.\n\nWhen the countdown ends, scan the QR code on the card or tap this link and their code fills in for them:\n${SITE}?code=${encodeURIComponent(a.code)}\n\nPlease do not reply to this message.\nEOD Allstars`;
 const phoneHref = (ph, r, a) => `sms:${ph}${IS_IOS ? "&" : "?"}body=${encodeURIComponent(phoneText(r, a))}`;
 async function textFromPhone(ph, r, a) {
   let copied = false;
