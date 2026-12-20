@@ -1545,14 +1545,22 @@ const S = (() => {
   }
   countdown(); setInterval(countdown, 1000);
   withTimeout(dbReady, 8000).then(d => d.settings()).then(s => { if (s) Object.assign(SET, s); if (P) buildSummary(); }).catch(() => {});
-  // The countdown time stays hidden in the database until the countdown start time. Until then, check every 20 seconds.
+  // The countdown time stays hidden in the database until the countdown start time.
+  // Until then, check once a minute, but only while the page is on screen, so phones left open in a bag don't use up the free database allowance.
+  let cdTimer = null, cdBusy = false;
   async function checkCountdown() {
+    clearTimeout(cdTimer); cdTimer = null;
+    if (SET.releaseAt || cdBusy) return;
+    if (document.visibilityState === "hidden") return;
+    cdBusy = true;
     try {
       const d = await withTimeout(dbReady, 8000), c = await withTimeout(d.countdown(), 10000);
       SET.releaseAt = c ? c.releaseAt : null; countdown();
     } catch (e) {}
-    if (!SET.releaseAt) setTimeout(checkCountdown, 20000);
+    cdBusy = false;
+    if (!SET.releaseAt) cdTimer = setTimeout(checkCountdown, 60000);
   }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !SET.releaseAt && !cdTimer) checkCountdown(); });
   checkCountdown();
 
   // ---------- athlete code ----------
@@ -1588,6 +1596,7 @@ const S = (() => {
     if (!p) return codeError("That code doesn't match an athlete. Check your card and try again.");
     if (!Array.isArray(p.teams) || !p.teams.length) return codeError("Your placement isn't ready yet. Please contact the gym.");
     P = p;
+    if (window.EOD_TEAM) P.teams = P.teams.map(window.EOD_TEAM);
     msg.textContent = "Code accepted.";
     $("athleteCode").blur();
     $("startName").textContent = `${P.firstName || ""} ${P.lastName || ""}`.trim();

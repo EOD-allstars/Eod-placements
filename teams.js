@@ -5,6 +5,7 @@
     discipline  "cheer" or "dance"
     level       shown on the family's summary card, e.g. "Level 3" or "Jazz"
     logo        a logo file in the repo, or null to show the team name in chrome text
+    aliases     other names the spreadsheet may use for this team (optional)
     tall        true for logos that are taller than they are wide
     training    [day, time] pairs shown on the summary card
 
@@ -18,22 +19,31 @@ window.EOD_CONFIG = {
   defaultRelease: "2026-11-13T19:00:00+11:00",
 
   teams: {
-    "Sparkle":         { discipline: "cheer", level: "[Level]", logo: null, training: [["SAT", "9:00–10:00am"]] },
-    "Baby Boss Girls": { discipline: "cheer", level: "[Level]", logo: null, training: [["MON", "4:00–5:00pm"]] },
-    "Tiny Diamonds":   { discipline: "cheer", level: "[Level]", logo: "tiny-diamonds.png", training: [["TUE", "4:00–5:30pm"], ["THU", "4:00–5:30pm"]] },
-    "Lil Leopards":    { discipline: "cheer", level: "[Level]", logo: null, training: [["MON", "4:00–5:30pm"], ["WED", "4:00–5:30pm"]] },
-    "Savage Katz":     { discipline: "cheer", level: "[Level]", logo: null, training: [["TUE", "5:30–7:00pm"], ["THU", "5:30–7:00pm"]] },
-    "Cheetahs":        { discipline: "cheer", level: "[Level]", logo: null, training: [["MON", "5:30–7:00pm"], ["WED", "5:30–7:00pm"]] },
-    "IBK":             { discipline: "cheer", level: "[Level]", logo: null, training: [["TUE", "7:00–9:00pm"], ["FRI", "5:00–7:00pm"]] },
-    "Lady Lynx":       { discipline: "cheer", level: "[Level]", logo: null, training: [["MON", "7:00–9:00pm"], ["WED", "7:00–9:00pm"]] },
-    "Pink Kitties":    { discipline: "cheer", level: "[Level]", logo: "pink-kitties.png", training: [["MON", "5:00–7:00pm"], ["WED", "5:00–7:00pm"]] },
-    "Miss Purrrfect":  { discipline: "cheer", level: "[Level]", logo: null, training: [["THU", "7:00–9:00pm"]] },
-    "Pink Assassins":  { discipline: "cheer", level: "[Level]", logo: null, training: [["TUE", "7:00–9:00pm"], ["THU", "7:00–9:00pm"]] },
-    "Claw Katz":       { discipline: "cheer", level: "[Level]", logo: null, training: [["WED", "5:30–7:30pm"], ["FRI", "4:00–6:00pm"]] },
-    "Lady Diamonds":   { discipline: "cheer", level: "[Level]", logo: null, training: [["MON", "7:00–9:00pm"], ["FRI", "6:00–8:00pm"]] },
-    "Pink Panthers":   { discipline: "cheer", level: "[Level]", logo: null, training: [["WED", "7:00–9:00pm"], ["FRI", "5:00–7:00pm"]] },
+    "Sparkle":            { discipline: "cheer", level: "[Level]", logo: "sparkle.webp", training: [] },
+    "Baby Boss Girls":    { discipline: "cheer", level: "[Level]", logo: "baby-boss-girls.webp", training: [] },
+    "Tiny Diamonds":      { discipline: "cheer", level: "[Level]", logo: "tiny-diamonds.webp", training: [] },
+    "Lil Leopards":       { discipline: "cheer", level: "[Level]", logo: "lil-leopards.webp", training: [] },
+    "Cheetahz":           { discipline: "cheer", level: "[Level]", logo: "cheetahz.webp", aliases: ["Cheetahs"], training: [] },
+    "Itty Bitty Kittens": { discipline: "cheer", level: "[Level]", logo: "itty-bitty-kittens.webp", aliases: ["IBK"], training: [] },
+    "Boujee Katz":        { discipline: "cheer", level: "[Level]", logo: "boujee-katz.webp", training: [] },
+    "Lady Lynx":          { discipline: "cheer", level: "[Level]", logo: "lady-lynx.webp", training: [] },
+    "Miss Purrrfect":     { discipline: "cheer", level: "[Level]", logo: "miss-purrrfect.webp", aliases: ["Miss Purrfect", "Miss Perfect"], training: [] },
+    "Pink Assassins":     { discipline: "cheer", level: "[Level]", logo: "pink-assassins.webp", training: [] },
+    "Claw Katz":          { discipline: "cheer", level: "[Level]", logo: "claw-katz.webp", training: [] },
+    "LD":                 { discipline: "cheer", level: "[Level]", logo: "ld.webp", aliases: ["Lady Diamonds"], training: [] },
+    "Pink Couture":       { discipline: "cheer", level: "[Level]", logo: "pink-couture.webp", training: [] },
+    "Pink Panthers":      { discipline: "cheer", level: "[Level]", logo: "pink-panthers.webp", training: [] },
+    "Pink Poison":        { discipline: "cheer", level: "[Level]", logo: "pink-poison.webp", training: [] },
 
-    "Open Premier":    { discipline: "dance", level: "[Style]", logo: "open-premier.png", training: [["TUE", "7:00–9:00pm"]] },
-    "Notorious":       { discipline: "dance", level: "[Style]", logo: "notorious.png", tall: true, training: [["THU", "6:00–8:00pm"]] }
+    "Open Premier":       { discipline: "dance", level: "[Style]", logo: "open-premier.png", training: [["TUE", "7:00–9:00pm"]] },
+    "Notorious":          { discipline: "dance", level: "[Style]", logo: "notorious.png", tall: true, training: [["THU", "6:00–8:00pm"]] }
   }
 };
+
+// Let the site find a team by any of its other names too (e.g. "IBK" -> "Itty Bitty Kittens").
+(function () {
+  const T = window.EOD_CONFIG.teams, n = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const map = {};
+  Object.keys(T).forEach(k => { map[n(k)] = k; (T[k].aliases || []).forEach(a => { map[n(a)] = k; }); });
+  window.EOD_TEAM = name => map[n(name)] || name;
+})();
