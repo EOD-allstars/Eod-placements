@@ -810,7 +810,7 @@ $("oneForm").addEventListener("submit", async e => {
 // ---------- teams ----------
 const CFG = window.EOD_CONFIG || { season: 2027, teams: {} };
 const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-const TEAM_KEYS = new Map(Object.keys(CFG.teams).map(n => [norm(n), n]));
+const TEAM_KEYS = new Map(Object.keys(CFG.teams).flatMap(n => [[norm(n), n], ...((CFG.teams[n].aliases || []).map(x => [norm(x), n]))]));
 const TEAM_ORDER = Object.keys(CFG.teams);
 let pendingTeams = [];
 
