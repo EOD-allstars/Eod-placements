@@ -222,6 +222,9 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 .team-name { margin: 0; font-family: var(--wide); font-size: clamp(14px, 3vw, 18px); letter-spacing: .24em; text-transform: uppercase; color: var(--pink-soft); opacity: 0; transition: opacity .5s ease .8s; }
 .dance .team-name { color: var(--silver); }
+.team-div { margin: 6px 0 0; font-family: var(--wide); font-size: clamp(12px, 2.4vw, 15px); letter-spacing: .3em; text-transform: uppercase; color: #fff; opacity: 0; transform: translateY(8px); transition: opacity .7s ease .5s, transform .7s ease .5s; }
+.team-div:empty { display: none; }
+#rv.landed .team-div { opacity: .92; transform: none; }
 .scene.on .team-name { opacity: 1; }
 .duo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(4px, 2vw, 18px); width: min(100%, 820px); }
 .duo img, .duo .logo-text { width: var(--w, 46%); height: auto; opacity: 0; transform: scale(.3); filter: drop-shadow(0 10px 26px rgba(0,0,0,.6)); }
@@ -606,6 +609,7 @@ button:disabled { opacity: .6; cursor: default; }
   .logo-wrap.tall { width: min(60vw, 46vh, 620px); }
   .logo-text { font-size: min(10vw, 16vh); }
   .team-name { font-size: clamp(16px, 2.8vh, 32px); }
+  .team-div { font-size: clamp(14px, 2.2vh, 26px); }
 
   /* all teams screen */
   .duo { width: min(100%, 1500px); }
@@ -765,6 +769,7 @@ button:disabled { opacity: .6; cursor: default; }
       <p class="cmini" id="rvMini"></p>
       <div class="logo-wrap" id="rvLogo"></div>
       <p class="team-name" id="rvName"></p>
+      <p class="team-div" id="rvDiv"></p>
     </div>
   </section>
 
@@ -1421,6 +1426,7 @@ const S = (() => {
     // logo scene, prepared now and shown once the words are sucked away
     $("rvMini").textContent = `Congratulations, ${P.firstName}`;
     $("rvName").textContent = team;
+    $("rvDiv").textContent = divisionOf(team);
     const w = $("rvLogo"), rays = document.createElement("div"), ri = document.createElement("i"), im = document.createElement("img");
     rays.className = "rays"; rays.setAttribute("aria-hidden", "true"); rays.append(ri);
     im.className = "rv-img"; im.alt = team; im.src = entry.src;
@@ -1516,7 +1522,7 @@ const S = (() => {
 
   // ---------- the pink reveal ----------
   // No date until staff set one. With no date, reveals stay locked and the page says the countdown will begin soon.
-  const SET = { releaseAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", infoUrl: "", keyDates: "", training: {} };
+  const SET = { releaseAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", infoUrl: "", keyDates: "", training: {}, division: {} };
   // EOD is the built-in staff demo. Every other code is looked up in Firestore.
   const DEMO = {
     EOD: { demo: true, firstName: "Mia", lastName: "Thompson", teams: ["Pink Assassins", "Tiny Diamonds", "Open Premier", "Notorious"], status: "pending", secondOk: true }
@@ -1738,7 +1744,8 @@ const S = (() => {
       const tile = document.createElement("div"); tile.className = "tile"; tile.append(logoNode(team));
       const body = document.createElement("div"); body.className = "card-body";
       const kind = document.createElement("p"); kind.className = "kind";
-      kind.textContent = (t.discipline === "dance" ? "Dance" : "Cheer") + (t.level && !/^\[/.test(t.level) ? " · " + t.level : "");
+      const dv = divisionOf(team);
+      kind.textContent = (t.discipline === "dance" ? "Dance" : "Cheer") + (dv ? " · " + dv : (t.level && !/^\[/.test(t.level) ? " · " + t.level : ""));
       const h = document.createElement("h3"); h.textContent = team;
       body.append(kind, h);
       const tt = trainingOf(team);
@@ -1764,6 +1771,10 @@ const S = (() => {
     renderStatus();
   }
   // "Mon 4:30–6pm, Thu 5–6:30pm" set on the staff page becomes [["MON","4:30–6pm"],["THU","5–6:30pm"]]
+  function divisionOf(team) {
+    const dv = SET.division || {}, k = Object.keys(dv).find(x => x.toLowerCase().replace(/[^a-z0-9]/g, "") === team.toLowerCase().replace(/[^a-z0-9]/g, ""));
+    return k ? String(dv[k]) : "";
+  }
   function trainingOf(team) {
     const tr = SET.training || {}, key = Object.keys(tr).find(k => k.toLowerCase().replace(/\s+/g, "") === team.toLowerCase().replace(/\s+/g, ""));
     if (!key) return [];

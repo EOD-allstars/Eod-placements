@@ -101,6 +101,15 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
 .chip.two { background: rgba(255,79,168,.2); color: #FFFFFF; }
 .tab b.cnt { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--pink); color: var(--ink); font-size: 11px; }
 .sec { border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.tigrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.ticard { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: rgba(0,0,0,.25); }
+.tilogo { background: radial-gradient(circle at 50% 45%, #2a1a24, #050306 75%); height: 172px; display: grid; place-items: center; padding: 12px; }
+.tilogo img { max-width: 100%; max-height: 126px; object-fit: contain; }
+.tilogo .none { color: #f7a8d3; font: 900 18px var(--display); text-transform: uppercase; text-align: center; }
+.tiprev { min-height: 18px; margin: 6px 0 0; font: 700 12px var(--display); letter-spacing: .22em; text-transform: uppercase; color: #f7a8d3; text-align: center; }
+.tibody { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.tibody b { font-size: 14px; } .tibody small { color: var(--muted, #9a96a0); font-size: 12px; margin-left: 6px; }
+.tibody input { padding: 8px 10px; font-size: 13px; }
 .trgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 8px 14px; }
 .trrow { display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 10px; align-items: center; font-size: 13px; font-weight: 800; }
 .trrow input { padding: 8px 10px; font-size: 13px; }
@@ -199,6 +208,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <button class="tab" role="tab" id="t-add" aria-controls="tab-add" aria-selected="false" type="button">Add athletes</button>
       <button class="tab" role="tab" id="t-teams" aria-controls="tab-teams" aria-selected="false" type="button">Teams</button>
       <button class="tab" role="tab" id="t-cards" aria-controls="tab-cards" aria-selected="false" type="button">Code cards</button>
+      <button class="tab" role="tab" id="t-info" aria-controls="tab-info" aria-selected="false" type="button">Team info</button>
       <button class="tab" role="tab" id="t-settings" aria-controls="tab-settings" aria-selected="false" type="button">The Pink Reveal</button>
       <button class="tab" role="tab" id="t-requests" aria-controls="tab-requests" aria-selected="false" type="button">Code requests<b class="cnt" id="rqCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-follow" aria-controls="tab-follow" aria-selected="false" type="button">Follow up</button>
@@ -344,6 +354,15 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
     </section>
 
     <!-- settings -->
+    <section class="panel" id="tab-info" role="tabpanel" aria-labelledby="t-info" hidden>
+      <form id="infoForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <h2>Team info</h2>
+        <p class="help">Check each logo matches its team. The text under the logo shows on the reveal straight after the logo lands, and on the family's team card, e.g. <b>Junior Level 2</b>. Leave it empty to show nothing.</p>
+        <div class="tigrid" id="tiGrid"></div>
+        <div class="row"><button class="btn" type="submit">Save team info</button><p class="msg" id="infoMsg" aria-live="polite"></p></div>
+      </form>
+    </section>
+
     <section class="panel" id="tab-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
       <h2>The Pink Reveal</h2>
       <p class="help">Placements stay locked until the reveal time, checked against Google's clock, not anyone's phone. Families see "Countdown will begin soon" until the countdown starts. The start time is kept hidden in the database, so nobody can find it early, even by looking at the page code.</p>
@@ -412,7 +431,7 @@ function uniqueCode(used) { let c; do { c = randomCode(); } while (used.has(c));
 // ---------- data ----------
 let placements = new Map(); // code -> placement
 let roster = [];          // [{id, firstName, lastName, parentName, parentEmail, parentPhone, code}]
-let settings = { releaseAt: null, startAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", infoUrl: "", keyDates: "", training: {} };
+let settings = { releaseAt: null, startAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", infoUrl: "", keyDates: "", training: {}, division: {} };
 let requests = [];
 const fullName = a => `${a.firstName || ""} ${a.lastName || ""}`.trim();
 const usedCodes = () => new Set(roster.map(a => a.code).filter(Boolean));
@@ -424,12 +443,12 @@ async function loadAll() {
   const ps = await getDocs(collection(db, "placements"));
   placements = new Map(ps.docs.map(d => [d.id, d.data()]));
   const s = await getDoc(doc(db, "settings", "public"));
-  if (s.exists()) { const d = s.data(); settings = { ...settings, releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", infoUrl: d.infoUrl || "", keyDates: d.keyDates || "", training: d.training || {} }; }
+  if (s.exists()) { const d = s.data(); settings = { ...settings, releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", infoUrl: d.infoUrl || "", keyDates: d.keyDates || "", training: d.training || {}, division: d.division || {} }; }
   // the countdown times live in their own document, which families can't read until the countdown starts
   const c = await getDoc(doc(db, "settings", "countdown"));
   if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
   oldRelease = s.exists() && !!s.data().releaseAt;
-  renderAthletes(); renderNew(); renderCards(); renderSettings(); renderFamily(); renderFollow();
+  renderAthletes(); renderNew(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow();
   loadRequests();
   loadEntries();
 }
@@ -494,7 +513,7 @@ onAuthStateChanged(auth, async user => {
 });
 
 // ---------- tabs ----------
-const TABS = ["athletes", "new", "add", "teams", "cards", "settings", "requests", "follow"];
+const TABS = ["athletes", "new", "add", "teams", "cards", "info", "settings", "requests", "follow"];
 function openTab(t) { TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("tab-" + u).hidden = u !== t; }); }
 TABS.forEach(t => $("t-" + t).addEventListener("click", () => openTab(t)));
 
@@ -1060,6 +1079,40 @@ $("famForm").addEventListener("submit", async e => {
     settings = { ...settings, ...data };
     say("famMsg", "Saved. Families see this straight away.", "ok");
   } catch (err) { say("famMsg", "Couldn't save. Try again.", "err"); }
+});
+
+// ---------- team info: logo check and text under the logo ----------
+function renderInfo() {
+  const g = $("tiGrid"); g.replaceChildren();
+  teamNames().forEach(t => {
+    const c = CFG.teams[t] || {}, card = document.createElement("div"); card.className = "ticard";
+    const box = document.createElement("div"); box.className = "tilogo";
+    const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;max-width:100%";
+    if (c.logo) { const im = document.createElement("img"); im.src = c.logo; im.alt = t; im.loading = "lazy";
+      im.onerror = () => { const n = document.createElement("div"); n.className = "none"; n.textContent = "Logo file missing: " + c.logo; im.replaceWith(n); };
+      wrap.append(im); }
+    else { const n = document.createElement("div"); n.className = "none"; n.textContent = t; wrap.append(n); }
+    const pv = document.createElement("p"); pv.className = "tiprev"; wrap.append(pv); box.append(wrap);
+    const body = document.createElement("div"); body.className = "tibody";
+    const h = document.createElement("div"); const b = document.createElement("b"); b.textContent = t;
+    const n = [...placements.values()].filter(p => (p.teams || []).includes(t)).length;
+    const sm = document.createElement("small"); sm.textContent = (c.discipline === "dance" ? "Dance" : c.discipline ? "Cheer" : "Not in team list") + (n ? ` · ${n} placed` : "") + (c.logo ? "" : " · no logo"); h.append(b, sm);
+    const inp = document.createElement("input"); inp.type = "text"; inp.dataset.team = t; inp.maxLength = 40; inp.placeholder = "Text under logo, e.g. Junior Level 2";
+    inp.value = (settings.division || {})[t] || ""; pv.textContent = inp.value;
+    inp.addEventListener("input", () => { pv.textContent = inp.value; });
+    body.append(h, inp); card.append(box, body); g.append(card);
+  });
+}
+$("infoForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const division = {};
+  $("tiGrid").querySelectorAll("input[data-team]").forEach(i => { const v = i.value.trim(); if (v) division[i.dataset.team] = v; });
+  try {
+    await setDoc(doc(db, "settings", "public"), { division: deleteField() }, { merge: true });
+    await setDoc(doc(db, "settings", "public"), { division, updatedAt: serverTimestamp() }, { merge: true });
+    settings.division = division;
+    say("infoMsg", "Saved. Families see this straight away.", "ok");
+  } catch (err) { say("infoMsg", "Couldn't save. Try again.", "err"); }
 });
 
 // ---------- code requests ----------

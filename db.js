@@ -19,7 +19,7 @@ window.EODdb = {
     if (!s.exists()) return null;
     const d = s.data();
     return { confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", infoUrl: d.infoUrl || "",
-      keyDates: d.keyDates || "", training: d.training || {} };
+      keyDates: d.keyDates || "", training: d.training || {}, division: d.division || {} };
   },
   // The countdown. The database won't hand this over until the countdown start time, so nobody can see it early.
   // Returns { releaseAt } once the countdown has started, or null before then.
