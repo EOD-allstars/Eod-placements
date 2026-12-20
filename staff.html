@@ -1106,8 +1106,13 @@ function cardFile(a) {
     x.fillStyle = "#FFFFFF"; x.font = "400 54px Michroma, Arial"; x.fillText(a.code, W / 2, 1130);
     x.fillStyle = "#F7A8D3"; x.font = "700 34px Montserrat, Arial"; x.fillText(SITE.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, 1195);
     x.fillStyle = "#B3A9B1"; x.font = "600 28px Montserrat, Arial"; x.fillText("Scan the QR code or visit the site when the countdown ends.", W / 2, 1255, W - 120);
-    const blob = await new Promise(res => c.toBlob(res, "image/png"));
-    return new File([blob], `${fullName(a).replace(/[^A-Za-z0-9]+/g, "-")}-Pink-Reveal-code.png`, { type: "image/png" });
+    // small JPG (720 x 900, about 70 KB) so it fits a picture text (ClickSend MMS limit 250 KB) and the QR still scans
+    const o = document.createElement("canvas"); o.width = 720; o.height = 900; const ox = o.getContext("2d"); ox.imageSmoothingQuality = "high"; ox.drawImage(c, 0, 0, 720, 900);
+    const blob = await new Promise(res => o.toBlob(res, "image/jpeg", 0.85));
+    const file = new File([blob], `${fullName(a).replace(/[^A-Za-z0-9]+/g, "-")}-Pink-Reveal-code.jpg`, { type: "image/jpeg" });
+    // phones only paste PNG pictures from the clipboard into Messages
+    file.png = await new Promise(res => o.toBlob(res, "image/png"));
+    return file;
   })();
   CARD_CACHE.set(a.code, p); return p;
 }
@@ -1121,6 +1126,23 @@ async function shareCard(r, a, btn) {
   const u = URL.createObjectURL(f), l = document.createElement("a"); l.href = u; l.download = f.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
   say("rqMsg", "Card saved to your downloads. Attach it to your email.", "ok"); return true;
 }
+// ---------- text from Lydia's own phone, with the card picture ----------
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const phoneText = (r, a) => `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"}, here is ${a.firstName || "your athlete"}'s code for The Pink Reveal: ${a.code}\n\nWhen the countdown ends, scan the QR code on the card or tap ${SITE}?code=${encodeURIComponent(a.code)}\n\nEOD Allstars`;
+const phoneHref = (ph, r, a) => `sms:${ph}${IS_IOS ? "&" : "?"}body=${encodeURIComponent(phoneText(r, a))}`;
+async function textFromPhone(ph, r, a) {
+  let copied = false;
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": cardFile(a).then(f => f.png) })]);
+      copied = true;
+    }
+  } catch (e) {}
+  if (!copied) { say("rqMsg", "Couldn't copy the picture on this device, so use Share card instead.", "err"); return false; }
+  say("rqMsg", "Card picture copied. In Messages, tap the message box, then Paste to add it, and send.", "ok");
+  location.href = phoneHref(ph, r, a);
+  return true;
+}
 // ---------- texts through ClickSend Email-to-SMS ----------
 const SMS_DOMAIN = "sms.clicksend.com";
 const SITE_SHORT = SITE.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -1129,7 +1151,8 @@ function mobileOf(v) {
   if (d.startsWith("+61")) d = "0" + d.slice(3); else if (d.startsWith("61") && d.length === 11) d = "0" + d.slice(2);
   return /^04\d{8}$/.test(d) ? d : "";
 }
-const smsText = a => `EOD Allstars: ${a.firstName || "Your athlete"}'s Pink Reveal code is ${a.code}. Enter it at ${SITE_SHORT} when the countdown ends. No replies please`;
+// the link opens the reveal page with their code already filled in
+const smsText = a => `EOD Allstars: ${a.firstName || "Your athlete"}'s Pink Reveal code is ${a.code}. When the countdown ends, tap ${SITE}?code=${encodeURIComponent(a.code)} No replies please`;
 const smsHref = (phone, a) => `mailto:${phone}@${SMS_DOMAIN}?body=${encodeURIComponent(smsText(a))}`;
 function renderRequests() {
   const open = requests.filter(r => r.status !== "sent").length, cnt = $("rqCnt");
@@ -1177,7 +1200,10 @@ function renderRequests() {
             tx.title = `Opens Mail addressed to ${ph}@${SMS_DOMAIN}. Send it from lydia@evolutionofdance.net and ClickSend texts it.`;
             tx.href = smsHref(ph, a);
             tx.addEventListener("click", () => { setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 400); });
-            row.append(tx);
+            const tp = document.createElement("button"); tp.type = "button"; tp.className = "btn small"; tp.textContent = "Text from my phone";
+            tp.title = `Copies the card picture and opens Messages to ${ph}. Paste the picture in and send from your own number.`;
+            tp.addEventListener("click", async () => { const ok = await textFromPhone(ph, r, a); if (ok) setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 800); });
+            row.append(tp, tx);
           }
           row.append(em, sh, ce);
         }
