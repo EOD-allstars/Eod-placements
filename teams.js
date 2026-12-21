@@ -36,7 +36,17 @@ window.EOD_CONFIG = {
     "Pink Poison":        { discipline: "cheer", level: "[Level]", logo: "pink-poison.webp", training: [] },
 
     "Open Premier":       { discipline: "dance", level: "[Style]", logo: "open-premier.png", training: [["TUE", "7:00–9:00pm"]] },
-    "Notorious":          { discipline: "dance", level: "[Style]", logo: "notorious.png", tall: true, training: [["THU", "6:00–8:00pm"]] }
+    "Notorious":          { discipline: "dance", level: "Hip Hop", logo: "notorious.webp", tall: true, training: [["THU", "6:00–8:00pm"]] },
+
+    "Kitten Krew":        { discipline: "dance", level: "Hip Hop", logo: "kitten-krew.webp", training: [] },
+    "Kitty Kat Krew":     { discipline: "dance", level: "Hip Hop", logo: "kitty-kat-krew.webp", aliases: ["Kitty Cat Krew"], training: [] },
+    "Krew Katz":          { discipline: "dance", level: "Hip Hop", logo: "krew-katz.webp", aliases: ["Krew Cats", "Crew Katz"], training: [] },
+    "LA Mafia":           { discipline: "dance", level: "Hip Hop", logo: "la-mafia.webp", training: [] },
+    "Lil Diamond Krew":   { discipline: "dance", level: "Hip Hop", logo: "lil-diamond-krew.webp", aliases: ["Lil Diamonds Krew", "Little Diamond Krew"], training: [] },
+    "Lynx Krew":          { discipline: "dance", level: "Hip Hop", logo: "lynx-krew.webp", training: [] },
+    "Pink Ladies":        { discipline: "dance", level: "Hip Hop", logo: "pink-ladies.webp", training: [] },
+    "Platinum Krew":      { discipline: "dance", level: "Hip Hop", logo: "platinum-krew.webp", training: [] },
+    "Swagg Kitties":      { discipline: "dance", level: "Hip Hop", logo: "swagg-kitties.webp", aliases: ["Swag Kitties"], training: [] }
   }
 };
 
