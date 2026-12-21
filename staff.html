@@ -398,6 +398,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="teams.js"></script>
 <script type="module">
+const teamsText = (p, sep) => (p.teams || []).map((t, i) => t + ((p.styles || [])[i] ? ` (${p.styles[i]})` : "")).join(sep);
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp, query, limit, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -540,7 +541,7 @@ function renderAthletes() {
     const c = tr.insertCell();
     if (a.code) { c.textContent = a.code; c.className = "code"; } else { const s = document.createElement("span"); s.className = "chip none"; s.textContent = "No code yet"; c.append(s); }
     const pl = a.code ? placements.get(a.code) : null;
-    const tm = tr.insertCell(); tm.textContent = pl && pl.teams ? pl.teams.join(", ") : ""; if (!pl) tm.className = "sub";
+    const tm = tr.insertCell(); tm.textContent = pl && pl.teams ? teamsText(pl, ", ") : ""; if (!pl) tm.className = "sub";
     const stc = tr.insertCell(); const ch = document.createElement("span");
     if (!pl) { ch.className = "chip none"; ch.textContent = "No teams yet"; }
     else if (pl.status === "accepted") { ch.className = "chip ok"; ch.textContent = "Accepted"; }
@@ -648,7 +649,7 @@ $("genBtn").addEventListener("click", async () => {
 });
 $("exportBtn").addEventListener("click", () => {
   const rows = [["Athlete ID", "First name", "Last name", "Code", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Athlete type"]]
-    .concat(roster.map(a => { const pl = a.code ? placements.get(a.code) : null; return [a.id, a.firstName, a.lastName, a.code || "", pl ? (pl.teams || []).join(" / ") : "", pl ? pl.status || "pending" : "", a.parentName || "", a.parentEmail || "", a.parentPhone || "", a.type === "new" ? "New" : a.type === "current" ? "Current" : ""]; }));
+    .concat(roster.map(a => { const pl = a.code ? placements.get(a.code) : null; return [a.id, a.firstName, a.lastName, a.code || "", pl ? teamsText(pl, " / ") : "", pl ? pl.status || "pending" : "", a.parentName || "", a.parentEmail || "", a.parentPhone || "", a.type === "new" ? "New" : a.type === "current" ? "Current" : ""]; }));
   download("eod-athlete-codes.csv", rows.map(r => r.map(csvCell).join(",")).join("\n"));
 });
 
@@ -869,8 +870,13 @@ function buildTeamsPreview(text) {
     const id = (r[idCol] || "").trim().replace(/\//g, "-");
     const a = byId.get(id);
     const raw = teamCols.map(i => (r[i] || "").trim()).filter(Boolean);
-    const teams = [], problems = [], notes = [];
-    raw.forEach(t => { const c = TEAM_KEYS.get(norm(t)); if (!c) problems.push(`Unknown team "${t}"`); else if (!teams.includes(c)) teams.push(c); });
+    const teams = [], problems = [], notes = [], styles = {};
+    // "Youth Premier (Jazz)": the bit in brackets is this athlete's styles in that team
+    raw.forEach(t => {
+      const m = t.match(/^(.*?)\s*[\(\[]\s*(.*?)\s*[\)\]]\s*$/), nm = m ? m[1] : t, st = m ? m[2] : "";
+      const c = TEAM_KEYS.get(norm(nm));
+      if (!c) problems.push(`Unknown team "${nm}"`); else if (!teams.includes(c)) { teams.push(c); if (st) styles[c] = st; }
+    });
     if (!id) problems.unshift("Missing athlete ID");
     else if (!a) problems.unshift("Not in the athlete list. Add them first");
     else if (!a.code) problems.unshift("No code yet. Generate codes first");
@@ -878,7 +884,7 @@ function buildTeamsPreview(text) {
     if (id) seen.set(id, (seen.get(id) || 0) + 1);
     if (a && fCol >= 0 && r[fCol] && norm(r[fCol]) !== norm(a.firstName)) notes.push("First name differs from athlete list");
     const name = a ? fullName(a) : [r[fCol] || "", r[lCol] || ""].join(" ").trim() || "(no name)";
-    return { id, a, name, teams, problems, notes };
+    return { id, a, name, teams, styles, problems, notes };
   }).filter(p => p.id || p.teams.length || p.problems.length > 1);
   pendingTeams.forEach(p => { if (p.id && seen.get(p.id) > 1 && !p.problems.includes("Listed twice")) p.problems.push("Listed twice"); });
 
@@ -912,7 +918,7 @@ function buildTeamsPreview(text) {
     s.append(b, n); d.append(s);
     const ul = document.createElement("ul");
     list.slice().sort((x, y) => x.name.localeCompare(y.name)).forEach(p => {
-      const li = document.createElement("li"); li.textContent = p.name;
+      const li = document.createElement("li"); li.textContent = p.name + (p.styles[team] ? ` (${p.styles[team]})` : "");
       const others = p.teams.filter(t => t !== team);
       if (others.length) { const o = document.createElement("span"); o.className = "sub"; o.textContent = ` also ${others.join(", ")}`; li.append(o); }
       ul.append(li);
@@ -947,7 +953,7 @@ $("tPublish").addEventListener("click", async () => {
   pendingTeams.forEach(p => {
     const a = p.a, existing = placements.get(a.code);
     ops.push([doc(db, "placements", a.code), {
-      athleteId: a.id, firstName: a.firstName || "", lastName: a.lastName || "", teams: p.teams, season: CFG.season,
+      athleteId: a.id, firstName: a.firstName || "", lastName: a.lastName || "", teams: p.teams, styles: p.teams.map(t => p.styles[t] || ""), season: CFG.season,
       updatedAt: serverTimestamp(), ...(existing ? {} : { status: "pending" })
     }]);
     ops.push([doc(db, "roster", a.id), { teams: p.teams, updatedAt: serverTimestamp() }]);
@@ -1323,7 +1329,7 @@ function renderFollow() {
   list.forEach(a => {
     const p = placements.get(a.code), tr = tb.insertRow();
     tr.insertCell().textContent = fullName(a);
-    const t = tr.insertCell(); t.textContent = (p.teams || []).join(", "); t.className = "sub";
+    const t = tr.insertCell(); t.textContent = teamsText(p, ", "); t.className = "sub";
     tr.insertCell().textContent = p.status === "accepted" ? "Accepted" : p.status === "chat" ? "Wants a chat" : p.openedAt ? "Opened" : "Not opened";
     tr.insertCell().textContent = a.parentName || "";
     tr.insertCell().textContent = a.parentEmail || "";
@@ -1357,7 +1363,7 @@ $("allSms").addEventListener("click", () => {
 $("fuCsv").addEventListener("click", () => {
   const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
   const name = FU.find(x => x[0] === fuSel)[1];
-  const rows = [["Athlete ID", "First name", "Last name", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Code"]].concat(fuList().map(a => { const p = placements.get(a.code); return [a.id, a.firstName, a.lastName, (p.teams || []).join(" / "), name, a.parentName, a.parentEmail, a.parentPhone, a.code]; }));
+  const rows = [["Athlete ID", "First name", "Last name", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Code"]].concat(fuList().map(a => { const p = placements.get(a.code); return [a.id, a.firstName, a.lastName, teamsText(p, " / "), name, a.parentName, a.parentEmail, a.parentPhone, a.code]; }));
   download(`eod-follow-up-${fuSel}.csv`, rows.map(r => r.map(q).join(",")).join("\n") + "\n");
 });
 </script>

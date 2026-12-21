@@ -225,6 +225,9 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 .team-div { margin: 6px 0 0; font-family: var(--wide); font-size: clamp(12px, 2.4vw, 15px); letter-spacing: .3em; text-transform: uppercase; color: #fff; opacity: 0; transform: translateY(8px); transition: opacity .7s ease .5s, transform .7s ease .5s; }
 .team-div:empty { display: none; }
 #rv.landed .team-div { opacity: .92; transform: none; }
+.team-style { margin: 10px 0 0; font-family: "Anton", var(--wide); font-size: clamp(30px, 6.5vw, 56px); line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px rgba(255,79,163,.75), 0 2px 0 rgba(0,0,0,.5); opacity: 0; transform: scale(.85); transition: opacity .6s ease .75s, transform .6s cubic-bezier(.2,1.4,.4,1) .75s; }
+.team-style:empty { display: none; }
+#rv.landed .team-style { opacity: 1; transform: none; }
 .scene.on .team-name { opacity: 1; }
 .duo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(4px, 2vw, 18px); width: min(100%, 820px); }
 .duo img, .duo .logo-text { width: var(--w, 46%); height: auto; opacity: 0; transform: scale(.3); filter: drop-shadow(0 10px 26px rgba(0,0,0,.6)); }
@@ -374,6 +377,7 @@ button:disabled { opacity: .6; cursor: default; }
 .tile img { max-width: 100%; max-height: 60px; object-fit: contain; display: block; }
 .card-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .card-body h3 { margin: 0; font-size: 16px; font-weight: 800; color: #FFFFFF; }
+.card-style { margin: 0; font-family: "Anton", var(--display); font-size: 20px; letter-spacing: .05em; text-transform: uppercase; color: #FF4FA3; line-height: 1.1; }
 .kind { margin: 0; font-family: var(--wide); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .coach { margin: 0; font-size: 13px; line-height: 1.45; color: #D6D0D4; }
 .train { margin: 4px 0 0; display: flex; flex-direction: column; gap: 2px; }
@@ -610,6 +614,7 @@ button:disabled { opacity: .6; cursor: default; }
   .logo-text { font-size: min(10vw, 16vh); }
   .team-name { font-size: clamp(16px, 2.8vh, 32px); }
   .team-div { font-size: clamp(14px, 2.2vh, 26px); }
+  .team-style { font-size: clamp(40px, 7vh, 90px); }
 
   /* all teams screen */
   .duo { width: min(100%, 1500px); }
@@ -770,6 +775,7 @@ button:disabled { opacity: .6; cursor: default; }
       <div class="logo-wrap" id="rvLogo"></div>
       <p class="team-name" id="rvName"></p>
       <p class="team-div" id="rvDiv"></p>
+      <p class="team-style" id="rvStyle"></p>
     </div>
   </section>
 
@@ -1427,6 +1433,7 @@ const S = (() => {
     $("rvMini").textContent = `Congratulations, ${P.firstName}`;
     $("rvName").textContent = team;
     $("rvDiv").textContent = divisionOf(team);
+    $("rvStyle").textContent = styleOf(team);
     const w = $("rvLogo"), rays = document.createElement("div"), ri = document.createElement("i"), im = document.createElement("img");
     rays.className = "rays"; rays.setAttribute("aria-hidden", "true"); rays.append(ri);
     im.className = "rv-img"; im.alt = team; im.src = entry.src;
@@ -1602,7 +1609,9 @@ const S = (() => {
     if (!p) return codeError("That code doesn't match an athlete. Check your card and try again.");
     if (!Array.isArray(p.teams) || !p.teams.length) return codeError("Your placement isn't ready yet. Please contact the gym.");
     P = p;
-    if (window.EOD_TEAM) P.teams = P.teams.map(window.EOD_TEAM);
+    const st = Array.isArray(P.styles) ? P.styles : [];
+    P.styleOf = {};
+    P.teams = P.teams.map((t, i) => { const n = window.EOD_TEAM ? window.EOD_TEAM(t) : t; if (st[i]) P.styleOf[n] = String(st[i]); return n; });
     msg.textContent = "Code accepted.";
     $("athleteCode").blur();
     $("startName").textContent = `${P.firstName || ""} ${P.lastName || ""}`.trim();
@@ -1750,6 +1759,7 @@ const S = (() => {
       kind.textContent = (t.discipline === "dance" ? "Dance" : "Cheer") + (dv ? " · " + dv : (t.level && !/^\[/.test(t.level) ? " · " + t.level : ""));
       const h = document.createElement("h3"); h.textContent = team;
       body.append(kind, h);
+      if (styleOf(team)) { const st = document.createElement("p"); st.className = "card-style"; st.textContent = styleOf(team); body.append(st); }
       const tt = trainingOf(team);
       if (tt.length) {
         anyTrain = true;
@@ -1773,6 +1783,8 @@ const S = (() => {
     renderStatus();
   }
   // "Mon 4:30–6pm, Thu 5–6:30pm" set on the staff page becomes [["MON","4:30–6pm"],["THU","5–6:30pm"]]
+  // this athlete's own styles for that team, e.g. "Jazz & Lyrical" (typed in brackets on the placement sheet)
+  const styleOf = team => (P && P.styleOf && P.styleOf[team]) || "";
   function divisionOf(team) {
     const dv = SET.division || {}, k = Object.keys(dv).find(x => x.toLowerCase().replace(/[^a-z0-9]/g, "") === team.toLowerCase().replace(/[^a-z0-9]/g, ""));
     return k ? String(dv[k]) : "";
