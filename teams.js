@@ -35,7 +35,20 @@ window.EOD_CONFIG = {
     "Pink Panthers":      { discipline: "cheer", level: "[Level]", logo: "pink-panthers.webp", training: [] },
     "Pink Poison":        { discipline: "cheer", level: "[Level]", logo: "pink-poison.webp", training: [] },
 
-    "Open Premier":       { discipline: "dance", level: "[Style]", logo: "open-premier.png", training: [["TUE", "7:00–9:00pm"]] },
+    "Tiny Premier":        { discipline: "dance", level: "[Style]", logo: "tiny-premier.webp", aliases: ["Tiny Prem"], training: [] },
+    "Mini Premier":        { discipline: "dance", level: "[Style]", logo: "mini-premier.webp", aliases: ["Mini Prem"], training: [] },
+    "Youth Premier":       { discipline: "dance", level: "[Style]", logo: "youth-premier.webp", aliases: ["Youth Prem"], training: [] },
+    "Junior Premier":      { discipline: "dance", level: "[Style]", logo: "junior-premier.webp", aliases: ["Junior Prem"], training: [] },
+    "Open Premier":       { discipline: "dance", level: "[Style]", logo: "open-premier.webp", aliases: ["Open Prem"], training: [["TUE", "7:00–9:00pm"]] },
+    "Tiny Intermediate":   { discipline: "dance", level: "[Style]", logo: "tiny-intermediate.webp", aliases: ["Tiny Inter", "Tiny Int"], training: [] },
+    "Mini Intermediate":   { discipline: "dance", level: "[Style]", logo: "mini-intermediate.webp", aliases: ["Mini Inter", "Mini Int"], training: [] },
+    "Youth Intermediate":  { discipline: "dance", level: "[Style]", logo: "youth-intermediate.webp", aliases: ["Youth Inter", "Youth Int"], training: [] },
+    "Senior Intermediate": { discipline: "dance", level: "[Style]", logo: "senior-intermediate.webp", aliases: ["Senior Inter", "Senior Int"], training: [] },
+    "Mini Novice":         { discipline: "dance", level: "[Style]", logo: "mini-novice.webp", training: [] },
+    "Youth Novice":        { discipline: "dance", level: "[Style]", logo: "youth-novice.webp", training: [] },
+    "Senior Novice":       { discipline: "dance", level: "[Style]", logo: "senior-novice.webp", training: [] },
+    "Sparkle Dance":       { discipline: "dance", level: "[Style]", logo: "sparkle-dance.webp", training: [] },
+
     "Notorious":          { discipline: "dance", level: "Hip Hop", logo: "notorious.webp", tall: true, training: [["THU", "6:00–8:00pm"]] },
 
     "Kitten Krew":        { discipline: "dance", level: "Hip Hop", logo: "kitten-krew.webp", training: [] },
