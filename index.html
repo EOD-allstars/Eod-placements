@@ -1430,7 +1430,7 @@ const S = (() => {
     const w = $("rvLogo"), rays = document.createElement("div"), ri = document.createElement("i"), im = document.createElement("img");
     rays.className = "rays"; rays.setAttribute("aria-hidden", "true"); rays.append(ri);
     im.className = "rv-img"; im.alt = team; im.src = entry.src;
-    w.style.setProperty("--beat2", kind === "dance" ? ".836s" : ".743s");
+    w.style.setProperty("--beat2", kind === "dance" ? ".984s" : ".743s");
     w.replaceChildren(rays, im);
     w.classList.toggle("tall", !!(TEAMS[team] || {}).tall);
     rv.classList.remove("landed");
@@ -1698,35 +1698,37 @@ const S = (() => {
     } catch (e) { if (e) console.error(e); }
   }
 
-  // DANCE: synced to the State clip's track. Big hits at 11.81 ("hobby") and 18.67 ("block me"), 143.6 BPM.
+  // DANCE: synced to Innerbloom (RUFUS DU SOL), cut from 7:02.57. 122 BPM, bass drop (7:21) on 18.41, full-beat bang (7:24.9) on 22.34; loop = 32 bars of the groove.
   async function playDance() {
     const list = danceOf();
     if (!list.length) return summary();
     const tk = ++token; prep("dance"); cut();
     stage.classList.add("letterbox");
     look(0, 2);
-    await S.play("dance", 0, [11.03, 51.15]);
+    await S.play("dance", 0, [24.31, 87.26]);
     if (tk !== token) return;
     try {
-      await at(.2, tk);   moment("d-welcome");
-      await at(2.0, tk);  bg("dance", .3, 2, { from: 0 });
-      await at(2.9, tk);  moment("d-power", true); hit(); look(.38, 1);
-      await at(4.2, tk);  moment("d-precision");
-      await at(5.5, tk);  moment("d-standard");
-      await at(6.8, tk);  moment("d-elite"); look(.4, 1);
-      await at(8.1, tk);  moment("best", true); hit(); look(.46, 0);
-      await at(8.85, tk); hit();
-      await at(9.2, tk);  teamReveal(list[0], 0, "dance", 9.2, 10.75, 11.81, tk); look(.2, 4);
-      await at(10.75, tk); look(.1, 6);
-      await at(11.81, tk); look(.14, 4);
-      let r = 11.81;
+      await at(.3, tk);   moment("d-welcome");
+      await at(1.7, tk);  bg("dance", .3, 2, { from: 0 });
+      await at(6.62, tk); moment("d-power", true); hit(); look(.38, 1);
+      await at(8.58, tk); moment("d-precision");
+      await at(10.55, tk); moment("d-standard");
+      await at(12.51, tk); moment("d-elite"); look(.4, 1);
+      await at(14.48, tk); moment("best", true); hit(); look(.46, 0);
+      await at(15.46, tk); hit();
+      await at(16.44, tk); hit();
+      // words start just before the 7:21 bass drop (flash lands on it), logo lands on the full-beat bang at 7:24.9
+      await at(18.11, tk); teamReveal(list[0], 0, "dance", 18.11, 21.36, 22.34, tk); look(.2, 4);
+      await at(21.36, tk); look(.1, 6);
+      await at(22.34, tk); look(.14, 4);
+      let r = 22.34;
       for (let i = 1; i < list.length; i++) {
-        const l = r + 3.59; r = l + 3.27;
+        const l = r + 3.93; r = l + 3.93;
         await at(l, tk); teamReveal(list[i], i, "dance", l, r - 1.06, r, tk); S.tone(.65, 520); look(.16, 6);
         await at(r - 1.06, tk); look(.1, 6);
         await at(r, tk); look(.14, 4);
       }
-      await at(r + 3.33, tk); fadeSmoke(1); summary(true);
+      await at(r + 5.90, tk); fadeSmoke(1); summary(true);
     } catch (e) { if (e) console.error(e); }
   }
 
@@ -1834,7 +1836,7 @@ const S = (() => {
     stopShuffle(); show("s"); $("skip").hidden = true; $("mute").hidden = false;
     bg("celebrate", .16, 8);
     if (!S.track) {
-      const p = danceOf().length ? S.play("dance", 11.03, [11.03, 51.15]) : S.play("cheer", 20.45, [20.45, 44.23]);
+      const p = danceOf().length ? S.play("dance", 22.34, [24.31, 87.26]) : S.play("cheer", 20.45, [20.45, 44.23]);
       p.then(() => S.tone(.45, 2600, .5));
     } else S.tone(.45, 2600, .6);
     burst();
