@@ -222,9 +222,10 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 .team-name { margin: 0; font-family: var(--wide); font-size: clamp(14px, 3vw, 18px); letter-spacing: .24em; text-transform: uppercase; color: var(--pink-soft); opacity: 0; transition: opacity .5s ease .8s; }
 .dance .team-name { color: var(--silver); }
-.team-div { margin: 6px 0 0; font-family: var(--wide); font-size: clamp(12px, 2.4vw, 15px); letter-spacing: .3em; text-transform: uppercase; color: #fff; opacity: 0; transform: translateY(8px); transition: opacity .7s ease .5s, transform .7s ease .5s; }
+.team-div { margin: 14px 0 0; font-family: var(--wide); font-size: clamp(17px, 3.6vw, 26px); letter-spacing: .2em; text-transform: uppercase; color: #fff; opacity: 0; transform: translateY(8px); transition: opacity .7s ease .5s, transform .7s ease .5s; }
 .team-div:empty { display: none; }
-#rv.landed .team-div { opacity: .92; transform: none; }
+#rv.landed .team-div { opacity: .95; transform: none; }
+#rv .team-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .team-style { margin: 10px 0 0; font-family: "Anton", var(--wide); font-size: clamp(30px, 6.5vw, 56px); line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px rgba(255,79,163,.75), 0 2px 0 rgba(0,0,0,.5); opacity: 0; transform: scale(.85); transition: opacity .6s ease .75s, transform .6s cubic-bezier(.2,1.4,.4,1) .75s; }
 .team-style:empty { display: none; }
 #rv.landed .team-style { opacity: 1; transform: none; }
@@ -235,6 +236,11 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 .scene.on .duo img, .scene.on .duo .logo-text { animation: pop .9s cubic-bezier(.18,1.4,.4,1) forwards; }
 .scene.on .duo img:last-child { animation-delay: .3s; }
 .scene.on .duo .amp { opacity: 1; }
+.duo .al { width: var(--w, 46%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.duo .al img, .duo .al .logo-text { width: 100%; }
+.duo .al-div { margin: 0; font-family: var(--wide); font-size: clamp(13px, 2.6vw, 20px); letter-spacing: .18em; text-transform: uppercase; color: #fff; text-align: center; opacity: 0; transition: opacity .6s ease 1.1s; }
+.duo .al-div:empty { display: none; }
+.scene.on .duo .al-div { opacity: .95; }
 @keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
 .welcome { margin: 0; font-weight: 900; font-size: clamp(20px, 4.6vw, 30px); opacity: 0; transform: translateY(10px); transition: opacity .6s ease 1s, transform .6s ease 1s; }
 .welcome b { color: var(--pink); }
@@ -481,6 +487,15 @@ button:disabled { opacity: .6; cursor: default; }
   filter: drop-shadow(0 0 40px rgba(255,79,168,.45)); opacity: 0; }
 .dance .nb-name { background-image: linear-gradient(180deg, #FFFFFF 0%, #DCD7E0 48%, #FFFFFF 52%, #8E8A94 100%); filter: drop-shadow(0 0 34px rgba(255,255,255,.35)); }
 .nb-line.long { font-size: min(6vw, 9vh); }
+.nb-line.xlong { font-size: min(4.9vw, 7.6vh); }
+.nb-br { display: none; flex-basis: 100%; height: 0; }
+@media (max-aspect-ratio: 4/5) {
+  .nb-br { display: block; }
+  .nb-line.long, .nb-line.xlong { font-size: min(8.6vw, 7vh); line-height: 1.08; }
+  .duo { flex-direction: column; gap: 6px; }
+  .duo .al { width: var(--pw, 62%); }
+  .duo .amp { display: none; }
+}
 .nb-line { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .32em; font-weight: 900; text-transform: uppercase; font-size: min(7.6vw, 11vh); line-height: 1; }
 .nb-line span { opacity: 0; display: inline-block; color: #FFFFFF; }
 .nb-dots { display: flex; gap: .45em; font-weight: 900; font-size: min(8vw, 12vh); line-height: .6; height: .7em; color: var(--pink); }
@@ -613,7 +628,8 @@ button:disabled { opacity: .6; cursor: default; }
   .logo-wrap.tall { width: min(60vw, 46vh, 620px); }
   .logo-text { font-size: min(10vw, 16vh); }
   .team-name { font-size: clamp(16px, 2.8vh, 32px); }
-  .team-div { font-size: clamp(14px, 2.2vh, 26px); }
+  .team-div { font-size: clamp(20px, 3.4vh, 44px); }
+  .duo .al-div { font-size: clamp(16px, 2.6vh, 34px); }
   .team-style { font-size: clamp(40px, 7vh, 90px); }
 
   /* all teams screen */
@@ -1145,6 +1161,7 @@ const S = (() => {
   const shuffleList = d => { const l = d === "dance" ? ALL_DANCE : ALL_CHEER; return l.length > 4 ? l : l.concat(l, l); };
   let P = null;
   const isDance = t => (TEAMS[t] || {}).discipline === "dance";
+  const isHipHop = t => /hip\s*hop/i.test((TEAMS[t] || {}).level || "");
   const cheerOf = () => P.teams.filter(t => !isDance(t));
   const danceOf = () => P.teams.filter(isDance);
   const ORD = ["", "second", "third", "fourth", "fifth"];
@@ -1432,7 +1449,7 @@ const S = (() => {
     // logo scene, prepared now and shown once the words are sucked away
     $("rvMini").textContent = `Congratulations, ${P.firstName}`;
     $("rvName").textContent = team;
-    $("rvDiv").textContent = divisionOf(team);
+    $("rvDiv").textContent = kind === "dance" ? "" : divisionOf(team);
     $("rvStyle").textContent = styleOf(team);
     const w = $("rvLogo"), rays = document.createElement("div"), ri = document.createElement("i"), im = document.createElement("img");
     rays.className = "rays"; rays.setAttribute("aria-hidden", "true"); rays.append(ri);
@@ -1451,10 +1468,17 @@ const S = (() => {
     const sc = Math.min(1, 6 / Math.max(1, nm.length + 1));
     nameEl.textContent = nm ? nm + "," : ""; nameEl.className = "nb-name";
     nameEl.style.setProperty("--nf", `min(${(26 * sc).toFixed(1)}vw, ${(40 * sc).toFixed(1)}vh)`);
-    const words = i === 0 ? ["Your", kind === "dance" ? "dance" : String(SEASON), "team", "is"]
-      : ["Your", ORD[i] || "next"].concat(kind === "dance" ? ["dance"] : [], ["team", "is"]);
+    // dance: hip hop teams are announced as "your hip hop team", other dance teams count up (second, third...)
+    const hh = kind === "dance" && isHipHop(team);
+    const dn = kind === "dance" ? danceOf().slice(0, danceOf().indexOf(team)).filter(t => !isHipHop(t)).length : i;
+    const words = kind === "dance"
+      ? (i ? ["And", "your"] : ["Your"]).concat(hh ? ["hip", "hop"] : dn ? [ORD[dn] || "next", "dance"] : ["dance"], ["team", "is"])
+      : i === 0 ? ["Your", String(SEASON), "team", "is"] : ["Your", ORD[i] || "next", "team", "is"];
     line.classList.toggle("long", words.length > 4);
+    line.classList.toggle("xlong", words.join(" ").length > 24);
     line.replaceChildren(...words.flatMap((t, k) => { const s = document.createElement("span"); s.textContent = t; return k ? [" ", s] : [s]; }));
+    // on phones, long lines break after "And your" so they read in two even lines
+    if (words[0] === "And") { const br = document.createElement("i"); br.className = "nb-br"; line.insertBefore(br, line.querySelectorAll("span")[2]); }
     const dots = [...document.querySelectorAll("#nbIn .nb-dots i")];
     dots.forEach(d => (d.className = ""));
     b.className = "nb"; b.style.setProperty("--push", Math.max(.5, suck - start) + "s");
@@ -1476,9 +1500,13 @@ const S = (() => {
   function showAll(list) {
     const box = $("allLogos"); box.replaceChildren();
     box.style.setProperty("--w", list.length === 1 ? "72%" : list.length === 2 ? "46%" : "31%");
+    box.style.setProperty("--pw", list.length === 1 ? "78%" : list.length === 2 ? "62%" : "46%");
     list.forEach((t, k) => {
       if (k && list.length === 2) { const a = document.createElement("span"); a.className = "amp"; a.setAttribute("aria-hidden", "true"); a.textContent = "&"; box.append(a); }
-      box.append(logoNode(t));
+      const it = document.createElement("div"); it.className = "al";
+      const lg = logoNode(t); lg.style.animationDelay = (k * .3) + "s";
+      const dv = document.createElement("p"); dv.className = "al-div"; dv.textContent = divisionOf(t);
+      it.append(lg, dv); box.append(it);
     });
     const txt = $("allText"); txt.replaceChildren("Welcome to ");
     list.forEach((t, k) => {
@@ -1532,7 +1560,7 @@ const S = (() => {
   const SET = { releaseAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", infoUrl: "", keyDates: "", training: {}, division: {} };
   // EOD is the built-in staff demo. Every other code is looked up in Firestore.
   const DEMO = {
-    EOD: { demo: true, firstName: "Mia", lastName: "Thompson", teams: ["Pink Assassins", "Tiny Diamonds", "Open Premier", "Notorious"], status: "pending", secondOk: true }
+    EOD: { demo: true, firstName: "Mia", lastName: "Thompson", teams: ["Pink Assassins", "Tiny Diamonds", "Open Premier", "Pink Ladies", "Youth Premier"], styles: ["", "", "Jazz & Lyrical", "", "Lyrical"], status: "pending", secondOk: true }
   };
   const dbReady = new Promise(res => {
     if (window.EODdb) return res(window.EODdb);
