@@ -60,7 +60,7 @@ window.EOD_CONFIG = {
     "Lynx Krew":          { discipline: "dance", level: "Hip Hop", logo: "lynx-krew.webp", training: [] },
     "Pink Ladies":        { discipline: "dance", level: "Hip Hop", logo: "pink-ladies.webp", training: [] },
     "Platinum Krew":      { discipline: "dance", level: "Hip Hop", logo: "platinum-krew.webp", training: [] },
-    "The Clique":         { discipline: "dance", level: "Hip Hop", logo: null, aliases: ["Clique"], training: [] },
+    "The Clique":         { discipline: "dance", level: "Hip Hop", logo: "the-clique.webp", aliases: ["Clique"], training: [] },
     "Swagg Kitties":      { discipline: "dance", level: "Hip Hop", logo: "swagg-kitties.webp", aliases: ["Swag Kitties"], training: [] }
   }
 };
