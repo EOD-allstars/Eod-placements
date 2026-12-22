@@ -1928,9 +1928,10 @@ const S = (() => {
   }
   // enrolment: the date staff pick, and whether it has passed (end of that day in Sydney)
   // new athletes can have a stricter date than current athletes
-  const enrolDay = () => (P && P.isNew && SET.enrolByNew) ? SET.enrolByNew : SET.enrolBy;
+  // only new athletes get a cut-off date; current athletes never see one (whatever is in the current-athletes box)
+  const enrolDay = () => (P && P.isNew) ? SET.enrolByNew : "";
   const enrolDate = () => { const v = enrolDay(); if (!v) return null; const d = new Date(v + "T23:59:59+11:00"); return isNaN(d) ? null : d; };
-  const enrolLabel = () => { const d = enrolDate(); return d ? new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" }).format(d) : ((SET.enrolBy || SET.enrolByNew) ? "" : (SET.confirmBy || "")); };
+  const enrolLabel = () => { const d = enrolDate(); return d ? new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" }).format(d) : ""; };
   const enrolLate = () => { const d = enrolDate(); return !!d && Date.now() > d.getTime(); };
   // 2027 EOD Allstars Enrolment (Jotform). A link saved on the staff page replaces this one.
   const ENROL_FORM = "https://form.jotform.com/263536921689875";
