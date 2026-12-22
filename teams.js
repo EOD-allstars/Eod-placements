@@ -40,7 +40,7 @@ window.EOD_CONFIG = {
     "Tiny Premier":        { discipline: "dance", level: "[Style]", logo: "tiny-premier.webp", aliases: ["Tiny Prem"], training: [], days: "Wed, Thu" },
     "Mini Premier":        { discipline: "dance", level: "[Style]", logo: "mini-premier.webp", aliases: ["Mini Prem"], training: [], days: "Mon" },
     "Youth Premier":       { discipline: "dance", level: "[Style]", logo: "youth-premier.webp", aliases: ["Youth Prem"], training: [], days: "Tue, Thu" },
-    "Junior Premier":      { discipline: "dance", level: "[Style]", logo: "junior-premier.webp", aliases: ["Junior Prem"], training: [], days: "Thu" },
+    "Junior Premier":      { discipline: "dance", level: "[Style]", logo: "junior-premier.webp", aliases: ["Junior Prem"], training: [], days: "Tue, Thu" },
     "Open Premier":       { discipline: "dance", level: "[Style]", logo: "open-premier.webp", aliases: ["Open Prem"], training: [["TUE", "7:00–9:00pm"]], days: "Tue" },
     "Tiny Intermediate":   { discipline: "dance", level: "[Style]", logo: "tiny-intermediate.webp", aliases: ["Tiny Inter", "Tiny Int"], training: [], days: "Thu" },
     "Mini Intermediate":   { discipline: "dance", level: "[Style]", logo: "mini-intermediate.webp", aliases: ["Mini Inter", "Mini Int"], training: [], days: "Mon" },
