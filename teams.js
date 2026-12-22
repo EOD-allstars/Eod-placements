@@ -48,6 +48,7 @@ window.EOD_CONFIG = {
     "Youth Novice":        { discipline: "dance", level: "[Style]", logo: "youth-novice.webp", training: [] },
     "Senior Novice":       { discipline: "dance", level: "[Style]", logo: "senior-novice.webp", training: [] },
     "Sparkle Dance":       { discipline: "dance", level: "[Style]", logo: "sparkle-dance.webp", training: [] },
+    "Tiny Novice":         { discipline: "dance", level: "[Style]", logo: null, training: [] },
 
     "Notorious":          { discipline: "dance", level: "Hip Hop", logo: "notorious.webp", tall: true, training: [["THU", "6:00–8:00pm"]] },
 
@@ -59,6 +60,7 @@ window.EOD_CONFIG = {
     "Lynx Krew":          { discipline: "dance", level: "Hip Hop", logo: "lynx-krew.webp", training: [] },
     "Pink Ladies":        { discipline: "dance", level: "Hip Hop", logo: "pink-ladies.webp", training: [] },
     "Platinum Krew":      { discipline: "dance", level: "Hip Hop", logo: "platinum-krew.webp", training: [] },
+    "The Clique":         { discipline: "dance", level: "Hip Hop", logo: null, aliases: ["Clique"], training: [] },
     "Swagg Kitties":      { discipline: "dance", level: "Hip Hop", logo: "swagg-kitties.webp", aliases: ["Swag Kitties"], training: [] }
   }
 };

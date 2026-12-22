@@ -400,6 +400,40 @@ button:disabled { opacity: .6; cursor: default; }
 .sum-actions { display: flex; flex-direction: column; gap: 10px; }
 .sum-actions .btn { width: 100%; }
 .sum-actions .ghost { color: var(--chrome); background: rgba(0,0,0,.35); }
+.btn.outline { background: rgba(0,0,0,.35); color: #FFFFFF; border-color: var(--pink-soft); padding: 11px 20px; font-size: 14px; }
+.second .btn.outline { margin-top: 6px; }
+.pedge { position: relative; display: block; padding: 3px; border-radius: 21px; overflow: hidden; box-shadow: 0 0 26px rgba(255,170,215,.35), 0 14px 30px rgba(0,0,0,.45); }
+.pedge::before { content: ""; position: absolute; inset: -150% -10%; z-index: 0;
+  background: conic-gradient(from 0deg, #E59ABF, #FFFFFF 8%, #E59ABF 16%, #E59ABF 50%, #FFFFFF 58%, #E59ABF 66%, #E59ABF); animation: dSpin 2.6s linear infinite; }
+.pbtn { position: relative; z-index: 1; display: block; width: 100%; font: 400 clamp(18px, min(5.4vw, 3.4vh), 32px) "Anton", Impact, "Arial Narrow", sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #4A1030; cursor: pointer;
+  padding: clamp(14px, 2.2vh, 24px) 18px; border-radius: 18px; border: 0; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFE1EF 22%, #F7B7D6 48%, #E890BC 52%, #F8C6DE 76%, #FFF0F7 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 0 rgba(120,20,70,.25); text-shadow: 0 1px 0 rgba(255,255,255,.7); transition: transform .15s ease; }
+.pbtn:hover { transform: scale(1.015); } .pbtn:active { transform: scale(.985); }
+.pbtn:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.pbtn:disabled { cursor: default; transform: none; }
+.pbtn span { position: relative; z-index: 2; }
+.pbtn::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 22%; z-index: 1; transform: skewX(-22deg);
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); animation: dSweep 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pedge::before, .pbtn::after { animation: none; } }
+.helpbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 10px 16px; border-radius: 16px; cursor: pointer;
+  background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.28); color: #FFFFFF; font-family: var(--display); }
+.helpbtn b { font-size: 15px; font-weight: 800; } .helpbtn small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.helpbtn:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 13px 14px; border-radius: 14px; cursor: pointer;
+  background: #1E1C23; border: 1px solid rgba(255,255,255,.18); color: #FFFFFF; font-family: var(--display); }
+.choice b { font-size: 15px; font-weight: 800; } .choice small { font-size: 12.5px; color: #CFC7CD; font-weight: 600; }
+.choice.main { background: linear-gradient(180deg, #FFE1EF, #F4AFD0); border-color: transparent; color: #4A1030; }
+.choice.main small { color: #7A2A52; }
+.choice[aria-pressed="true"] { border-color: var(--pink-soft); }
+.later { display: flex; flex-direction: column; gap: 10px; }
+.hopts { display: flex; flex-direction: column; gap: 6px; }
+.dlg-box .hopt { flex-direction: row; align-items: flex-start; gap: 9px; padding: 10px 11px; border-radius: 11px; background: #1E1C23; font-size: 14px; font-weight: 600; color: #ECE9EF; cursor: pointer; }
+.dlg-box .hopt > input, .hopt input { accent-color: var(--pink); margin-top: 2px; width: 17px; height: 17px; flex: none; }
+.hinfo { font-size: 12.5px !important; background: rgba(255,79,168,.08); border-left: 3px solid var(--pink); padding: 8px 10px; }
+.hinfo a { color: var(--pink-soft); font-weight: 700; }
+.dlg-box textarea { font: 500 15px var(--display); color: #FFFFFF; background: #08070A; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 10px 12px; min-height: 84px; resize: vertical; }
+.dlg-box textarea:focus { outline: 2px solid var(--pink); outline-offset: 1px; }
 .note { margin: 0; min-height: 1.2em; font-size: 13px; font-weight: 700; text-align: center; color: var(--pink-soft); }
 .req-open { margin-top: 6px; font-size: 12px; color: var(--muted); }
 .second { text-align: center; }
@@ -429,7 +463,7 @@ button:disabled { opacity: .6; cursor: default; }
 .dlg-box label > input { width: 100%; box-sizing: border-box; }
 @media (max-width: 400px) { .dlg-2 { grid-template-columns: 1fr; } }
 .dlg-check { flex-direction: row !important; align-items: center; gap: 10px !important; font-size: 13.5px !important; color: #FFFFFF !important; cursor: pointer; }
-.dlg-check input { width: 20px; height: 20px; accent-color: var(--pink); flex: none; }
+.dlg-box .dlg-check > input, .dlg-check input { width: 20px; height: 20px; accent-color: var(--pink); flex: none; }
 .dlg-msg { min-height: 1.2em; font-size: 13px !important; font-weight: 700; color: var(--pink-soft) !important; }
 .dlg-msg.err { color: #FF8FC5 !important; }
 .dlg-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #FFFFFF; cursor: pointer; font-size: 14px; }
@@ -834,7 +868,7 @@ button:disabled { opacity: .6; cursor: default; }
     <p class="fine" id="trainNote" hidden>Training times are proposed and may change. The final timetable will be confirmed before the season starts.</p>
     <div class="second" id="second" hidden>
       <p id="secondState"></p>
-      <button class="linkish" id="secondOpen" type="button">Express interest in a second cheer team</button>
+      <button class="btn outline" id="secondOpen" type="button">Request a second cheer team</button>
     </div>
     <div class="nextup" id="nextUp" hidden>
       <h3>What's next</h3>
@@ -848,9 +882,10 @@ button:disabled { opacity: .6; cursor: default; }
     <div class="sum-foot">
       <p class="deadline" id="deadline"></p>
       <div class="sum-actions">
-        <button class="btn" id="accept" type="button">Accept my 2027 placements</button>
+        <span class="pedge" id="acceptWrap"><button class="pbtn" id="accept" type="button"><span id="acceptText">Accept my 2027 placements</span></button></span>
         <a class="btn" id="enrolLink" href="#" target="_blank" rel="noopener" hidden>Open the enrolment form</a>
-        <button class="btn ghost" id="chat" type="button">I'd like to chat with a coach first</button>
+        <button class="helpbtn" id="helpOpen" type="button"><b>Need help?</b><small>Ask a question or let us know if something's not right</small></button>
+        <button class="btn ghost" id="chat" type="button" hidden>I'd like to chat with a coach first</button>
       </div>
       <p class="note" id="note" aria-live="polite"></p>
     </div>
@@ -887,6 +922,48 @@ button:disabled { opacity: .6; cursor: default; }
       <p class="dlg-msg" id="reqMsg" aria-live="polite"></p>
       <button class="btn" id="reqSend" type="submit">Send request</button>
     </form>
+  </div>
+
+  <div class="dlg" id="lockDlg" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
+    <div class="dlg-box">
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="lockTitle">Lock in your spot</h3>
+      <p id="lockTeams" class="dlg-sub"></p>
+      <button class="choice main" id="lockNow" type="button"><b>Accept &amp; enrol now</b><small>Opens the enrolment form. Takes about 5 minutes.</small></button>
+      <button class="choice" id="lockLaterOpen" type="button"><b>Accept now, enrol later</b><small id="lockLaterSub">Hold your spot and enrol before the due date.</small></button>
+      <div class="later" id="lockLater" hidden>
+        <p class="firm" id="lockLaterText"></p>
+        <label class="dlg-check"><input type="checkbox" id="lockOk"> I understand</label>
+        <button class="btn" id="lockLaterSend" type="button" disabled>Accept my placements</button>
+      </div>
+      <p class="dlg-msg" id="lockMsg" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="dlg" id="helpDlg" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <form class="dlg-box" id="helpForm" novalidate>
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="helpTitle">Need help?</h3>
+      <p class="dlg-sub" id="helpWho"></p>
+      <div class="hopts">
+        <label class="hopt"><input type="checkbox" name="topic" value="cheer"> Tried out for cheer but didn't receive a placement</label>
+        <label class="hopt"><input type="checkbox" name="topic" value="dance"> Tried out for dance but didn't receive a placement</label>
+        <label class="hopt"><input type="checkbox" name="topic" value="team"> I'd like to talk about our team</label>
+        <label class="hopt"><input type="checkbox" name="topic" value="other" id="helpOther"> Something else</label>
+      </div>
+      <p class="hinfo">All information about fees, uniforms, dates and commitment is in the 2027 info pack<span id="helpPackWrap" hidden>: <a id="helpPack" href="#" target="_blank" rel="noopener">view the info pack</a></span>. Need it resent? Let us know below. The training timetable will be released in the coming weeks.</p>
+      <label for="helpNote">Comment<textarea id="helpNote" maxlength="1000" placeholder="Tell us a little more"></textarea></label>
+      <label for="helpEmail">We'll reply by email to<input id="helpEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <p class="dlg-msg" id="helpMsg" aria-live="polite"></p>
+      <button class="btn" id="helpSend" type="submit">Send to EOD</button>
+    </form>
+    <div class="dlg-box" id="helpDone" hidden>
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3>Thanks, we've got it</h3>
+      <p>A coach will reply by email to <b id="helpDoneTo"></b>.</p>
+      <p class="dlg-sub">Your placements are still held while we sort it out.</p>
+      <button class="btn" type="button" data-close>Back to my placements</button>
+    </div>
   </div>
 
   <div class="dlg" id="secDlg" role="dialog" aria-modal="true" aria-labelledby="secTitle" hidden>
@@ -935,6 +1012,8 @@ const S = (() => {
   function ensure() {
     if (!AC) return false;
     if (!ctx) {
+      // iPhones mute web audio when the ring/silent switch is on; "playback" makes the reveal music play anyway (iOS 16.4+)
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
       try { ctx = new AC(); } catch (e) { ctx = null; return false; }
       master = ctx.createGain(); master.gain.value = muted ? 0 : 1;
       filt = ctx.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 20000; filt.Q.value = .9;
@@ -1557,7 +1636,7 @@ const S = (() => {
 
   // ---------- the pink reveal ----------
   // No date until staff set one. With no date, reveals stay locked and the page says the countdown will begin soon.
-  const SET = { releaseAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", infoUrl: "", keyDates: "", training: {}, division: {} };
+  const SET = { releaseAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", enrolByNew: "", infoUrl: "", keyDates: "", training: {}, division: {} };
   // EOD is the built-in staff demo. Every other code is looked up in Firestore.
   const DEMO = {
     EOD: { demo: true, firstName: "Mia", lastName: "Thompson", teams: ["Pink Assassins", "Tiny Diamonds", "Open Premier", "Pink Ladies", "Youth Premier"], styles: ["", "", "Jazz & Lyrical", "", "Lyrical"], status: "pending", secondOk: true }
@@ -1823,7 +1902,9 @@ const S = (() => {
     return String(tr[key]).split(/[,\n]+/).map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(\S+)\s+(.*)$/); return m ? [m[1].toUpperCase().slice(0, 3), m[2]] : ["", x]; });
   }
   // enrolment: the date staff pick, and whether it has passed (end of that day in Sydney)
-  const enrolDate = () => { if (!SET.enrolBy) return null; const d = new Date(SET.enrolBy + "T23:59:59+11:00"); return isNaN(d) ? null : d; };
+  // new athletes can have a stricter date than current athletes
+  const enrolDay = () => (P && P.isNew && SET.enrolByNew) ? SET.enrolByNew : SET.enrolBy;
+  const enrolDate = () => { const v = enrolDay(); if (!v) return null; const d = new Date(v + "T23:59:59+11:00"); return isNaN(d) ? null : d; };
   const enrolLabel = () => { const d = enrolDate(); return d ? new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" }).format(d) : (SET.confirmBy || ""); };
   const enrolLate = () => { const d = enrolDate(); return !!d && Date.now() > d.getTime(); };
   function enrolUrl() {
@@ -1837,38 +1918,43 @@ const S = (() => {
     if (P.secondInterest) {
       $("secondState").innerHTML = "<b>✓ Second cheer team interest sent.</b> This is not guaranteed. A coach will contact you if a suitable position becomes available.";
       $("secondOpen").textContent = "Withdraw interest";
-    } else { $("secondState").textContent = ""; $("secondOpen").textContent = "Express interest in a second cheer team"; }
+    } else { $("secondState").textContent = ""; $("secondOpen").textContent = "Request a second cheer team"; }
   }
   function renderStatus(msg) {
-    const a = $("accept"), c = $("chat"), url = enrolUrl(), el = $("enrolLink"), when = enrolLabel(), late = enrolLate();
-    a.disabled = false; c.disabled = false; c.hidden = false; a.hidden = false; el.hidden = true;
-    a.textContent = url ? `Accept & enrol for ${SEASON}` : `Accept my ${SEASON} placements`; c.textContent = "I'd like to chat with a coach first";
+    const a = $("accept"), wrap = $("acceptWrap"), url = enrolUrl(), el = $("enrolLink"), when = enrolLabel(), late = enrolLate();
+    a.disabled = false; wrap.hidden = false; el.hidden = true; $("chat").hidden = true;
+    $("acceptText").textContent = `Accept my ${SEASON} placements`;
     $("deadline").textContent = !when ? "" : late ? `Enrolment was due ${when}. Please complete it as soon as possible.` : `Please accept and enrol by ${when}`;
     $("deadline").classList.toggle("late", late);
     if (P.status === "accepted") {
-      c.hidden = true;
-      if (url) { a.hidden = true; el.hidden = false; el.href = url; el.textContent = "Open the enrolment form"; }
-      else { a.disabled = true; a.textContent = "Placements accepted"; }
-      note.textContent = msg || (url ? "Placement accepted. If you haven't finished the enrolment form yet, open it here." : "You've accepted your placements. Welcome to the team!");
+      wrap.hidden = true;
+      if (url) { el.hidden = false; el.href = url; el.textContent = P.enrolChoice === "later" ? "Enrol now" : "Open the enrolment form"; }
+      if (P.enrolChoice === "later") {
+        $("deadline").textContent = "You're in! " + (when ? (late ? `Enrolment was due ${when}. Please enrol as soon as possible.` : `Please enrol by ${when}.`) : "Please enrol by the due date.");
+        note.textContent = msg || `Placement accepted. Please complete enrolment${when ? " by " + when : " by the due date"}, or your spot may be offered to another athlete.`;
+      } else {
+        $("deadline").textContent = "You're in! Welcome to the team.";
+        note.textContent = msg || (url ? "Placement accepted. Welcome to the team! If you haven't finished the enrolment form yet, open it here." : "You've accepted your placements. Welcome to the team!");
+      }
     } else if (P.status === "chat") {
-      c.disabled = true; c.textContent = "Coach chat requested";
       note.textContent = msg || "A coach will be in touch soon. You can still accept here any time.";
     } else note.textContent = msg || "";
   }
-  async function respond(status) {
-    if (P.demo) { P.status = status; renderStatus("Demo only. Nothing was saved."); if (status === "accepted") burst(); return; }
-    $("accept").disabled = true; $("chat").disabled = true; note.textContent = "Saving…";
+  async function respond(status, choice) {
+    if (P.demo) { P.status = status; P.enrolChoice = choice || ""; renderStatus("Demo only. Nothing was saved."); if (status === "accepted") burst(); return true; }
+    $("accept").disabled = true; note.textContent = "Saving…";
     try {
       const d = await withTimeout(dbReady, 8000);
-      await withTimeout(d.respond(P.code, status), 10000);
-      P.status = status; renderStatus();
+      await withTimeout(d.respond(P.code, status, choice), 10000);
+      P.status = status; P.enrolChoice = choice || ""; renderStatus();
       if (status === "accepted") burst();
+      return true;
     } catch (e) {
-      $("accept").disabled = false; $("chat").disabled = false;
+      $("accept").disabled = false;
       note.textContent = "We couldn't save that. Check your internet and try again.";
+      return false;
     }
   }
-
   function summary(keepSmoke) {
     token++; tension(0);
     if (keepSmoke !== true) fxKill(); else R = null;
@@ -1893,11 +1979,57 @@ const S = (() => {
   });
   $("replayCheer").addEventListener("click", playCheer);
   $("replayDance").addEventListener("click", playDance);
+  // ---------- accept: lock in your spot (enrol now, or accept now and enrol later) ----------
   $("accept").addEventListener("click", () => {
+    const when = enrolLabel();
+    $("lockTeams").textContent = P.teams.join(" · ");
+    $("lockLaterSub").textContent = when ? `Hold your spot and enrol by ${when}.` : "Hold your spot and enrol before the due date.";
+    $("lockLaterText").textContent = `Your spot is held until ${when || "the enrolment due date"}. If enrolment isn't completed by then, your place may be offered to another athlete.`;
+    $("lockLater").hidden = true; $("lockLaterOpen").setAttribute("aria-pressed", "false");
+    $("lockOk").checked = false; $("lockLaterSend").disabled = true; $("lockMsg").textContent = "";
+    openDlg("lockDlg");
+  });
+  $("lockNow").addEventListener("click", async () => {
     // open the enrolment form straight from the tap so phones don't block it, then save the acceptance
     const url = enrolUrl();
     if (url) { const w = window.open(url, "_blank", "noopener"); if (!w) setTimeout(() => { note.textContent = "Tap \"Open the enrolment form\" to finish enrolling."; }, 1200); }
-    respond("accepted");
+    $("lockMsg").textContent = "Saving…";
+    if (await respond("accepted", "now")) closeDlg("lockDlg"); else $("lockMsg").textContent = "We couldn't save that. Check your internet and try again.";
+  });
+  $("lockLaterOpen").addEventListener("click", () => { const open = $("lockLater").hidden; $("lockLater").hidden = !open; $("lockLaterOpen").setAttribute("aria-pressed", String(open)); });
+  $("lockOk").addEventListener("change", () => { $("lockLaterSend").disabled = !$("lockOk").checked; });
+  $("lockLaterSend").addEventListener("click", async () => {
+    $("lockLaterSend").disabled = true; $("lockMsg").textContent = "Saving…";
+    if (await respond("accepted", "later")) closeDlg("lockDlg");
+    else { $("lockMsg").textContent = "We couldn't save that. Check your internet and try again."; $("lockLaterSend").disabled = false; }
+  });
+
+  // ---------- need help ----------
+  const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  $("helpOpen").addEventListener("click", () => {
+    $("helpForm").reset(); $("helpForm").hidden = false; $("helpDone").hidden = true;
+    $("helpWho").textContent = `For ${`${P.firstName || ""} ${P.lastName || ""}`.trim()}`;
+    $("helpEmail").value = P.parentEmail || "";
+    $("helpPackWrap").hidden = !SET.infoUrl; if (SET.infoUrl) $("helpPack").href = SET.infoUrl;
+    $("helpMsg").textContent = ""; $("helpSend").disabled = false;
+    openDlg("helpDlg");
+  });
+  $("helpForm").addEventListener("input", () => { $("helpMsg").textContent = ""; });
+  $("helpForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const topics = [...$("helpForm").querySelectorAll("input[name=topic]:checked")].map(i => i.value);
+    const note2 = $("helpNote").value.trim(), email = $("helpEmail").value.trim(), m = $("helpMsg");
+    if (!topics.length && !note2) return (m.textContent = "Tick a box or write a comment first.");
+    if (topics.includes("other") && !note2) return (m.textContent = "Tell us a little more in the comment box.");
+    if (!okEmail(email)) return (m.textContent = "Enter an email address we can reply to.");
+    $("helpSend").disabled = true; m.textContent = "Sending…";
+    try {
+      if (!P.demo) {
+        const d = await withTimeout(dbReady, 8000);
+        await withTimeout(d.help({ code: P.code, athlete: `${P.firstName || ""} ${P.lastName || ""}`.trim(), teams: P.teams.slice(0, 8), topics, note: note2, email }), 10000);
+      }
+      $("helpDoneTo").textContent = email; $("helpForm").hidden = true; $("helpDone").hidden = false;
+    } catch (err) { m.textContent = "We couldn't send that. Check your internet and try again."; $("helpSend").disabled = false; }
   });
   // ---------- second cheer team ----------
   $("secondOpen").addEventListener("click", async () => {

@@ -18,7 +18,7 @@ window.EODdb = {
     const s = await getDoc(doc(db, "settings", "public"));
     if (!s.exists()) return null;
     const d = s.data();
-    return { confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", infoUrl: d.infoUrl || "",
+    return { confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", enrolByNew: d.enrolByNew || "", infoUrl: d.infoUrl || "",
       keyDates: d.keyDates || "", training: d.training || {}, division: d.division || {} };
   },
   // The countdown. The database won't hand this over until the countdown start time, so nobody can see it early.
@@ -47,8 +47,13 @@ window.EODdb = {
   async opened(code) {
     try { await updateDoc(doc(db, "placements", code), { openedAt: serverTimestamp() }); } catch (e) {}
   },
-  async respond(code, status) {
-    await updateDoc(doc(db, "placements", code), { status, respondedAt: serverTimestamp() });
+  async respond(code, status, choice) {
+    // choice: "now" (accept & enrol now) or "later" (accept now, enrol by the due date)
+    await updateDoc(doc(db, "placements", code), { status, respondedAt: serverTimestamp(), ...(choice ? { enrolChoice: choice } : {}) });
+  },
+  // "Need help?" messages from the summary page: families can send one, only staff can read them
+  async help(h) {
+    await addDoc(collection(db, "help"), { code: h.code, athlete: h.athlete, teams: h.teams, topics: h.topics, note: h.note, email: h.email, status: "new", at: serverTimestamp() });
   },
   async second(code, on) {
     await updateDoc(doc(db, "placements", code), { secondInterest: !!on, secondAt: serverTimestamp() });

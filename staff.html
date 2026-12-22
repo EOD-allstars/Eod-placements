@@ -212,6 +212,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <button class="tab" role="tab" id="t-settings" aria-controls="tab-settings" aria-selected="false" type="button">The Pink Reveal</button>
       <button class="tab" role="tab" id="t-requests" aria-controls="tab-requests" aria-selected="false" type="button">Code requests<b class="cnt" id="rqCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-follow" aria-controls="tab-follow" aria-selected="false" type="button">Follow up</button>
+      <button class="tab" role="tab" id="t-help" aria-controls="tab-help" aria-selected="false" type="button">Need help<b class="cnt" id="hpCnt" hidden></b></button>
     </div>
 
     <!-- athletes -->
@@ -339,6 +340,14 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <div class="stack" id="rqList" style="gap:10px"></div>
     </section>
 
+    <!-- need help messages -->
+    <section class="panel" id="tab-help" role="tabpanel" aria-labelledby="t-help" hidden>
+      <h2>Need help messages</h2>
+      <p class="help">Messages families sent from <b>Need help?</b> on their placements page. "Didn't receive a placement" ones are listed first. Tap <b>Reply</b> to answer by email, then <b>Mark done</b>.</p>
+      <div class="row"><button class="btn ghost" id="hpReload" type="button">Refresh</button><button class="btn danger" id="hpClear" type="button">Delete all done</button><p class="msg" id="hpMsg" aria-live="polite"></p></div>
+      <div class="stack" id="hpList" style="gap:10px"></div>
+    </section>
+
     <!-- follow up -->
     <section class="panel" id="tab-follow" role="tabpanel" aria-labelledby="t-follow" hidden>
       <h2>Follow up</h2>
@@ -380,8 +389,12 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
         <p class="help">The accept button becomes <b>Accept &amp; enrol for 2027</b> and opens your enrolment form. Without a link, it's just <b>Accept my 2027 placements</b>. Families can still enrol after the date, but the page tells them it was due.</p>
         <div class="grid2">
           <label for="enrolUrl">Enrolment form link (Jotform)<input id="enrolUrl" type="url" placeholder="https://form.jotform.com/..."></label>
-          <label for="enrolBy">Accept &amp; enrol by<input id="enrolBy" type="date"></label>
+          <label for="enrolBy">Enrol by · current athletes<input id="enrolBy" type="date"></label>
+          <label for="enrolByNew">Enrol by · new athletes<input id="enrolByNew" type="date"></label>
         </div>
+        <p class="help" style="margin-top:-6px">Families pick <b>Accept &amp; enrol now</b> or <b>Accept now, enrol later</b>. "Later" holds their spot until their date. New athletes see their own date; leave it empty to use the current athletes' date for everyone.</p>
+        <div class="row"><button class="btn ghost" id="pushFam" type="button">Update emails and new/current on published placements</button><p class="msg" id="pushMsg" aria-live="polite"></p></div>
+        <p class="help" style="margin-top:-6px">Run this once after publishing teams (or after changing parent emails), so the <b>Need help?</b> form shows each family's email and new athletes get their own enrol-by date.</p>
         <p class="help" style="margin-top:-6px">To fill in the athlete's name on the form, add <b>{first}</b>, <b>{last}</b>, <b>{code}</b> or <b>{id}</b> to the link. I can set this up once the form is made.</p>
         <h2 style="margin-top:6px">What's next</h2>
         <label for="infoUrl">2027 info pack link<input id="infoUrl" type="url" placeholder="https://..."></label>
@@ -432,7 +445,7 @@ function uniqueCode(used) { let c; do { c = randomCode(); } while (used.has(c));
 // ---------- data ----------
 let placements = new Map(); // code -> placement
 let roster = [];          // [{id, firstName, lastName, parentName, parentEmail, parentPhone, code}]
-let settings = { releaseAt: null, startAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", infoUrl: "", keyDates: "", training: {}, division: {} };
+let settings = { releaseAt: null, startAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", enrolByNew: "", infoUrl: "", keyDates: "", training: {}, division: {} };
 let requests = [];
 const fullName = a => `${a.firstName || ""} ${a.lastName || ""}`.trim();
 const usedCodes = () => new Set(roster.map(a => a.code).filter(Boolean));
@@ -444,13 +457,13 @@ async function loadAll() {
   const ps = await getDocs(collection(db, "placements"));
   placements = new Map(ps.docs.map(d => [d.id, d.data()]));
   const s = await getDoc(doc(db, "settings", "public"));
-  if (s.exists()) { const d = s.data(); settings = { ...settings, releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", infoUrl: d.infoUrl || "", keyDates: d.keyDates || "", training: d.training || {}, division: d.division || {} }; }
+  if (s.exists()) { const d = s.data(); settings = { ...settings, releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", enrolByNew: d.enrolByNew || "", infoUrl: d.infoUrl || "", keyDates: d.keyDates || "", training: d.training || {}, division: d.division || {} }; }
   // the countdown times live in their own document, which families can't read until the countdown starts
   const c = await getDoc(doc(db, "settings", "countdown"));
   if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
   oldRelease = s.exists() && !!s.data().releaseAt;
   renderAthletes(); renderNew(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow();
-  loadRequests();
+  loadRequests(); loadHelp();
   loadEntries();
 }
 // how many times each code has been typed in on the reveal page (from GoatCounter)
@@ -514,7 +527,7 @@ onAuthStateChanged(auth, async user => {
 });
 
 // ---------- tabs ----------
-const TABS = ["athletes", "new", "add", "teams", "cards", "info", "settings", "requests", "follow"];
+const TABS = ["athletes", "new", "add", "teams", "cards", "info", "settings", "requests", "follow", "help"];
 function openTab(t) { TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("tab-" + u).hidden = u !== t; }); }
 TABS.forEach(t => $("t-" + t).addEventListener("click", () => openTab(t)));
 
@@ -544,7 +557,7 @@ function renderAthletes() {
     const tm = tr.insertCell(); tm.textContent = pl && pl.teams ? teamsText(pl, ", ") : ""; if (!pl) tm.className = "sub";
     const stc = tr.insertCell(); const ch = document.createElement("span");
     if (!pl) { ch.className = "chip none"; ch.textContent = "No teams yet"; }
-    else if (pl.status === "accepted") { ch.className = "chip ok"; ch.textContent = "Accepted"; }
+    else if (pl.status === "accepted") { ch.className = "chip ok"; ch.textContent = pl.enrolChoice === "later" ? "Accepted · enrol later" : "Accepted"; }
     else if (pl.status === "chat") { ch.className = "chip chat"; ch.textContent = "Wants a chat"; }
     else if (pl.openedAt) { ch.className = "chip upd"; ch.textContent = "Opened"; }
     else { ch.className = "chip upd"; ch.textContent = "Not opened"; }
@@ -866,9 +879,15 @@ function buildTeamsPreview(text) {
     $("tPublish").disabled = true; $("tProblems").replaceChildren(); $("tRosters").replaceChildren(); $("tSimilar").replaceChildren(); return;
   }
   const byId = new Map(roster.map(a => [a.id, a])), seen = new Map();
+  // athlete IDs can differ between the Tryout Hub and this list, so fall back to a unique name match
+  const nameKey = (f, l) => norm(`${f || ""} ${l || ""}`), byName = new Map();
+  roster.forEach(a => { const k = nameKey(a.firstName, a.lastName); byName.set(k, byName.has(k) ? null : a); });
   pendingTeams = rows.slice(1).map(r => {
-    const id = (r[idCol] || "").trim().replace(/\//g, "-");
-    const a = byId.get(id);
+    const fileId = (r[idCol] || "").trim().replace(/\//g, "-");
+    let a = byId.get(fileId);
+    const nk = fCol >= 0 ? nameKey(r[fCol], r[lCol]) : "";
+    if (nk && (!a || nameKey(a.firstName, a.lastName) !== nk) && byName.get(nk)) a = byName.get(nk);
+    const id = a ? a.id : fileId;
     const raw = teamCols.map(i => (r[i] || "").trim()).filter(Boolean);
     const teams = [], problems = [], notes = [], styles = {};
     // "Youth Premier (Jazz)": the bit in brackets is this athlete's styles in that team
@@ -883,6 +902,7 @@ function buildTeamsPreview(text) {
     if (!raw.length) problems.push("No team");
     if (id) seen.set(id, (seen.get(id) || 0) + 1);
     if (a && fCol >= 0 && r[fCol] && norm(r[fCol]) !== norm(a.firstName)) notes.push("First name differs from athlete list");
+    if (a && fileId && a.id !== fileId) notes.push(`Matched by name (file ID ${fileId}, list ID ${a.id})`);
     const name = a ? fullName(a) : [r[fCol] || "", r[lCol] || ""].join(" ").trim() || "(no name)";
     return { id, a, name, teams, styles, problems, notes };
   }).filter(p => p.id || p.teams.length || p.problems.length > 1);
@@ -953,7 +973,7 @@ $("tPublish").addEventListener("click", async () => {
   pendingTeams.forEach(p => {
     const a = p.a, existing = placements.get(a.code);
     ops.push([doc(db, "placements", a.code), {
-      athleteId: a.id, firstName: a.firstName || "", lastName: a.lastName || "", teams: p.teams, styles: p.teams.map(t => p.styles[t] || ""), season: CFG.season,
+      athleteId: a.id, firstName: a.firstName || "", lastName: a.lastName || "", teams: p.teams, styles: p.teams.map(t => p.styles[t] || ""), season: CFG.season, parentEmail: a.parentEmail || "", isNew: a.type === "new",
       updatedAt: serverTimestamp(), ...(existing ? {} : { status: "pending" })
     }]);
     ops.push([doc(db, "roster", a.id), { teams: p.teams, updatedAt: serverTimestamp() }]);
@@ -1058,7 +1078,7 @@ function teamNames() {
   return [...set].sort((a, b) => ((ord.indexOf(a) + 1) || 999) - ((ord.indexOf(b) + 1) || 999) || a.localeCompare(b));
 }
 function renderFamily() {
-  $("enrolUrl").value = settings.enrolUrl; $("enrolBy").value = settings.enrolBy; $("infoUrl").value = settings.infoUrl; $("keyDates").value = settings.keyDates;
+  $("enrolUrl").value = settings.enrolUrl; $("enrolBy").value = settings.enrolBy; $("enrolByNew").value = settings.enrolByNew || ""; $("infoUrl").value = settings.infoUrl; $("keyDates").value = settings.keyDates;
   const g = $("trGrid"); g.replaceChildren();
   teamNames().forEach((t, i) => {
     const row = document.createElement("label"); row.className = "trrow"; row.style.cssText = "font:800 13px var(--display);letter-spacing:normal;text-transform:none;flex-direction:row";
@@ -1077,7 +1097,7 @@ $("famForm").addEventListener("submit", async e => {
   if (!okUrl(info)) return say("famMsg", "The info pack link needs to start with https://", "err");
   const training = {};
   $("trGrid").querySelectorAll("input[data-team]").forEach(i => { const v = i.value.trim(); if (v) training[i.dataset.team] = v; });
-  const data = { enrolUrl: url, enrolBy: $("enrolBy").value, infoUrl: info, keyDates: $("keyDates").value.trim(), training };
+  const data = { enrolUrl: url, enrolBy: $("enrolBy").value, enrolByNew: $("enrolByNew").value, infoUrl: info, keyDates: $("keyDates").value.trim(), training };
   try {
     // training is replaced as a whole so cleared teams disappear
     await setDoc(doc(db, "settings", "public"), { training: deleteField() }, { merge: true });
@@ -1303,12 +1323,66 @@ $("rqClear").addEventListener("click", async () => {
   catch (e) { say("rqMsg", "Couldn't delete. Try again.", "err"); }
 });
 
+// ---------- push parent email + new/current onto published placements ----------
+$("pushFam").addEventListener("click", async () => {
+  const ops = roster.filter(a => a.code && placements.has(a.code)).map(a => [doc(db, "placements", a.code), { parentEmail: a.parentEmail || "", isNew: a.type === "new" }]);
+  if (!ops.length) return say("pushMsg", "No published placements yet.", "warn");
+  say("pushMsg", "Updating…");
+  try { await commitAll(ops); await loadAll(); say("pushMsg", `Updated ${ops.length} placements.`, "ok"); }
+  catch (e) { say("pushMsg", "Couldn't update. Try again.", "err"); }
+});
+
+// ---------- need help messages ----------
+let helps = [];
+const HELP_TOPIC = { cheer: "Tried out for cheer, no placement", dance: "Tried out for dance, no placement", team: "Wants to talk about their team", other: "Something else" };
+async function loadHelp() {
+  try {
+    const snap = await getDocs(collection(db, "help"));
+    const rank = h => (h.topics || []).some(t => t === "cheer" || t === "dance") ? 0 : 1;
+    helps = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ((a.status === "done") - (b.status === "done")) || (rank(a) - rank(b)) || (((b.at && b.at.toMillis()) || 0) - ((a.at && a.at.toMillis()) || 0)));
+  } catch (e) { helps = []; say("hpMsg", "Couldn't load messages. Check the database rules have been published.", "err"); }
+  renderHelp();
+}
+function renderHelp() {
+  const open = helps.filter(h => h.status !== "done").length, cnt = $("hpCnt");
+  cnt.hidden = !open; cnt.textContent = open;
+  const box = $("hpList"); box.replaceChildren();
+  if (!helps.length) { const p = document.createElement("p"); p.className = "sub"; p.textContent = "No messages."; box.append(p); return; }
+  helps.forEach(h => {
+    const c = document.createElement("div"); c.className = "rq" + (h.status === "done" ? " sent" : "");
+    const info = document.createElement("div");
+    const t = document.createElement("h3"); t.textContent = h.athlete || h.code || "";
+    if (h.status === "done") { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "8px"; k.textContent = "Done"; t.append(k); }
+    const tm = document.createElement("p"); tm.className = "sub"; tm.textContent = (h.teams || []).join(", ") + (h.at ? " · " + h.at.toDate().toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
+    info.append(t, tm);
+    (h.topics || []).forEach(x => { const k = document.createElement("span"); k.className = "chip " + (x === "cheer" || x === "dance" ? "bad" : "chat"); k.style.marginRight = "6px"; k.textContent = HELP_TOPIC[x] || x; info.append(k); });
+    if (h.note) { const n = document.createElement("p"); n.style.margin = "8px 0 0"; n.style.whiteSpace = "pre-wrap"; n.textContent = h.note; info.append(n); }
+    const em = document.createElement("p"); em.className = "sub"; em.textContent = h.email || ""; info.append(em);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const rp = document.createElement("a"); rp.className = "btn"; rp.textContent = "Reply";
+    rp.href = `mailto:${encodeURIComponent(h.email || "")}?subject=${encodeURIComponent("EOD Allstars: " + (h.athlete || "your placement"))}`;
+    const dn = document.createElement("button"); dn.type = "button"; dn.className = "btn ghost"; dn.textContent = h.status === "done" ? "Not done" : "Mark done";
+    dn.addEventListener("click", async () => { const v = h.status === "done" ? "new" : "done"; try { await updateDoc(doc(db, "help", h.id), { status: v }); h.status = v; renderHelp(); } catch (e) { alert("Couldn't save. Try again."); } });
+    acts.append(rp, dn); c.append(info, acts); box.append(c);
+  });
+}
+$("hpReload").addEventListener("click", loadHelp);
+$("t-help").addEventListener("click", loadHelp);
+$("hpClear").addEventListener("click", async () => {
+  const done = helps.filter(h => h.status === "done");
+  if (!done.length) return say("hpMsg", "Nothing marked done yet.", "warn");
+  if (!confirm(`Delete ${done.length} done message${done.length === 1 ? "" : "s"}?`)) return;
+  try { const b = writeBatch(db); done.forEach(h => b.delete(doc(db, "help", h.id))); await b.commit(); helps = helps.filter(h => h.status !== "done"); renderHelp(); say("hpMsg", "Deleted.", "ok"); }
+  catch (e) { say("hpMsg", "Couldn't delete. Try again.", "err"); }
+});
+
 // ---------- follow up ----------
 const FU = [
   ["notopen", "Not opened", p => !p.openedAt && p.status !== "accepted" && p.status !== "chat"],
   ["opened", "Opened, no answer", p => p.openedAt && (!p.status || p.status === "pending")],
   ["chat", "Wants a chat", p => p.status === "chat"],
-  ["accepted", "Accepted", p => p.status === "accepted"],
+  ["accepted", "Accepted & enrolling", p => p.status === "accepted" && p.enrolChoice !== "later"],
+  ["later", "Accepted, enrol later", p => p.status === "accepted" && p.enrolChoice === "later"],
   ["second", "2nd cheer team interest", p => !!p.secondInterest]
 ];
 let fuSel = "notopen";
@@ -1330,7 +1404,7 @@ function renderFollow() {
     const p = placements.get(a.code), tr = tb.insertRow();
     tr.insertCell().textContent = fullName(a);
     const t = tr.insertCell(); t.textContent = teamsText(p, ", "); t.className = "sub";
-    tr.insertCell().textContent = p.status === "accepted" ? "Accepted" : p.status === "chat" ? "Wants a chat" : p.openedAt ? "Opened" : "Not opened";
+    tr.insertCell().textContent = p.status === "accepted" ? (p.enrolChoice === "later" ? "Accepted, enrol later" : "Accepted") : p.status === "chat" ? "Wants a chat" : p.openedAt ? "Opened" : "Not opened";
     tr.insertCell().textContent = a.parentName || "";
     tr.insertCell().textContent = a.parentEmail || "";
     tr.insertCell().textContent = a.parentPhone || "";
