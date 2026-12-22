@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>EOD Placements Staff</title>
+<link rel="icon" href="eod-logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Michroma&family=Montserrat:wght@500;600;700;800;900&display=swap">
+<style>
+/* Layout: one working column. Header, tab row, then the active panel. Dark EOD look on screen, white cards on paper. */
+:root {
+  --ink: #08070A;
+  --panel: #141318;
+  --line: rgba(255,255,255,.12);
+  --pink: #FF4FA8;
+  --pink-soft: #F7A8D3;
+  --chrome: #ECE9EF;
+  --muted: #B3A9B1;
+  --good: #7FD8A6;
+  --warn: #FFC56B;
+  --bad: #FF8FA8;
+  --display: "Montserrat", "Arial", system-ui, sans-serif;
+  --wide: "Michroma", "Eurostile", "Arial", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body { background: radial-gradient(70% 40% at 50% 0%, #2A0F23 0%, var(--ink) 70%) fixed, var(--ink); color: var(--chrome); font: 500 15px/1.5 var(--display); min-height: 100vh; }
+.wrap { width: min(100%, 1040px); margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
+header.top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+header.top img { width: 74px; height: auto; }
+header.top .titles { flex: 1; min-width: 0; }
+.eyebrow { margin: 0; font: 400 11px var(--wide); letter-spacing: .24em; text-transform: uppercase; color: var(--pink-soft); }
+h1 { margin: 2px 0 0; font-weight: 900; font-size: clamp(26px, 5vw, 36px); line-height: 1.05; }
+h2 { margin: 0 0 6px; font-weight: 800; font-size: 20px; }
+h3 { margin: 0 0 8px; font-weight: 800; font-size: 16px; }
+p { margin: 0; }
+.help { color: var(--muted); font-size: 14px; max-width: 70ch; }
+.who { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+
+.btn { font: 800 14px var(--display); border-radius: 999px; padding: 11px 20px; cursor: pointer; border: 2px solid var(--pink); background: var(--pink); color: var(--ink); white-space: nowrap; }
+.btn.ghost { background: transparent; color: var(--chrome); border-color: rgba(255,255,255,.35); }
+.btn.small { padding: 6px 12px; font-size: 12px; }
+.btn.danger { background: transparent; color: var(--bad); border-color: rgba(255,143,168,.5); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:focus-visible, .tab:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--pink-soft); outline-offset: 2px; }
+
+.panel { background: rgba(20,19,24,.86); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.narrow { max-width: 420px; margin: 40px auto 0; }
+
+label { font: 400 10px var(--wide); letter-spacing: .2em; text-transform: uppercase; color: var(--chrome); display: flex; flex-direction: column; gap: 6px; }
+input[type=text], input[type=email], input[type=password], input[type=search], input[type=datetime-local], input[type=tel], input[type=date], input[type=url], textarea {
+  font: 600 15px var(--display); color: #FFFFFF; background: rgba(0,0,0,.45); border: 1.5px solid rgba(255,255,255,.22); border-radius: 12px; padding: 11px 14px; width: 100%; min-width: 0; letter-spacing: normal; text-transform: none; }
+textarea { min-height: 120px; font: 500 13px/1.5 ui-monospace, Menlo, monospace; resize: vertical; }
+input::placeholder, textarea::placeholder { color: rgba(236,233,239,.35); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
+
+.tabs { display: flex; gap: 6px; padding: 5px; background: rgba(255,255,255,.06); border-radius: 999px; margin-bottom: 18px; overflow-x: auto; }
+.tab { font: 800 14px var(--display); padding: 10px 18px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tab[aria-selected="true"] { background: var(--chrome); color: var(--ink); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.stat { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.stat b { display: block; font: 400 26px var(--wide); color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+
+.msg { min-height: 1.4em; font-size: 14px; font-weight: 700; }
+.msg.ok { color: var(--good); } .msg.err { color: var(--bad); } .msg.warn { color: var(--warn); }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 400 10px var(--wide); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,.3); white-space: nowrap; }
+td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+.code { font: 400 13px var(--wide); letter-spacing: .08em; color: #FFFFFF; white-space: nowrap; }
+.chip { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.chip.new { background: rgba(127,216,166,.15); color: var(--good); }
+.chip.upd { background: rgba(255,255,255,.08); color: var(--chrome); }
+.chip.bad { background: rgba(255,143,168,.15); color: var(--bad); }
+.chip.none { background: rgba(255,197,107,.14); color: var(--warn); }
+.sub { color: var(--muted); font-size: 12px; }
+.confirm { display: inline-flex; gap: 6px; align-items: center; }
+
+.rosters { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; align-items: start; }
+.roster { background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.roster summary { cursor: pointer; }
+.roster ul { margin: 8px 0 2px; padding-left: 18px; font-size: 13px; }
+.roster li { margin: 2px 0; }
+.similar { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+.bad-text { color: var(--bad); font-weight: 700; }
+label.check { flex-direction: row; align-items: center; gap: 10px; font: 700 14px var(--display); letter-spacing: normal; text-transform: none; }
+label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
+.chip.ok { background: rgba(127,216,166,.15); color: var(--good); }
+.chip.chat { background: rgba(247,168,211,.16); color: var(--pink-soft); }
+.chip.two { background: rgba(255,79,168,.2); color: #FFFFFF; }
+.tab b.cnt { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--pink); color: var(--ink); font-size: 11px; }
+.sec { border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.tigrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.ticard { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: rgba(0,0,0,.25); }
+.tilogo { background: radial-gradient(circle at 50% 45%, #2a1a24, #050306 75%); height: 172px; display: grid; place-items: center; padding: 12px; }
+.tilogo img { max-width: 100%; max-height: 126px; object-fit: contain; }
+.tilogo .none { color: #f7a8d3; font: 900 18px var(--display); text-transform: uppercase; text-align: center; }
+.tiprev { min-height: 18px; margin: 6px 0 0; font: 700 12px var(--display); letter-spacing: .22em; text-transform: uppercase; color: #f7a8d3; text-align: center; }
+.tibody { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.tibody b { font-size: 14px; } .tibody small { color: var(--muted, #9a96a0); font-size: 12px; margin-left: 6px; }
+.tibody input { padding: 8px 10px; font-size: 13px; }
+.trgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 8px 14px; }
+.trrow { display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 10px; align-items: center; font-size: 13px; font-weight: 800; }
+.trrow input { padding: 8px 10px; font-size: 13px; }
+.trrow small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); }
+.rq { background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 14px; }
+.rq.sent { opacity: .6; }
+.rq h3 { margin: 0; font-size: 15px; }
+.rq .sub b { color: var(--chrome); }
+.rq .mt { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.rq .mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.rq .mrow .code { flex: 1; }
+.rq .acts { display: flex; gap: 6px; align-items: flex-start; }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchip { font: 800 13px var(--display); padding: 8px 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.25); background: transparent; color: var(--chrome); cursor: pointer; }
+.fchip[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: var(--ink); }
+.fchip b { margin-left: 4px; }
+
+/* code cards: white for printing */
+.sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.card { background: #FFFFFF; color: #141318; border-radius: 14px; border: 2px solid #F3C6DD; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.card .c-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F1DDE8; padding-bottom: 8px; margin-bottom: 4px; }
+.card .c-top img { width: 46px; height: auto; }
+.card .c-top p { font: 400 9px var(--wide); letter-spacing: .2em; text-transform: uppercase; color: #C2287A; }
+.card .c-top strong { display: block; font: 900 17px var(--display); letter-spacing: .02em; color: #141318; text-transform: uppercase; }
+.card .c-name { font: 800 16px var(--display); }
+.card .c-code { font: 400 19px var(--wide); letter-spacing: .06em; color: #141318; margin: 2px 0; white-space: nowrap; }
+.card .c-when { font-size: 11px; font-weight: 700; color: #C2287A; }
+.card .c-url { font-size: 10px; color: #5E5864; word-break: break-all; }
+.card .c-qr { grid-row: 2 / span 4; grid-column: 2; width: 96px; height: 96px; }
+.card .c-qr svg { width: 100%; height: 100%; display: block; }
+.card .c-keep { grid-column: 1 / -1; font-size: 10px; color: #5E5864; border-top: 1px dashed #E6D3DF; padding-top: 6px; margin-top: 4px; }
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  :root { color-scheme: light; }
+  html, body { background: #FFFFFF !important; color: #000000; min-height: 0; }
+  .wrap { padding: 0; width: 100%; }
+  body > .wrap > *:not(#app), #app > *:not(#tab-cards), #tab-cards > *:not(#sheet) { display: none !important; }
+  #tab-cards { background: none; border: 0; padding: 0; }
+  .sheet { gap: 6mm; width: 100%; }
+  .card { width: 100%; }
+  .card { height: 62mm; }
+}
+.hp-note { margin-top: 10px; }
+.hp-note textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.25); color: inherit; resize: vertical; }
+.hp-note-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.hp-note-row .btn { padding: 6px 14px; font-size: 13px; }
+</style>
+<style>
+.visits{display:block;width:fit-content;margin:6px auto 14px;padding:9px 16px;border-radius:999px;background:#fde4f1;color:#b0145f;font-weight:700;font-size:14px;text-decoration:none}
+.visits b{font-size:16px}
+</style>
+<script>
+// Reveal page visits from GoatCounter (needs "Allow adding visitor counts on your website" ticked in GoatCounter settings)
+(function(){
+  const GC="https://eod-reveal.goatcounter.com/counter/TOTAL.json";
+  const d=new Date(),today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  function load(){
+    const GE="https://eod-reveal.goatcounter.com/counter/code-entered.json";
+    get(GE).then(c=>{const e=document.getElementById("vCodes");if(e)e.textContent=(c&&c.count)||"0"});
+    Promise.all([get(GC),get(GC+"?start="+today)]).then(([t,n])=>{
+      const el=document.getElementById("visits");if(!el||!t)return;
+      document.getElementById("vTotal").textContent=t.count||"0";
+      document.getElementById("vToday").textContent=(n&&n.count)||"0";
+      el.hidden=false;
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load);else load();
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="eod-logo.png" alt="EOD Allstars">
+    <div class="titles">
+      <p class="eyebrow">2027 Team Reveals</p>
+      <h1>Placements Staff</h1>
+    </div>
+    <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn ghost small" id="signOut" type="button">Sign out</button></div>
+  </header>
+  <a class="visits" id="visits" href="https://eod-reveal.goatcounter.com" target="_blank" rel="noopener" hidden>👀 <b id="vTotal">–</b> visits to the reveal page · <span id="vToday">–</span> today · 🔑 <b id="vCodes">–</b> codes entered by <b id="vFam">–</b> families</a>
+
+  <!-- sign in -->
+  <section class="panel narrow" id="signin">
+    <h2>Staff sign in</h2>
+    <form id="signinForm" class="stack" novalidate>
+      <label for="email">Email<input id="email" type="email" autocomplete="username" required></label>
+      <label for="password">Password<input id="password" type="password" autocomplete="current-password" required></label>
+      <div class="row"><button class="btn" type="submit" id="signinBtn">Sign in</button><button class="btn ghost" type="button" id="forgot">Forgot password</button></div>
+      <p class="msg" id="signinMsg" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <div class="tabs" role="tablist" aria-label="Staff sections">
+      <button class="tab" role="tab" id="t-athletes" aria-controls="tab-athletes" aria-selected="true" type="button">Athletes &amp; codes</button>
+      <button class="tab" role="tab" id="t-new" aria-controls="tab-new" aria-selected="false" type="button">New athletes</button>
+      <button class="tab" role="tab" id="t-add" aria-controls="tab-add" aria-selected="false" type="button">Add athletes</button>
+      <button class="tab" role="tab" id="t-teams" aria-controls="tab-teams" aria-selected="false" type="button">Teams</button>
+      <button class="tab" role="tab" id="t-cards" aria-controls="tab-cards" aria-selected="false" type="button">Code cards</button>
+      <button class="tab" role="tab" id="t-info" aria-controls="tab-info" aria-selected="false" type="button">Team info</button>
+      <button class="tab" role="tab" id="t-settings" aria-controls="tab-settings" aria-selected="false" type="button">The Pink Reveal</button>
+      <button class="tab" role="tab" id="t-requests" aria-controls="tab-requests" aria-selected="false" type="button">Code requests<b class="cnt" id="rqCnt" hidden></b></button>
+      <button class="tab" role="tab" id="t-follow" aria-controls="tab-follow" aria-selected="false" type="button">Follow up</button>
+      <button class="tab" role="tab" id="t-help" aria-controls="tab-help" aria-selected="false" type="button">Need help<b class="cnt" id="hpCnt" hidden></b></button>
+    </div>
+
+    <!-- athletes -->
+    <section class="panel" id="tab-athletes" role="tabpanel" aria-labelledby="t-athletes">
+      <div class="stats">
+        <div class="stat"><b id="sTotal">0</b><span>Athletes</span></div>
+        <div class="stat"><b id="sCoded">0</b><span>With a code</span></div>
+        <div class="stat"><b id="sNoCode">0</b><span>Need a code</span></div>
+        <div class="stat"><b id="sPlaced">0</b><span>Placed on a team</span></div>
+        <div class="stat"><b id="sAccepted">0</b><span>Accepted</span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="genBtn" type="button" disabled>Generate codes</button>
+        <p class="msg" id="genMsg" aria-live="polite"></p>
+      </div>
+      <div class="row">
+        <input type="search" id="search" placeholder="Search name, athlete ID or code" aria-label="Search athletes" style="flex: 1 1 260px">
+        <button class="btn ghost" id="exportBtn" type="button">Download list (CSV)</button>
+        <span class="confirm" id="wipeWrap"><button class="btn danger" id="wipeBtn" type="button">Remove all athletes</button></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Athlete</th><th>ID</th><th>Code</th><th>Teams</th><th>Status</th><th>Parent</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="7" class="sub">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- new athletes -->
+    <section class="panel" id="tab-new" role="tabpanel" aria-labelledby="t-new" hidden>
+      <h2>New athletes</h2>
+      <p class="help">Athletes trying out for the first time. Upload them from the tryout hub (Directors hub, then <b>Pink Reveal: new tryout athletes</b>) in the Add athletes tab, then give them codes and print their cards here.</p>
+      <div class="stats">
+        <div class="stat"><b id="nTotal">0</b><span>New athletes</span></div>
+        <div class="stat"><b id="nCoded">0</b><span>With a code</span></div>
+        <div class="stat"><b id="nNoCode">0</b><span>Need a code</span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="nGen" type="button" disabled>Generate codes</button>
+        <button class="btn ghost" id="nPrint" type="button">Print new athletes' cards (Avery)</button>
+        <p class="msg" id="nMsg" aria-live="polite"></p>
+      </div>
+      <input type="search" id="nSearch" placeholder="Search name, athlete ID or code" aria-label="Search new athletes">
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Athlete</th><th>ID</th><th>Code</th><th>Parent</th><th></th></tr></thead>
+          <tbody id="nRows"><tr><td colspan="5" class="sub">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- add athletes -->
+    <section class="panel" id="tab-add" role="tabpanel" aria-labelledby="t-add" hidden>
+      <h2>Upload athletes from a spreadsheet</h2>
+      <p class="help">Export a CSV with these columns: <b>Athlete ID, First name, Last name, Parent name, Parent email, Parent phone</b>, plus an optional <b>Athlete type</b> column (New or Current). The tryout hub's Pink Reveal exports include it. Use the same athlete IDs as the tryout hub. Uploading again updates details and never changes a code.</p>
+      <div class="row">
+        <button class="btn ghost" id="templateBtn" type="button">Download template</button>
+        <label for="csvFile" class="btn ghost" style="flex-direction: row; font: 800 14px var(--display); letter-spacing: normal; text-transform: none">Choose CSV file<input id="csvFile" type="file" accept=".csv,text/csv" hidden></label>
+      </div>
+      <label for="csvText">Or paste rows here<textarea id="csvText" placeholder="Athlete ID,First name,Last name,Parent name,Parent email,Parent phone&#10;1042,Mia,Thompson,Jess Thompson,jess@example.com,0400 000 000"></textarea></label>
+      <div id="preview" class="stack" hidden>
+        <p class="msg" id="previewSum"></p>
+        <div class="tablewrap">
+          <table><thead><tr><th></th><th>Athlete</th><th>ID</th><th>Type</th><th>Parent</th><th>Email</th></tr></thead><tbody id="previewRows"></tbody></table>
+        </div>
+        <div class="row"><button class="btn" id="saveBtn" type="button" disabled>Save athletes</button><p class="msg" id="saveMsg" aria-live="polite"></p></div>
+      </div>
+
+      <h2 style="margin-top: 14px">Add one athlete</h2>
+      <form id="oneForm" class="stack" novalidate>
+        <div class="grid3">
+          <label for="oId">Athlete ID<input id="oId" type="text" required></label>
+          <label for="oFirst">First name<input id="oFirst" type="text" required></label>
+          <label for="oLast">Last name<input id="oLast" type="text"></label>
+        </div>
+        <div class="grid3">
+          <label for="oPName">Parent name<input id="oPName" type="text"></label>
+          <label for="oPEmail">Parent email<input id="oPEmail" type="email"></label>
+          <label for="oPPhone">Parent phone<input id="oPPhone" type="tel"></label>
+        </div>
+        <label class="check" for="oNew"><input type="checkbox" id="oNew" checked> New athlete (trying out for the first time)</label>
+        <div class="row"><button class="btn" type="submit">Add and give a code</button><p class="msg" id="oneMsg" aria-live="polite"></p></div>
+      </form>
+    </section>
+
+    <!-- teams -->
+    <section class="panel" id="tab-teams" role="tabpanel" aria-labelledby="t-teams" hidden>
+      <h2>Upload team placements</h2>
+      <p class="help">Upload a CSV with <b>Athlete ID</b> and <b>Team 1, Team 2, Team 3</b> columns. Names are optional. Athletes need to be in the athlete list with a code first. Team names must match the site's team list. Placements stay locked until the The Pink Reveal time. Uploading again updates teams and keeps every code and every family's response.</p>
+      <div class="row">
+        <button class="btn ghost" id="tTemplate" type="button">Download template</button>
+        <label for="tFile" class="btn ghost" style="flex-direction: row; font: 800 14px var(--display); letter-spacing: normal; text-transform: none">Choose CSV file<input id="tFile" type="file" accept=".csv,text/csv" hidden></label>
+      </div>
+      <label for="tText">Or paste rows here<textarea id="tText" placeholder="Athlete ID,First name,Last name,Team 1,Team 2,Team 3&#10;1042,Mia,Thompson,Pink Kitties,Tiny Diamonds,"></textarea></label>
+      <div id="tPreview" class="stack" hidden>
+        <p class="msg" id="tSum"></p>
+        <div id="tProblems"></div>
+        <div id="tSimilar"></div>
+        <div class="rosters" id="tRosters"></div>
+        <label class="check" for="tConfirm"><input type="checkbox" id="tConfirm"> I've checked every team roster above</label>
+        <div class="row"><button class="btn" id="tPublish" type="button" disabled>Publish placements</button><p class="msg" id="tMsg" aria-live="polite"></p></div>
+      </div>
+    </section>
+
+    <!-- cards -->
+    <section class="panel" id="tab-cards" role="tabpanel" aria-labelledby="t-cards" hidden>
+      <h2>Code cards</h2>
+      <p class="help">8 cards per A4 page. Each QR code opens the site with that athlete's code filled in. In the print window, choose "Save as PDF" or print straight away.</p>
+      <div class="row">
+        <input type="search" id="cardSearch" placeholder="Only print some: search names or IDs" aria-label="Filter cards" style="flex: 1 1 260px">
+        <button class="btn" id="averyBtn" type="button">Print Avery cards</button>
+        <button class="btn ghost" id="printBtn" type="button">Print plain cards</button>
+      </div>
+      <p class="help">Avery cards use the Pink Reveal design on Avery AV936230 business card sheets (10 per A4 sheet). Each sheet of fronts is followed by its sheet of backs, so print double-sided, flipping on the long edge. Do a test page on plain paper first and hold it against a card sheet to check the line-up.</p>
+      <label class="check" for="cardNew"><input type="checkbox" id="cardNew"> New athletes only</label>
+      <p class="sub" id="cardCount"></p>
+      <div class="sheet" id="sheet"></div>
+    </section>
+
+    <!-- code requests -->
+    <section class="panel" id="tab-requests" role="tabpanel" aria-labelledby="t-requests" hidden>
+      <h2>Code requests</h2>
+      <p class="help">Families who asked for their code on the reveal page. Check the name and date of birth match, then tap <b>Email code</b>. Your email app opens with the code and a message ready to send. Delete requests once they're done, so dates of birth aren't kept.</p>
+      <div class="row"><button class="btn ghost" id="rqReload" type="button">Refresh</button><button class="btn danger" id="rqClear" type="button">Delete all emailed</button><p class="msg" id="rqMsg" aria-live="polite"></p></div>
+      <div class="stack" id="rqList" style="gap:10px"></div>
+    </section>
+
+    <!-- need help messages -->
+    <section class="panel" id="tab-help" role="tabpanel" aria-labelledby="t-help" hidden>
+      <h2>Need help messages</h2>
+      <p class="help">Messages families sent from <b>Need help?</b> on their placements page. "Didn't receive a placement" ones are listed first. Tap <b>Reply</b> to answer by email, then <b>Mark done</b>.</p>
+      <div class="row"><button class="btn ghost" id="hpReload" type="button">Refresh</button><button class="btn danger" id="hpClear" type="button">Delete all done</button><p class="msg" id="hpMsg" aria-live="polite"></p></div>
+      <div class="stack" id="hpList" style="gap:10px"></div>
+    </section>
+
+    <!-- follow up -->
+    <section class="panel" id="tab-follow" role="tabpanel" aria-labelledby="t-follow" hidden>
+      <h2>Follow up</h2>
+      <p class="help">Athletes with published placements, by where they're up to. Copy the emails or download the list to chase families up.</p>
+      <div class="fchips" id="fuChips"></div>
+      <div class="row"><button class="btn ghost" id="fuCopy" type="button">Copy emails</button><button class="btn ghost" id="fuCsv" type="button">Download list (CSV)</button><button class="btn ghost" id="fuSms" type="button">Download for ClickSend</button><button class="btn ghost" id="allSms" type="button">ClickSend list: everyone with a code</button><p class="msg" id="fuMsg" aria-live="polite"></p></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Athlete</th><th>Teams</th><th>Status</th><th>Parent</th><th>Email</th><th>Phone</th></tr></thead>
+          <tbody id="fuRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- settings -->
+    <section class="panel" id="tab-info" role="tabpanel" aria-labelledby="t-info" hidden>
+      <form id="infoForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+        <h2>Team info</h2>
+        <p class="help">Check each logo matches its team. The text under the logo shows on the reveal straight after the logo lands, and on the family's team card, e.g. <b>Junior Level 2</b>. Leave it empty to show nothing.</p>
+        <div class="tigrid" id="tiGrid"></div>
+        <div class="row"><button class="btn" type="submit">Save team info</button><p class="msg" id="infoMsg" aria-live="polite"></p></div>
+      </form>
+    </section>
+
+    <section class="panel" id="tab-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
+      <h2>The Pink Reveal</h2>
+      <p class="help">Placements stay locked until the reveal time, checked against Google's clock, not anyone's phone. Families see "Countdown will begin soon" until the countdown starts. The start time is kept hidden in the database, so nobody can find it early, even by looking at the page code.</p>
+      <form id="setForm" class="stack" novalidate>
+        <div class="grid2">
+          <label for="startAt">Countdown starts (Sydney time)<input id="startAt" type="datetime-local"></label>
+          <label for="releaseAt">Reveals open (Sydney time)<input id="releaseAt" type="datetime-local" required></label>
+        </div>
+        <p class="help" style="margin-top:-8px">Leave Countdown starts empty to start the countdown as soon as you save.</p>
+        <div class="row"><button class="btn" type="submit">Save times</button><button class="btn ghost" type="button" id="clearDate">No date yet (keep locked)</button><p class="msg" id="setMsg" aria-live="polite"></p></div>
+      </form>
+
+      <form id="famForm" class="sec" novalidate>
+        <h2>Accept &amp; enrol</h2>
+        <p class="help">The accept button becomes <b>Accept &amp; enrol for 2027</b> and opens your enrolment form. Without a link, it's just <b>Accept my 2027 placements</b>. Families can still enrol after the date, but the page tells them it was due.</p>
+        <div class="grid2">
+          <label for="enrolUrl">Enrolment form link (Jotform)<input id="enrolUrl" type="url" placeholder="https://form.jotform.com/..."></label>
+          <label for="enrolBy">Enrol by · current athletes<input id="enrolBy" type="date"></label>
+          <label for="enrolByNew">Enrol by · new athletes<input id="enrolByNew" type="date"></label>
+        </div>
+        <p class="help" style="margin-top:-6px">Families pick <b>Accept &amp; enrol now</b> or <b>Accept now, enrol later</b>. "Later" holds their spot until their date. New athletes see their own date; leave it empty to use the current athletes' date for everyone.</p>
+        <div class="row"><button class="btn ghost" id="pushFam" type="button">Update emails and new/current on published placements</button><p class="msg" id="pushMsg" aria-live="polite"></p></div>
+        <p class="help" style="margin-top:-6px">Run this once after publishing teams (or after changing parent emails), so the <b>Need help?</b> form shows each family's email and new athletes get their own enrol-by date.</p>
+        <p class="help" style="margin-top:-6px">To fill in the athlete's name on the form, add <b>{first}</b>, <b>{last}</b>, <b>{code}</b> or <b>{id}</b> to the link. I can set this up once the form is made.</p>
+        <h2 style="margin-top:6px">What's next</h2>
+        <label for="infoUrl">2027 info pack link<input id="infoUrl" type="url" placeholder="https://..."></label>
+        <label for="keyDates">Key dates · one per line, date | what<textarea id="keyDates" style="min-height:96px" placeholder="Sat 17 January | First training&#10;Sun 25 January | Uniform fitting"></textarea></label>
+        <h2 style="margin-top:6px">Proposed training times</h2>
+        <p class="help" style="margin-top:-6px">Shown on each team card as "Proposed training", with a note that times may change. Separate days with commas, e.g. <b>Mon 4:30–6pm, Thu 5–6:30pm</b>. Leave empty to show nothing.</p>
+        <div class="trgrid" id="trGrid"></div>
+        <div class="row"><button class="btn" type="submit">Save family info</button><p class="msg" id="famMsg" aria-live="polite"></p></div>
+      </form>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="teams.js"></script>
+<script type="module">
+const teamsText = (p, sep) => (p.teams || []).map((t, i) => t + ((p.styles || [])[i] ? ` (${p.styles[i]})` : "")).join(sep);
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp, query, limit, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBz7Tjw7siXLx7cnCIZXhLzxy2YNI7ICxY",
+  authDomain: "eod-placements.firebaseapp.com",
+  projectId: "eod-placements",
+  storageBucket: "eod-placements.firebasestorage.app",
+  messagingSenderId: "435764044771",
+  appId: "1:435764044771:web:909ba9ab04c50c97c6b6d6"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const SITE = new URL("./", location.href).href;
+const say = (el, text, kind = "") => { const m = $(el); m.textContent = text; m.className = "msg " + kind; };
+
+// ---------- codes ----------
+// No 0/O, 1/I, 5/S so parents can't misread a card.
+const ALPHA = "ABCDEFGHJKLMNPQRTUVWXYZ2346789";
+function randomCode() {
+  const out = [], buf = new Uint8Array(32), max = 256 - (256 % ALPHA.length);
+  while (out.length < 8) {
+    crypto.getRandomValues(buf);
+    for (const b of buf) { if (b < max && out.length < 8) out.push(ALPHA[b % ALPHA.length]); }
+  }
+  return `PINK-${out.slice(0, 4).join("")}-${out.slice(4).join("")}`;
+}
+function uniqueCode(used) { let c; do { c = randomCode(); } while (used.has(c)); used.add(c); return c; }
+
+// ---------- data ----------
+let placements = new Map(); // code -> placement
+let roster = [];          // [{id, firstName, lastName, parentName, parentEmail, parentPhone, code}]
+let settings = { releaseAt: null, startAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", enrolByNew: "", infoUrl: "", keyDates: "", training: {}, division: {} };
+let requests = [];
+const fullName = a => `${a.firstName || ""} ${a.lastName || ""}`.trim();
+const usedCodes = () => new Set(roster.map(a => a.code).filter(Boolean));
+
+async function loadAll() {
+  const snap = await getDocs(collection(db, "roster"));
+  roster = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (a.lastName || "").localeCompare(b.lastName || "") || (a.firstName || "").localeCompare(b.firstName || ""));
+  const ps = await getDocs(collection(db, "placements"));
+  placements = new Map(ps.docs.map(d => [d.id, d.data()]));
+  const s = await getDoc(doc(db, "settings", "public"));
+  if (s.exists()) { const d = s.data(); settings = { ...settings, releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", enrolByNew: d.enrolByNew || "", infoUrl: d.infoUrl || "", keyDates: d.keyDates || "", training: d.training || {}, division: d.division || {} }; }
+  // the countdown times live in their own document, which families can't read until the countdown starts
+  const c = await getDoc(doc(db, "settings", "countdown"));
+  if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
+  oldRelease = s.exists() && !!s.data().releaseAt;
+  renderAthletes(); renderNew(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow();
+  loadRequests(); loadHelp();
+  loadEntries();
+}
+// how many times each code has been typed in on the reveal page (from GoatCounter)
+const ENTRIES = new Map();
+async function loadEntries() {
+  const codes = roster.map(a => a.code).filter(Boolean);
+  let i = 0;
+  const next = async () => {
+    while (i < codes.length) {
+      const c = codes[i++];
+      try {
+        const r = await fetch(`https://eod-reveal.goatcounter.com/counter/code-${encodeURIComponent(c)}.json`, { cache: "no-store" });
+        if (r.ok) { const j = await r.json(); const n = parseInt(String(j.count || "0").replace(/[^0-9]/g, ""), 10) || 0; if (n) ENTRIES.set(c, n); }
+      } catch (_) {}
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, next));
+  const fam = ENTRIES.size, el = document.getElementById("vFam");
+  if (el) el.textContent = fam;
+  renderAthletes();
+}
+
+// batched writes, 400 at a time
+async function commitAll(ops) {
+  for (let i = 0; i < ops.length; i += 400) {
+    const b = writeBatch(db);
+    ops.slice(i, i + 400).forEach(([ref, data]) => b.set(ref, data, { merge: true }));
+    await b.commit();
+  }
+}
+
+// ---------- sign in ----------
+$("signinForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email").value.trim(), pw = $("password").value;
+  if (!email || !pw) return say("signinMsg", "Enter your email and password.", "err");
+  $("signinBtn").disabled = true; say("signinMsg", "Signing in…");
+  try { await signInWithEmailAndPassword(auth, email, pw); }
+  catch (err) { say("signinMsg", "That email and password don't match a staff account.", "err"); }
+  $("signinBtn").disabled = false;
+});
+$("forgot").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) return say("signinMsg", "Type your email above first, then tap Forgot password.", "err");
+  try { await sendPasswordResetEmail(auth, email); say("signinMsg", "Password reset email sent. Check your inbox.", "ok"); }
+  catch (e) { say("signinMsg", "Couldn't send the reset email. Check the address and try again.", "err"); }
+});
+$("signOut").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async user => {
+  $("signin").hidden = !!user; $("app").hidden = !user; $("who").hidden = !user;
+  if (!user) return;
+  $("whoEmail").textContent = user.email;
+  try { await getDocs(query(collection(db, "roster"), limit(1))); }
+  catch (e) {
+    $("app").hidden = true; $("signin").hidden = false;
+    say("signinMsg", "This account isn't on the staff list. Ask Lydia to add your email to the Firestore rules.", "err");
+    return signOut(auth);
+  }
+  loadAll().catch(() => say("genMsg", "Couldn't load athletes. Check your internet and refresh.", "err"));
+});
+
+// ---------- tabs ----------
+const TABS = ["athletes", "new", "add", "teams", "cards", "info", "settings", "requests", "follow", "help"];
+function openTab(t) { TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("tab-" + u).hidden = u !== t; }); }
+TABS.forEach(t => $("t-" + t).addEventListener("click", () => openTab(t)));
+
+// ---------- athletes list ----------
+function renderAthletes() {
+  const coded = roster.filter(a => a.code).length;
+  $("sTotal").textContent = roster.length; $("sCoded").textContent = coded; $("sNoCode").textContent = roster.length - coded;
+  $("sPlaced").textContent = roster.filter(a => a.code && placements.has(a.code)).length;
+  $("sAccepted").textContent = roster.filter(a => a.code && (placements.get(a.code) || {}).status === "accepted").length;
+  $("genBtn").disabled = roster.length === coded;
+  $("genBtn").textContent = roster.length === coded ? "Everyone has a code" : `Generate ${roster.length - coded} code${roster.length - coded === 1 ? "" : "s"}`;
+  const q = $("search").value.trim().toLowerCase();
+  const list = roster.filter(a => {
+    if (!q) return true;
+    const hay = [fullName(a), a.id, a.code || "", (a.code || "").replace(/-/g, ""), a.parentName || "", a.parentEmail || ""].join(" ").toLowerCase();
+    return hay.includes(q) || hay.includes(q.replace(/[\s-]/g, ""));
+  });
+  const tb = $("rows"); tb.replaceChildren();
+  if (!list.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.className = "sub"; td.textContent = roster.length ? "No athletes match that search." : "No athletes yet. Add them in the Add athletes tab."; return; }
+  list.forEach(a => {
+    const tr = tb.insertRow();
+    const n = tr.insertCell(); n.textContent = fullName(a);
+    const i = tr.insertCell(); i.textContent = a.id; i.className = "sub"; i.style.whiteSpace = "nowrap";
+    const c = tr.insertCell();
+    if (a.code) { c.textContent = a.code; c.className = "code"; } else { const s = document.createElement("span"); s.className = "chip none"; s.textContent = "No code yet"; c.append(s); }
+    const pl = a.code ? placements.get(a.code) : null;
+    const tm = tr.insertCell(); tm.textContent = pl && pl.teams ? teamsText(pl, ", ") : ""; if (!pl) tm.className = "sub";
+    const stc = tr.insertCell(); const ch = document.createElement("span");
+    if (!pl) { ch.className = "chip none"; ch.textContent = "No teams yet"; }
+    else if (pl.status === "accepted") { ch.className = "chip ok"; ch.textContent = pl.enrolChoice === "later" ? "Accepted · enrol later" : "Accepted"; }
+    else if (pl.status === "chat") { ch.className = "chip chat"; ch.textContent = "Wants a chat"; }
+    else if (pl.openedAt) { ch.className = "chip upd"; ch.textContent = "Opened"; }
+    else { ch.className = "chip upd"; ch.textContent = "Not opened"; }
+    stc.append(ch);
+    if (pl && pl.secondInterest) { const k = document.createElement("span"); k.className = "chip two"; k.style.marginLeft = "6px"; k.textContent = "Wants 2nd cheer team"; stc.append(k); }
+    const en = a.code ? ENTRIES.get(a.code) : 0;
+    if (en) { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "6px"; k.title = "Times this code was typed in on the reveal page"; k.textContent = `🔑 Entered ${en}×`; stc.append(k); }
+    const p = tr.insertCell(); p.append(a.parentName || ""); if (a.parentEmail) { const s = document.createElement("div"); s.className = "sub"; s.textContent = a.parentEmail; p.append(s); }
+    const act = tr.insertCell(); act.style.textAlign = "right"; act.style.whiteSpace = "nowrap";
+    if (pl) act.append(secondButton(a, pl), " ");
+    if (a.code) act.append(resetButton(a));
+    act.append(" ", removeButton(a));
+  });
+}
+// lets this family see "Express interest in a second cheer team" on their summary
+function secondButton(a, pl) {
+  const b = document.createElement("button"); b.type = "button";
+  const set = () => { b.className = "btn small " + (pl.secondOk ? "" : "ghost"); b.textContent = pl.secondOk ? "2nd team option ✓" : "Offer 2nd team"; b.title = pl.secondOk ? "This family can express interest in a second cheer team. Tap to turn off." : "Let this family express interest in a second cheer team"; };
+  set();
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try { await setDoc(doc(db, "placements", a.code), { secondOk: !pl.secondOk }, { merge: true }); pl.secondOk = !pl.secondOk; set(); renderFollow(); }
+    catch (e) { alert("Couldn't save. Check your internet and try again."); }
+    b.disabled = false;
+  });
+  return b;
+}
+// removes athletes and any placement saved under their codes
+async function removeAthletes(list) {
+  for (let i = 0; i < list.length; i += 200) {
+    const b = writeBatch(db);
+    list.slice(i, i + 200).forEach(a => { b.delete(doc(db, "roster", a.id)); if (a.code) b.delete(doc(db, "placements", a.code)); });
+    await b.commit();
+  }
+  await loadAll();
+}
+function removeButton(a) {
+  const wrap = document.createElement("span"); wrap.className = "confirm";
+  const b = document.createElement("button"); b.className = "btn ghost small"; b.type = "button"; b.textContent = "Remove";
+  b.onclick = () => {
+    wrap.replaceChildren();
+    const yes = document.createElement("button"); yes.className = "btn danger small"; yes.type = "button"; yes.textContent = "Remove " + (a.firstName || "athlete");
+    const no = document.createElement("button"); no.className = "btn ghost small"; no.type = "button"; no.textContent = "Cancel";
+    no.onclick = () => wrap.replaceChildren(b);
+    yes.onclick = async () => { yes.disabled = true; try { await removeAthletes([a]); say("genMsg", `${fullName(a)} removed.`, "ok"); } catch (e) { say("genMsg", "Couldn't remove. Try again.", "err"); yes.disabled = false; } };
+    wrap.append(yes, no);
+  };
+  wrap.append(b); return wrap;
+}
+$("wipeBtn").addEventListener("click", () => {
+  const w = $("wipeWrap"), n = roster.length;
+  if (!n) return say("genMsg", "There are no athletes to remove.", "warn");
+  w.replaceChildren();
+  const t = document.createElement("span"); t.className = "sub"; t.textContent = `Removes all ${n} athletes, their codes and placements. Old cards stop working.`;
+  const yes = document.createElement("button"); yes.className = "btn danger small"; yes.type = "button"; yes.textContent = `Yes, remove all ${n}`;
+  const no = document.createElement("button"); no.className = "btn ghost small"; no.type = "button"; no.textContent = "Cancel";
+  const reset = () => { const b = document.createElement("button"); b.className = "btn danger"; b.id = "wipeBtn"; b.type = "button"; b.textContent = "Remove all athletes"; w.replaceChildren(b); b.addEventListener("click", () => $("wipeBtn").dispatchEvent(new Event("wipe"))); };
+  no.onclick = () => location.reload();
+  yes.onclick = async () => { yes.disabled = true; no.disabled = true; say("genMsg", "Removing…");
+    try { await removeAthletes(roster.slice()); say("genMsg", `Removed ${n} athletes. Upload the new list in Add athletes.`, "ok"); }
+    catch (e) { say("genMsg", "Couldn't remove everyone. Check your internet and try again.", "err"); }
+    no.disabled = false; no.textContent = "Done"; yes.remove(); t.remove(); };
+  w.append(t, yes, no);
+});
+function resetButton(a) {
+  const wrap = document.createElement("span"); wrap.className = "confirm";
+  const b = document.createElement("button"); b.className = "btn ghost small"; b.type = "button"; b.textContent = "New code";
+  b.onclick = () => {
+    wrap.replaceChildren();
+    const t = document.createElement("span"); t.className = "sub"; t.textContent = "Old code stops working.";
+    const yes = document.createElement("button"); yes.className = "btn danger small"; yes.type = "button"; yes.textContent = "Replace";
+    const no = document.createElement("button"); no.className = "btn ghost small"; no.type = "button"; no.textContent = "Cancel";
+    no.onclick = () => wrap.replaceChildren(b);
+    yes.onclick = async () => {
+      yes.disabled = true;
+      const code = uniqueCode(usedCodes());
+      try {
+        // move their placement (if any) to the new code so the old card stops working
+        const b = writeBatch(db), old = a.code, pl = placements.get(old);
+        b.set(doc(db, "roster", a.id), { code, codeReplacedAt: serverTimestamp() }, { merge: true });
+        if (pl) { b.set(doc(db, "placements", code), pl); b.delete(doc(db, "placements", old)); }
+        await b.commit();
+        if (pl) { placements.set(code, pl); placements.delete(old); }
+        a.code = code; renderAthletes(); renderNew(); renderCards(); say("genMsg", `${fullName(a)} has a new code: ${code}`, "ok");
+      }
+      catch (e) { say("genMsg", "Couldn't save the new code. Try again.", "err"); yes.disabled = false; }
+    };
+    wrap.append(t, yes, no);
+  };
+  wrap.append(b); return wrap;
+}
+$("search").addEventListener("input", renderAthletes);
+$("genBtn").addEventListener("click", async () => {
+  const need = roster.filter(a => !a.code);
+  if (!need.length) return;
+  $("genBtn").disabled = true; say("genMsg", `Generating ${need.length} codes…`);
+  const used = usedCodes(), ops = [];
+  need.forEach(a => { a._new = uniqueCode(used); ops.push([doc(db, "roster", a.id), { code: a._new, codeCreatedAt: serverTimestamp() }]); });
+  try { await commitAll(ops); need.forEach(a => { a.code = a._new; delete a._new; }); say("genMsg", `Done. ${need.length} code${need.length === 1 ? "" : "s"} created.`, "ok"); }
+  catch (e) { need.forEach(a => delete a._new); say("genMsg", "Couldn't save the codes. Nothing was changed. Try again.", "err"); }
+  renderAthletes(); renderNew(); renderCards();
+});
+$("exportBtn").addEventListener("click", () => {
+  const rows = [["Athlete ID", "First name", "Last name", "Code", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Athlete type"]]
+    .concat(roster.map(a => { const pl = a.code ? placements.get(a.code) : null; return [a.id, a.firstName, a.lastName, a.code || "", pl ? teamsText(pl, " / ") : "", pl ? pl.status || "pending" : "", a.parentName || "", a.parentEmail || "", a.parentPhone || "", a.type === "new" ? "New" : a.type === "current" ? "Current" : ""]; }));
+  download("eod-athlete-codes.csv", rows.map(r => r.map(csvCell).join(",")).join("\n"));
+});
+
+// ---------- new athletes ----------
+function renderNew() {
+  const all = roster.filter(isNew), coded = all.filter(a => a.code).length;
+  $("nTotal").textContent = all.length; $("nCoded").textContent = coded; $("nNoCode").textContent = all.length - coded;
+  $("nGen").disabled = all.length === coded;
+  $("nGen").textContent = all.length === coded ? (all.length ? "Everyone has a code" : "Generate codes") : `Generate ${all.length - coded} code${all.length - coded === 1 ? "" : "s"}`;
+  const q = $("nSearch").value.trim().toLowerCase();
+  const list = all.filter(a => !q || [fullName(a), a.id, a.code || "", (a.code || "").replace(/-/g, ""), a.parentName || ""].join(" ").toLowerCase().includes(q.replace(/\s+/g, " ")));
+  const tb = $("nRows"); tb.replaceChildren();
+  if (!list.length) { const td = tb.insertRow().insertCell(); td.colSpan = 5; td.className = "sub"; td.textContent = all.length ? "No new athletes match that search." : "No new athletes yet. Upload them in the Add athletes tab with the tryout hub's new tryout athletes export."; return; }
+  list.forEach(a => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = fullName(a);
+    const i = tr.insertCell(); i.textContent = a.id; i.className = "sub";
+    const c = tr.insertCell();
+    if (a.code) { c.textContent = a.code; c.className = "code"; } else { const s = document.createElement("span"); s.className = "chip none"; s.textContent = "No code yet"; c.append(s); }
+    const p = tr.insertCell(); p.append(a.parentName || ""); if (a.parentEmail) { const s = document.createElement("div"); s.className = "sub"; s.textContent = a.parentEmail; p.append(s); }
+    const act = tr.insertCell(); act.style.textAlign = "right"; if (a.code) act.append(resetButton(a));
+  });
+}
+$("nSearch").addEventListener("input", renderNew);
+$("nGen").addEventListener("click", async () => {
+  const need = roster.filter(a => isNew(a) && !a.code);
+  if (!need.length) return;
+  $("nGen").disabled = true; say("nMsg", `Generating ${need.length} codes…`);
+  const used = usedCodes(), ops = [];
+  need.forEach(a => { a._new = uniqueCode(used); ops.push([doc(db, "roster", a.id), { code: a._new, codeCreatedAt: serverTimestamp() }]); });
+  try { await commitAll(ops); need.forEach(a => { a.code = a._new; delete a._new; }); say("nMsg", `Done. ${need.length} code${need.length === 1 ? "" : "s"} created.`, "ok"); }
+  catch (e) { need.forEach(a => delete a._new); say("nMsg", "Couldn't save the codes. Nothing was changed. Try again.", "err"); }
+  renderAthletes(); renderNew(); renderCards();
+});
+$("nPrint").addEventListener("click", () => {
+  const list = roster.filter(a => isNew(a) && a.code);
+  if (!list.length) return say("nMsg", "Generate codes first, then print.", "err");
+  averyPrint(list);
+});
+
+// ---------- Avery AV936230 cards from card-template.html ----------
+// Card 85 x 54 mm with 1.5 mm bleed (88 x 57). A4, 2 across x 5 down: left 15 mm, top 13.5 mm, column pitch 95 mm, row pitch 54 mm.
+// Backs are mirrored left/right for long-edge double-sided printing.
+const AV = { left: 15, top: 13.5, colPitch: 95, rowPitch: 54, bleed: 1.5, cols: 2, rows: 5 };
+let tplCache = null;
+async function loadTemplate() {
+  if (tplCache) return tplCache;
+  const r = await fetch("card-template.html", { cache: "no-cache" });
+  if (!r.ok) throw new Error("card-template.html is missing from the site");
+  const t = await r.text();
+  const style = t.slice(t.indexOf("<style>") + 7, t.indexOf("</style>"));
+  const w = t.indexOf('<div class="wrap">') + '<div class="wrap">'.length, b = t.indexOf('<div class="card back">');
+  let front = t.slice(w, b), back = t.slice(b, t.lastIndexOf("</div></body>"));
+  // the logo image is big: turn it into one shared link instead of copying it into every card
+  const m = front.match(/data:image\/png;base64,[A-Za-z0-9+/=]+/);
+  if (m) { const blob = await (await fetch(m[0])).blob(); front = front.split(m[0]).join(URL.createObjectURL(blob)); }
+  tplCache = { style, front, back };
+  return tplCache;
+}
+const escHtml = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function averyPrint(list) {
+  if (!list.length) return alert("No cards to print. Check the athletes have codes.");
+  const win = window.open("", "_blank");
+  if (!win) return alert("Your browser blocked the print window. Allow pop-ups for this site and try again.");
+  win.document.write("<p style='font:16px sans-serif;padding:20px'>Making " + list.length + " cards…</p>");
+  let tpl;
+  try { tpl = await loadTemplate(); } catch (e) { win.document.body.innerHTML = "<p style='font:16px sans-serif;padding:20px'>Couldn't load the card design. Make sure card-template.html is uploaded to the site.</p>"; return; }
+  const per = AV.cols * AV.rows, scale = (88 * 96 / 25.4) / 316.8;
+  const pos = (k, mirror) => { let c = k % AV.cols; const r = Math.floor(k / AV.cols); if (mirror) c = AV.cols - 1 - c;
+    return `left:${(AV.left + c * AV.colPitch - AV.bleed).toFixed(2)}mm;top:${(AV.top + r * AV.rowPitch - AV.bleed).toFixed(2)}mm`; };
+  let pages = "";
+  for (let i = 0; i < list.length; i += per) {
+    const chunk = list.slice(i, i + per);
+    pages += `<section class="page">${chunk.map((a, k) => `<div class="slot" style="${pos(k, false)}">${tpl.front.split("{{ATHLETE_NAME}}").join(escHtml(fullName(a))).split("{{ATHLETE_CODE}}").join(escHtml(a.code))}</div>`).join("")}</section>`;
+    pages += `<section class="page">${chunk.map((a, k) => `<div class="slot" style="${pos(k, true)}">${tpl.back}</div>`).join("")}</section>`;
+  }
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Pink Reveal cards (${list.length})</title><style>${tpl.style}
+@page{size:A4;margin:0}
+html,body{margin:0;padding:0;background:#888}
+.page{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;margin:0 auto 8mm;break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto}
+.slot{position:absolute;width:88mm;height:57mm;overflow:hidden}
+.slot>.card{transform:scale(${scale.toFixed(5)});transform-origin:0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{html,body{background:#fff}.page{margin:0}}
+</style></head><body>${pages}<script>
+(async()=>{try{await document.fonts.ready}catch(e){}
+document.querySelectorAll('.nm').forEach(n=>{n.style.whiteSpace='nowrap';let f=22;while(n.scrollWidth>n.clientWidth+1&&f>12){f-=1;n.style.fontSize=f+'px';n.style.letterSpacing=(f/22*1.4).toFixed(2)+'px'}});
+await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+setTimeout(()=>window.print(),300)})();
+<\/script></body></html>`;
+  win.document.open(); win.document.write(html); win.document.close();
+}
+
+// ---------- CSV ----------
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === "," || ch === "\t") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
+}
+const csvCell = v => { v = String(v ?? ""); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+function download(name, text) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const HEAD = { id: ["athleteid", "id", "athlete"], firstName: ["firstname", "first"], lastName: ["lastname", "last", "surname"],
+  parentName: ["parentname", "parent", "guardian", "guardianname"], parentEmail: ["parentemail", "email", "guardianemail"], parentPhone: ["parentphone", "phone", "mobile", "guardianphone"], type: ["athletetype", "type", "newathlete", "category"] };
+const typeOf = v => /new|try/i.test(v || "") ? "new" : /current|return|existing/i.test(v || "") ? "current" : "";
+const isNew = a => a.type === "new";
+let pending = [];
+function buildPreview(text) {
+  const rows = parseCSV(text);
+  $("preview").hidden = !rows.length; if (!rows.length) return;
+  const head = rows[0].map(h => h.toLowerCase().replace(/[^a-z]/g, ""));
+  const col = {}; Object.entries(HEAD).forEach(([k, names]) => { col[k] = head.findIndex(h => names.includes(h)); });
+  const hasHeader = col.id >= 0 && col.firstName >= 0;
+  if (!hasHeader) { Object.assign(col, { id: 0, firstName: 1, lastName: 2, parentName: 3, parentEmail: 4, parentPhone: 5, type: 6 }); }
+  const body = hasHeader ? rows.slice(1) : rows;
+  const existing = new Map(roster.map(a => [a.id, a])), seen = new Map();
+  pending = body.map(r => {
+    const g = k => (col[k] >= 0 ? r[col[k]] || "" : "");
+    const a = { id: g("id").replace(/\//g, "-"), firstName: g("firstName"), lastName: g("lastName"), parentName: g("parentName"), parentEmail: g("parentEmail"), parentPhone: g("parentPhone"), type: typeOf(g("type")) };
+    a.problem = !a.id ? "Missing athlete ID" : !a.firstName ? "Missing first name" : seen.has(a.id) ? "Duplicate athlete ID" : "";
+    if (a.id) seen.set(a.id, (seen.get(a.id) || 0) + 1);
+    a.status = a.problem ? "bad" : existing.has(a.id) ? "upd" : "new";
+    return a;
+  });
+  pending.forEach(a => { if (!a.problem && seen.get(a.id) > 1) { a.problem = "Duplicate athlete ID"; a.status = "bad"; } });
+  const bad = pending.filter(a => a.status === "bad").length, nw = pending.filter(a => a.status === "new").length, up = pending.filter(a => a.status === "upd").length;
+  if (!pending.length) { say("previewSum", "No athlete rows found. Check the file has athletes under the heading row.", "err"); $("saveBtn").disabled = true; $("previewRows").replaceChildren(); return; }
+  say("previewSum", bad ? `${bad} row${bad === 1 ? "" : "s"} need fixing before you can save. ${nw} new, ${up} updates.` : `${nw} new athlete${nw === 1 ? "" : "s"}, ${up} update${up === 1 ? "" : "s"}. Ready to save.`, bad ? "err" : "ok");
+  $("saveBtn").disabled = !!bad || !pending.length;
+  const tb = $("previewRows"); tb.replaceChildren();
+  pending.forEach(a => {
+    const tr = tb.insertRow();
+    const s = tr.insertCell(); const chip = document.createElement("span"); chip.className = "chip " + a.status; chip.textContent = a.problem || (a.status === "new" ? "New" : "Update"); s.append(chip);
+    tr.insertCell().textContent = `${a.firstName} ${a.lastName}`.trim();
+    tr.insertCell().textContent = a.id;
+    tr.insertCell().textContent = a.type === "new" ? "New" : a.type === "current" ? "Current" : "";
+    tr.insertCell().textContent = a.parentName;
+    tr.insertCell().textContent = a.parentEmail;
+  });
+}
+$("csvText").addEventListener("input", () => buildPreview($("csvText").value));
+$("csvFile").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; const t = await f.text(); $("csvText").value = t; buildPreview(t); });
+$("templateBtn").addEventListener("click", () => download("eod-athletes-template.csv", "Athlete ID,First name,Last name,Parent name,Parent email,Parent phone,Athlete type\n"));
+$("saveBtn").addEventListener("click", async () => {
+  $("saveBtn").disabled = true; say("saveMsg", "Saving…");
+  const ops = pending.map(a => [doc(db, "roster", a.id), { firstName: a.firstName, lastName: a.lastName, parentName: a.parentName, parentEmail: a.parentEmail, parentPhone: a.parentPhone, ...(a.type ? { type: a.type } : {}), updatedAt: serverTimestamp() }]);
+  try {
+    await commitAll(ops); await loadAll();
+    say("saveMsg", `Saved ${pending.length} athlete${pending.length === 1 ? "" : "s"}. Go to Athletes & codes to generate their codes.`, "ok");
+    $("csvText").value = ""; pending = []; $("previewRows").replaceChildren();
+  } catch (e) { say("saveMsg", "Couldn't save. Nothing was changed. Check your internet and try again.", "err"); $("saveBtn").disabled = false; }
+});
+$("oneForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const a = { id: $("oId").value.trim().replace(/\//g, "-"), firstName: $("oFirst").value.trim(), lastName: $("oLast").value.trim(),
+    parentName: $("oPName").value.trim(), parentEmail: $("oPEmail").value.trim(), parentPhone: $("oPPhone").value.trim(), type: $("oNew").checked ? "new" : "current" };
+  if (!a.id || !a.firstName) return say("oneMsg", "Athlete ID and first name are needed.", "err");
+  const ex = roster.find(r => r.id === a.id);
+  const code = ex && ex.code ? ex.code : uniqueCode(usedCodes());
+  try {
+    await setDoc(doc(db, "roster", a.id), { ...a, code, updatedAt: serverTimestamp() }, { merge: true });
+    await loadAll(); e.target.reset();
+    say("oneMsg", `${a.firstName}'s code: ${code}`, "ok");
+  } catch (err) { say("oneMsg", "Couldn't save. Try again.", "err"); }
+});
+
+
+// ---------- teams ----------
+const CFG = window.EOD_CONFIG || { season: 2027, teams: {} };
+const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const TEAM_KEYS = new Map(Object.keys(CFG.teams).flatMap(n => [[norm(n), n], ...((CFG.teams[n].aliases || []).map(x => [norm(x), n]))]));
+const TEAM_ORDER = Object.keys(CFG.teams);
+let pendingTeams = [];
+
+function lev(a, b) {
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+const close = (a, b) => a === b || (Math.min(a.length, b.length) >= 3 && 1 - lev(a, b) / Math.max(a.length, b.length) >= .55) || a.startsWith(b) || b.startsWith(a);
+function similarNames(list) {
+  const out = [];
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j];
+    const af = norm(a.firstName), al = norm(a.lastName), bf = norm(b.firstName), bl = norm(b.lastName);
+    if (af === bf && al === bl) { out.push([a, b]); continue; }
+    if ((al === bl && af !== bf && close(af, bf)) || (af === bf && al !== bl && close(al, bl))) out.push([a, b]);
+  }
+  return out;
+}
+
+function buildTeamsPreview(text) {
+  const rows = parseCSV(text);
+  $("tPreview").hidden = !rows.length;
+  if (!rows.length) return;
+  const head = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  const idCol = head.findIndex(h => HEAD.id.includes(h));
+  const fCol = head.findIndex(h => HEAD.firstName.includes(h)), lCol = head.findIndex(h => HEAD.lastName.includes(h));
+  const teamCols = head.map((h, i) => (/^team\d*$/.test(h) ? i : -1)).filter(i => i >= 0);
+  if (idCol < 0 || !teamCols.length) {
+    say("tSum", "The first row needs headings: Athlete ID, then Team 1, Team 2 and so on.", "err");
+    $("tPublish").disabled = true; $("tProblems").replaceChildren(); $("tRosters").replaceChildren(); $("tSimilar").replaceChildren(); return;
+  }
+  const byId = new Map(roster.map(a => [a.id, a])), seen = new Map();
+  // athlete IDs can differ between the Tryout Hub and this list, so fall back to a unique name match
+  const nameKey = (f, l) => norm(`${f || ""} ${l || ""}`), byName = new Map();
+  roster.forEach(a => { const k = nameKey(a.firstName, a.lastName); byName.set(k, byName.has(k) ? null : a); });
+  pendingTeams = rows.slice(1).map(r => {
+    const fileId = (r[idCol] || "").trim().replace(/\//g, "-");
+    let a = byId.get(fileId);
+    const nk = fCol >= 0 ? nameKey(r[fCol], r[lCol]) : "";
+    if (nk && (!a || nameKey(a.firstName, a.lastName) !== nk) && byName.get(nk)) a = byName.get(nk);
+    const id = a ? a.id : fileId;
+    const raw = teamCols.map(i => (r[i] || "").trim()).filter(Boolean);
+    const teams = [], problems = [], notes = [], styles = {};
+    // "Youth Premier (Jazz)": the bit in brackets is this athlete's styles in that team
+    raw.forEach(t => {
+      const m = t.match(/^(.*?)\s*[\(\[]\s*(.*?)\s*[\)\]]\s*$/), nm = m ? m[1] : t, st = m ? m[2] : "";
+      const c = TEAM_KEYS.get(norm(nm));
+      if (!c) problems.push(`Unknown team "${nm}"`); else if (!teams.includes(c)) { teams.push(c); if (st) styles[c] = st; }
+    });
+    if (!id) problems.unshift("Missing athlete ID");
+    else if (!a) problems.unshift("Not in the athlete list. Add them first");
+    else if (!a.code) problems.unshift("No code yet. Generate codes first");
+    if (!raw.length) problems.push("No team");
+    if (id) seen.set(id, (seen.get(id) || 0) + 1);
+    if (a && fCol >= 0 && r[fCol] && norm(r[fCol]) !== norm(a.firstName)) notes.push("First name differs from athlete list");
+    if (a && fileId && a.id !== fileId) notes.push(`Matched by name (file ID ${fileId}, list ID ${a.id})`);
+    const name = a ? fullName(a) : [r[fCol] || "", r[lCol] || ""].join(" ").trim() || "(no name)";
+    return { id, a, name, teams, styles, problems, notes };
+  }).filter(p => p.id || p.teams.length || p.problems.length > 1);
+  pendingTeams.forEach(p => { if (p.id && seen.get(p.id) > 1 && !p.problems.includes("Listed twice")) p.problems.push("Listed twice"); });
+
+  const bad = pendingTeams.filter(p => p.problems.length);
+  const ok = pendingTeams.filter(p => !p.problems.length);
+  const multi = ok.filter(p => p.teams.length > 1).length;
+  say("tSum", bad.length
+    ? `${bad.length} row${bad.length === 1 ? "" : "s"} need fixing before you can publish. ${ok.length} ready.`
+    : `${ok.length} athletes ready. ${multi} on more than one team. Check the rosters below, then publish.`, bad.length ? "err" : "ok");
+
+  // problems
+  const pb = $("tProblems"); pb.replaceChildren();
+  if (bad.length) {
+    const w = document.createElement("div"); w.className = "tablewrap";
+    const tb = document.createElement("table"); tb.innerHTML = "<thead><tr><th>Athlete</th><th>ID</th><th>Fix this</th></tr></thead>";
+    const body = tb.createTBody();
+    bad.forEach(p => { const tr = body.insertRow(); tr.insertCell().textContent = p.name; tr.insertCell().textContent = p.id; const c = tr.insertCell(); c.className = "bad-text"; c.textContent = p.problems.join(" · "); });
+    w.append(tb); pb.append(w);
+  }
+
+  // rosters per team
+  const rs = $("tRosters"); rs.replaceChildren();
+  const byTeam = new Map(TEAM_ORDER.map(t => [t, []]));
+  ok.forEach(p => p.teams.forEach(t => byTeam.get(t).push(p)));
+  byTeam.forEach((list, team) => {
+    if (!list.length) return;
+    const d = document.createElement("details"); d.className = "roster";
+    const s = document.createElement("summary");
+    const b = document.createElement("b"); b.textContent = team;
+    const n = document.createElement("span"); n.className = "sub"; n.textContent = ` ${list.length} athlete${list.length === 1 ? "" : "s"} · ${CFG.teams[team].discipline}`;
+    s.append(b, n); d.append(s);
+    const ul = document.createElement("ul");
+    list.slice().sort((x, y) => x.name.localeCompare(y.name)).forEach(p => {
+      const li = document.createElement("li"); li.textContent = p.name + (p.styles[team] ? ` (${p.styles[team]})` : "");
+      const others = p.teams.filter(t => t !== team);
+      if (others.length) { const o = document.createElement("span"); o.className = "sub"; o.textContent = ` also ${others.join(", ")}`; li.append(o); }
+      ul.append(li);
+    });
+    d.append(ul); rs.append(d);
+  });
+
+  // possible duplicates (doesn't block)
+  const sm = $("tSimilar"); sm.replaceChildren();
+  const pairs = similarNames(ok.map(p => p.a));
+  if (pairs.length) {
+    const h = document.createElement("p"); h.className = "msg warn"; h.textContent = `${pairs.length} pair${pairs.length === 1 ? "" : "s"} of names look alike. Check they're different athletes, not one athlete entered twice:`;
+    const ul = document.createElement("ul"); ul.className = "similar";
+    const teamsOf = a => (pendingTeams.find(p => p.a === a) || {}).teams || [];
+    pairs.forEach(([a, b]) => { const li = document.createElement("li"); li.textContent = `${fullName(a)} (${teamsOf(a).join(", ")})  ·  ${fullName(b)} (${teamsOf(b).join(", ")})`; ul.append(li); });
+    sm.append(h, ul);
+  }
+  $("tConfirm").checked = false;
+  syncPublish();
+}
+function syncPublish() {
+  const bad = pendingTeams.some(p => p.problems.length);
+  $("tPublish").disabled = bad || !pendingTeams.length || !$("tConfirm").checked;
+}
+$("tConfirm").addEventListener("change", syncPublish);
+$("tText").addEventListener("input", () => buildTeamsPreview($("tText").value));
+$("tFile").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; const t = await f.text(); $("tText").value = t; buildTeamsPreview(t); });
+$("tTemplate").addEventListener("click", () => download("eod-teams-template.csv", "Athlete ID,First name,Last name,Team 1,Team 2,Team 3\n"));
+$("tPublish").addEventListener("click", async () => {
+  $("tPublish").disabled = true; say("tMsg", "Publishing…");
+  const ops = [];
+  pendingTeams.forEach(p => {
+    const a = p.a, existing = placements.get(a.code);
+    ops.push([doc(db, "placements", a.code), {
+      athleteId: a.id, firstName: a.firstName || "", lastName: a.lastName || "", teams: p.teams, styles: p.teams.map(t => p.styles[t] || ""), season: CFG.season, parentEmail: a.parentEmail || "", isNew: a.type === "new",
+      updatedAt: serverTimestamp(), ...(existing ? {} : { status: "pending" })
+    }]);
+    ops.push([doc(db, "roster", a.id), { teams: p.teams, updatedAt: serverTimestamp() }]);
+  });
+  try {
+    await commitAll(ops); await loadAll();
+    say("tMsg", `Published ${pendingTeams.length} placement${pendingTeams.length === 1 ? "" : "s"}. They stay locked until The Pink Reveal time.`, "ok");
+  } catch (e) { say("tMsg", "Couldn't publish. Nothing was changed. Check your internet and try again.", "err"); syncPublish(); }
+});
+
+// ---------- cards ----------
+const fmtDay = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" });
+const fmtTime = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", hour: "numeric", minute: "2-digit" });
+const whenText = () => settings.releaseAt ? `${fmtDay.format(settings.releaseAt)} · ${fmtTime.format(settings.releaseAt).replace(" ", "")}` : "Date coming soon";
+function qrSvg(text) {
+  if (!window.qrcode) return "";
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+}
+function renderCards() {
+  const q = $("cardSearch").value.trim().toLowerCase();
+  const newOnly = $("cardNew").checked;
+  const list = roster.filter(a => a.code && (!newOnly || isNew(a)) && (!q || `${fullName(a)} ${a.id}`.toLowerCase().includes(q)));
+  $("cardCount").textContent = `${list.length} card${list.length === 1 ? "" : "s"} · ${Math.ceil(list.length / 8)} page${Math.ceil(list.length / 8) === 1 ? "" : "s"}` + (roster.some(a => !a.code) ? " · some athletes don't have a code yet" : "");
+  const sheet = $("sheet"); sheet.replaceChildren();
+  const short = SITE.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  list.forEach(a => {
+    const c = document.createElement("div"); c.className = "card";
+    const top = document.createElement("div"); top.className = "c-top";
+    const logo = document.createElement("img"); logo.src = "eod-logo.png"; logo.alt = "";
+    const tt = document.createElement("div"); const e1 = document.createElement("p"); e1.textContent = "2027 Team Reveals"; const st = document.createElement("strong"); st.textContent = "The Pink Reveal"; tt.append(e1, st);
+    top.append(logo, tt);
+    const nm = document.createElement("p"); nm.className = "c-name"; nm.textContent = fullName(a);
+    const cd = document.createElement("p"); cd.className = "c-code"; cd.textContent = a.code;
+    const wh = document.createElement("p"); wh.className = "c-when"; wh.textContent = whenText();
+    const ur = document.createElement("p"); ur.className = "c-url"; ur.textContent = short;
+    const qr = document.createElement("div"); qr.className = "c-qr"; qr.innerHTML = qrSvg(`${SITE}?code=${encodeURIComponent(a.code)}`);
+    const kp = document.createElement("p"); kp.className = "c-keep"; kp.textContent = "Keep this card safe. Scan the code or visit the site, then enter your athlete code.";
+    c.append(top, nm, qr, cd, wh, ur, kp); sheet.append(c);
+  });
+}
+$("cardSearch").addEventListener("input", renderCards);
+$("averyBtn").addEventListener("click", () => {
+  const q = $("cardSearch").value.trim().toLowerCase(), newOnly = $("cardNew").checked;
+  averyPrint(roster.filter(a => a.code && (!newOnly || isNew(a)) && (!q || `${fullName(a)} ${a.id}`.toLowerCase().includes(q))));
+});
+$("cardNew").addEventListener("change", renderCards);
+$("printBtn").addEventListener("click", () => window.print());
+
+// ---------- settings ----------
+function sydneyInputValue(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+// turns "2026-11-13T19:00" typed as Sydney time into the right moment, whatever the computer's own time zone
+function fromSydney(v) {
+  const guess = new Date(v + ":00Z");
+  const shown = new Date(sydneyInputValue(guess) + ":00Z");
+  return new Date(guess.getTime() - (shown - guess));
+}
+let oldRelease = false;
+const whenOf = d => `${fmtDay.format(d)} · ${fmtTime.format(d).replace(" ", "")}`;
+function renderSettings() {
+  $("releaseAt").value = settings.releaseAt ? sydneyInputValue(settings.releaseAt) : "";
+  $("startAt").value = settings.startAt ? sydneyInputValue(settings.startAt) : "";
+  const now = new Date(), r = settings.releaseAt, st = settings.startAt;
+  if (!r) return say("setMsg", "No date set. Reveals are locked and families see \"Countdown will begin soon\".", "warn");
+  if (r <= now) return say("setMsg", `Reveals are OPEN (since ${whenOf(r)}).`, "warn");
+  if (st && st > now) return say("setMsg", `Hidden until ${whenOf(st)}. Then the countdown starts, and reveals open ${whenOf(r)}.`, "ok");
+  say("setMsg", `Countdown running. Reveals open ${whenOf(r)}.`, "ok");
+}
+$("setForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = $("releaseAt").value, sv = $("startAt").value;
+  if (!v) return say("setMsg", "Pick the date and time reveals open.", "err");
+  const when = fromSydney(v), start = sv ? fromSydney(sv) : null;
+  if (start && start >= when) return say("setMsg", "The countdown has to start before reveals open.", "err");
+  try {
+    await setDoc(doc(db, "settings", "countdown"), { releaseAt: Timestamp.fromDate(when), startAt: start ? Timestamp.fromDate(start) : deleteField(), updatedAt: serverTimestamp() }, { merge: true });
+    // the reveal time used to live in the public settings, where anyone could read it
+    await setDoc(doc(db, "settings", "public"), { releaseAt: deleteField(), updatedAt: serverTimestamp() }, { merge: true });
+    settings = { ...settings, releaseAt: when, startAt: start }; oldRelease = false;
+    renderSettings(); renderCards();
+  } catch (err) { say("setMsg", "Couldn't save. Try again.", "err"); }
+});
+$("clearDate").addEventListener("click", async () => {
+  if (!confirm("Remove the date? Reveals stay locked and families see \"Countdown will begin soon\".")) return;
+  try {
+    await setDoc(doc(db, "settings", "countdown"), { releaseAt: deleteField(), startAt: deleteField(), updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(doc(db, "settings", "public"), { releaseAt: deleteField(), updatedAt: serverTimestamp() }, { merge: true });
+    settings = { ...settings, releaseAt: null, startAt: null };
+    renderSettings(); renderCards();
+  } catch (err) { say("setMsg", "Couldn't save. Try again.", "err"); }
+});
+
+// ---------- family info: enrolment, what's next, training ----------
+function teamNames() {
+  const set = new Set(Object.keys(CFG.teams || {}));
+  placements.forEach(p => (p.teams || []).forEach(t => set.add(t)));
+  Object.keys(settings.training || {}).forEach(t => set.add(t));
+  const ord = Object.keys(CFG.teams || {});
+  return [...set].sort((a, b) => ((ord.indexOf(a) + 1) || 999) - ((ord.indexOf(b) + 1) || 999) || a.localeCompare(b));
+}
+function renderFamily() {
+  $("enrolUrl").value = settings.enrolUrl; $("enrolBy").value = settings.enrolBy; $("enrolByNew").value = settings.enrolByNew || ""; $("infoUrl").value = settings.infoUrl; $("keyDates").value = settings.keyDates;
+  const g = $("trGrid"); g.replaceChildren();
+  teamNames().forEach((t, i) => {
+    const row = document.createElement("label"); row.className = "trrow"; row.style.cssText = "font:800 13px var(--display);letter-spacing:normal;text-transform:none;flex-direction:row";
+    const nm = document.createElement("span"); nm.textContent = t;
+    const n = [...placements.values()].filter(p => (p.teams || []).includes(t)).length;
+    const sm = document.createElement("small"); sm.textContent = n ? `${n} placed` : (CFG.teams[t] ? (CFG.teams[t].discipline === "dance" ? "Dance" : "Cheer") : "Not in team list"); nm.append(sm);
+    const inp = document.createElement("input"); inp.type = "text"; inp.dataset.team = t; inp.value = (settings.training || {})[t] || ""; inp.placeholder = "e.g. Mon 4:30–6pm, Thu 5–6:30pm";
+    row.append(nm, inp); g.append(row);
+  });
+}
+$("famForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const url = $("enrolUrl").value.trim(), info = $("infoUrl").value.trim();
+  const okUrl = u => !u || /^https:\/\/\S+$/i.test(u);
+  if (!okUrl(url)) return say("famMsg", "The enrolment link needs to start with https://", "err");
+  if (!okUrl(info)) return say("famMsg", "The info pack link needs to start with https://", "err");
+  const training = {};
+  $("trGrid").querySelectorAll("input[data-team]").forEach(i => { const v = i.value.trim(); if (v) training[i.dataset.team] = v; });
+  const data = { enrolUrl: url, enrolBy: $("enrolBy").value, enrolByNew: $("enrolByNew").value, infoUrl: info, keyDates: $("keyDates").value.trim(), training };
+  try {
+    // training is replaced as a whole so cleared teams disappear
+    await setDoc(doc(db, "settings", "public"), { training: deleteField() }, { merge: true });
+    await setDoc(doc(db, "settings", "public"), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+    settings = { ...settings, ...data };
+    say("famMsg", "Saved. Families see this straight away.", "ok");
+  } catch (err) { say("famMsg", "Couldn't save. Try again.", "err"); }
+});
+
+// ---------- team info: logo check and text under the logo ----------
+function renderInfo() {
+  const g = $("tiGrid"); g.replaceChildren();
+  teamNames().forEach(t => {
+    const c = CFG.teams[t] || {}, card = document.createElement("div"); card.className = "ticard";
+    const box = document.createElement("div"); box.className = "tilogo";
+    const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;max-width:100%";
+    if (c.logo) { const im = document.createElement("img"); im.src = c.logo; im.alt = t; im.loading = "lazy";
+      im.onerror = () => { const n = document.createElement("div"); n.className = "none"; n.textContent = "Logo file missing: " + c.logo; im.replaceWith(n); };
+      wrap.append(im); }
+    else { const n = document.createElement("div"); n.className = "none"; n.textContent = t; wrap.append(n); }
+    const pv = document.createElement("p"); pv.className = "tiprev"; wrap.append(pv); box.append(wrap);
+    const body = document.createElement("div"); body.className = "tibody";
+    const h = document.createElement("div"); const b = document.createElement("b"); b.textContent = t;
+    const n = [...placements.values()].filter(p => (p.teams || []).includes(t)).length;
+    const sm = document.createElement("small"); sm.textContent = (c.discipline === "dance" ? "Dance" : c.discipline ? "Cheer" : "Not in team list") + (n ? ` · ${n} placed` : "") + (c.logo ? "" : " · no logo"); h.append(b, sm);
+    const inp = document.createElement("input"); inp.type = "text"; inp.dataset.team = t; inp.maxLength = 40; inp.placeholder = "Text under logo, e.g. Junior Level 2";
+    inp.value = (settings.division || {})[t] || ""; pv.textContent = inp.value;
+    inp.addEventListener("input", () => { pv.textContent = inp.value; });
+    body.append(h, inp); card.append(box, body); g.append(card);
+  });
+}
+$("infoForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const division = {};
+  $("tiGrid").querySelectorAll("input[data-team]").forEach(i => { const v = i.value.trim(); if (v) division[i.dataset.team] = v; });
+  try {
+    await setDoc(doc(db, "settings", "public"), { division: deleteField() }, { merge: true });
+    await setDoc(doc(db, "settings", "public"), { division, updatedAt: serverTimestamp() }, { merge: true });
+    settings.division = division;
+    say("infoMsg", "Saved. Families see this straight away.", "ok");
+  } catch (err) { say("infoMsg", "Couldn't save. Try again.", "err"); }
+});
+
+// ---------- code requests ----------
+const nm2 = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+const dobText = d => { const m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${+m[3]}/${+m[2]}/${m[1]}` : (d || ""); };
+async function loadRequests() {
+  try {
+    const snap = await getDocs(collection(db, "requests"));
+    requests = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ((b.at && b.at.toMillis()) || 0) - ((a.at && a.at.toMillis()) || 0));
+  } catch (e) { requests = []; say("rqMsg", "Couldn't load requests. Check the database rules have been updated.", "err"); }
+  renderRequests();
+}
+function matchesFor(r) {
+  const f = nm2(r.first), l = nm2(r.last);
+  const exact = roster.filter(a => nm2(a.firstName) === f && nm2(a.lastName) === l);
+  if (exact.length) return { list: exact, exact: true };
+  return { list: roster.filter(a => (nm2(a.lastName) === l && nm2(a.firstName)[0] === f[0]) || (nm2(a.firstName) === f && l && nm2(a.lastName).startsWith(l.slice(0, 3)))).slice(0, 4), exact: false };
+}
+function mailFor(r, a) {
+  const body = `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"},\n\nThanks for getting in touch. Here is ${a.firstName || "your athlete"}'s code for The Pink Reveal:\n\n${a.code}\n\nWhen the countdown ends, go to ${SITE.replace(/^https?:\/\//, "").replace(/\/$/, "")} and enter the code.\n\nPlease keep this email somewhere safe.\n\nSee you at the reveal!\nEOD Allstars`;
+  return `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Your EOD Pink Reveal code")}&body=${encodeURIComponent(body)}`;
+}
+// ---------- shareable code card (PNG with QR) ----------
+const CARD_CACHE = new Map();
+let logoImg = null;
+const logoReady = new Promise(res => { const i = new Image(); i.onload = () => { logoImg = i; res(); }; i.onerror = () => res(); i.src = "eod-logo.png"; });
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+let cardBg = null, cardSky = null;
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+const cardBgReady = Promise.all([loadImg("card-bg.jpg"), loadImg("card-sky.jpg")]).then(([b, k]) => { cardBg = b; cardSky = k; });
+function fitFont(x, txt, weight, size, family, maxW, min) { let f = size; do { x.font = `${weight} ${f}px ${family}`; if (x.measureText(txt).width <= maxW) break; f -= 2; } while (f > min); return f; }
+function cardFile(a) {
+  if (CARD_CACHE.has(a.code)) return CARD_CACHE.get(a.code);
+  const p = (async () => {
+    await cardBgReady;
+    try { await Promise.all([document.fonts.load("110px Anton"), document.fonts.load("70px Michroma"), document.fonts.load("700 40px Montserrat")]); } catch (e) {}
+    // the printed card (1585 x 1030), with a QR panel underneath
+    const W = 1585, CH = 1030, PH = 760, H = CH + PH, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    x.fillStyle = "#050306"; x.fillRect(0, 0, W, H);
+    if (cardBg) {
+      x.drawImage(cardBg, 0, 0, W, CH);
+      // panel: the card's sky (no logo or words) mirrored downwards, darkened so the QR stands out
+      if (cardSky) { x.save(); x.translate(0, CH * 2); x.scale(1, -1); x.drawImage(cardSky, 0, 0, W, CH); x.restore(); }
+      const g = x.createLinearGradient(0, CH, 0, H); g.addColorStop(0, "rgba(5,3,6,0)"); g.addColorStop(.3, "rgba(5,3,6,.45)"); g.addColorStop(1, "rgba(5,3,6,.6)"); x.fillStyle = g; x.fillRect(0, CH, W, PH);
+    }
+    x.textAlign = "center"; x.textBaseline = "middle";
+    // name
+    const name = fullName(a).toUpperCase();
+    x.fillStyle = "#FFFFFF"; if ("letterSpacing" in x) x.letterSpacing = "7px";
+    fitFont(x, name, 400, 110, "Anton, Impact, Arial", 1440, 50); x.fillText(name, W / 2, 642);
+    // code in its glowing box
+    if ("letterSpacing" in x) x.letterSpacing = "6px";
+    fitFont(x, a.code, 400, 70, "Michroma, Arial", 1300, 40);
+    const tw = x.measureText(a.code).width, bw = tw + 130, bh = 138, bx = (W - bw) / 2, by = 727;
+    x.save(); x.shadowColor = "rgba(255,46,147,.9)"; x.shadowBlur = 30; x.fillStyle = "rgba(10,6,12,.6)"; rr(x, bx, by, bw, bh, 25); x.fill();
+    x.lineWidth = 7.5; x.strokeStyle = "#FF5FAE"; x.stroke(); x.restore();
+    x.fillStyle = "#FFFFFF"; x.strokeStyle = "#FFFFFF"; x.lineWidth = 2.2; x.fillText(a.code, W / 2 + 3, by + bh / 2 + 4); x.strokeText(a.code, W / 2 + 3, by + bh / 2 + 4);
+    // QR panel
+    const q = qrcode(0, "M"); q.addData(`${SITE}?code=${encodeURIComponent(a.code)}`); q.make();
+    const n = q.getModuleCount(), box = 470, qx = (W - box) / 2, qy = CH + 60, pad = 30, cell = (box - pad * 2) / n;
+    x.save(); x.shadowColor = "rgba(255,46,147,.75)"; x.shadowBlur = 50; x.fillStyle = "#FFFFFF"; rr(x, qx, qy, box, box, 36); x.fill(); x.restore();
+    x.lineWidth = 9; x.strokeStyle = "#FF2E93"; rr(x, qx, qy, box, box, 36); x.stroke();
+    x.fillStyle = "#08070A";
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(Math.floor(qx + pad + k * cell), Math.floor(qy + pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+    if ("letterSpacing" in x) x.letterSpacing = "12px";
+    x.save(); x.shadowColor = "rgba(255,46,147,.9)"; x.shadowBlur = 24; x.fillStyle = "#FFFFFF"; x.font = "400 58px Anton, Impact, Arial"; x.fillText("SCAN WHEN THE COUNTDOWN ENDS", W / 2, CH + 615); x.restore();
+    if ("letterSpacing" in x) x.letterSpacing = "0px";
+    x.fillStyle = "#F7A8D3"; x.font = "700 40px Montserrat, Arial"; x.fillText(SITE.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, CH + 690);
+    // small JPG (900 wide, under 250 KB) so it sends as a picture text and the QR still scans
+    const ow = 900, oh = Math.round(H * ow / W), o = document.createElement("canvas"); o.width = ow; o.height = oh; const ox = o.getContext("2d"); ox.imageSmoothingQuality = "high"; ox.drawImage(c, 0, 0, ow, oh);
+    const blob = await new Promise(res => o.toBlob(res, "image/jpeg", 0.85));
+    const file = new File([blob], `${fullName(a).replace(/[^A-Za-z0-9]+/g, "-")}-Pink-Reveal-card.jpg`, { type: "image/jpeg" });
+    // phones only paste PNG pictures from the clipboard into Messages
+    file.png = await new Promise(res => o.toBlob(res, "image/png"));
+    return file;
+  })();
+  CARD_CACHE.set(a.code, p); return p;
+}
+async function shareCard(r, a, btn) {
+  const f = await cardFile(a);
+  const text = `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"}, here is ${a.firstName || "your athlete"}'s card for The Pink Reveal. Their code is on the card.\n\nWhen the countdown ends, scan the QR code on the card or tap this link and their code fills in for them:\n${SITE}?code=${encodeURIComponent(a.code)}\n\nPlease do not reply to this message.\nEOD Allstars`;
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], text, title: "Your EOD Pink Reveal code" }); return true; }
+    catch (e) { if (e && e.name === "AbortError") return false; }
+  }
+  const u = URL.createObjectURL(f), l = document.createElement("a"); l.href = u; l.download = f.name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  say("rqMsg", "Card saved to your downloads. Attach it to your email.", "ok"); return true;
+}
+// ---------- text from Lydia's own phone, with the card picture ----------
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const phoneText = (r, a) => `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"}, here is ${a.firstName || "your athlete"}'s card for The Pink Reveal. Their code is on the card.\n\nWhen the countdown ends, scan the QR code on the card or tap this link and their code fills in for them:\n${SITE}?code=${encodeURIComponent(a.code)}\n\nPlease do not reply to this message.\nEOD Allstars`;
+const phoneHref = (ph, r, a) => `sms:${ph}${IS_IOS ? "&" : "?"}body=${encodeURIComponent(phoneText(r, a))}`;
+async function textFromPhone(ph, r, a) {
+  let copied = false;
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": cardFile(a).then(f => f.png) })]);
+      copied = true;
+    }
+  } catch (e) {}
+  if (!copied) { say("rqMsg", "Couldn't copy the picture on this device, so use Share card instead.", "err"); return false; }
+  say("rqMsg", "Card picture copied. In Messages, tap the message box, then Paste to add it, and send.", "ok");
+  location.href = phoneHref(ph, r, a);
+  return true;
+}
+// ---------- texts through ClickSend Email-to-SMS ----------
+const SMS_DOMAIN = "sms.clicksend.com";
+const SITE_SHORT = SITE.replace(/^https?:\/\//, "").replace(/\/$/, "");
+function mobileOf(v) {
+  let d = String(v || "").replace(/[^0-9+]/g, "");
+  if (d.startsWith("+61")) d = "0" + d.slice(3); else if (d.startsWith("61") && d.length === 11) d = "0" + d.slice(2);
+  return /^04\d{8}$/.test(d) ? d : "";
+}
+// the link opens the reveal page with their code already filled in
+const smsText = a => `EOD Allstars: ${a.firstName || "Your athlete"}'s Pink Reveal code is ${a.code}. When the countdown ends, tap ${SITE}?code=${encodeURIComponent(a.code)} No replies please`;
+const smsHref = (phone, a) => `mailto:${phone}@${SMS_DOMAIN}?body=${encodeURIComponent(smsText(a))}`;
+function renderRequests() {
+  const open = requests.filter(r => r.status !== "sent").length, cnt = $("rqCnt");
+  cnt.hidden = !open; cnt.textContent = open;
+  const box = $("rqList"); box.replaceChildren();
+  if (!requests.length) { const p = document.createElement("p"); p.className = "sub"; p.textContent = "No code requests."; box.append(p); return; }
+  requests.forEach(r => {
+    const c = document.createElement("div"); c.className = "rq" + (r.status === "sent" ? " sent" : "");
+    const info = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = `${r.first || ""} ${r.last || ""}`.trim();
+    if (r.status === "sent") { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "8px"; k.textContent = "Emailed"; h.append(k); }
+    const sb = document.createElement("p"); sb.className = "sub";
+    const b1 = document.createElement("b"); b1.textContent = dobText(r.dob); const b2 = document.createElement("b"); b2.textContent = r.email || "";
+    const rp = mobileOf(r.phone);
+    sb.append("Born ", b1, " · ", b2, rp ? " · " : "", rp ? (() => { const b3 = document.createElement("b"); b3.textContent = rp; return b3; })() : "", r.at ? ` · asked ${fmtDay.format(r.at.toDate())} ${fmtTime.format(r.at.toDate())}` : "");
+    info.append(h, sb);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const del = document.createElement("button"); del.type = "button"; del.className = "btn small danger"; del.textContent = "Delete";
+    del.addEventListener("click", async () => { if (!confirm(`Delete the request for ${h.firstChild.textContent}?`)) return; try { await deleteDoc(doc(db, "requests", r.id)); requests = requests.filter(x => x !== r); renderRequests(); } catch (e) { alert("Couldn't delete. Try again."); } });
+    acts.append(del);
+    const mt = document.createElement("div"); mt.className = "mt";
+    const m = matchesFor(r);
+    if (!m.list.length) { const p = document.createElement("p"); p.className = "sub bad-text"; p.textContent = "No athlete with this name. Search the Athletes & codes list, or check with the family."; mt.append(p); }
+    else {
+      if (!m.exact) { const p = document.createElement("p"); p.className = "sub"; p.style.color = "var(--warn)"; p.textContent = "No exact name match. Closest athletes:"; mt.append(p); }
+      m.list.forEach(a => {
+        const row = document.createElement("div"); row.className = "mrow";
+        const nm = document.createElement("b"); nm.textContent = fullName(a);
+        const cd = document.createElement("span"); cd.className = "code"; cd.textContent = a.code || "No code yet";
+        const pe = document.createElement("span"); pe.className = "sub"; pe.textContent = a.parentEmail ? `On file: ${a.parentEmail}` : "No email on file";
+        if (a.parentEmail && nm2(a.parentEmail) === nm2(r.email)) pe.innerHTML = '<span class="chip ok">Email matches our records</span>';
+        row.append(nm, cd, pe);
+        if (a.code) {
+          const em = document.createElement("a"); em.className = "btn small"; em.textContent = "Email code"; em.href = mailFor(r, a); em.style.textDecoration = "none";
+          em.addEventListener("click", () => { setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 400); });
+          cardFile(a);
+          const sh = document.createElement("button"); sh.type = "button"; sh.className = "btn small ghost"; sh.textContent = "Share card";
+          sh.title = "Make a code card with a QR code and send it by Mail, Messages or anything else";
+          sh.addEventListener("click", async () => { sh.disabled = true; const ok = await shareCard(r, a, sh); sh.disabled = false; if (ok) { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} } });
+          const ce = document.createElement("button"); ce.type = "button"; ce.className = "btn small ghost"; ce.textContent = "Copy email";
+          ce.addEventListener("click", async () => { try { await navigator.clipboard.writeText(r.email); ce.textContent = "Copied ✓"; } catch (e) { ce.textContent = r.email; } });
+          const ph = mobileOf(r.phone) || mobileOf(a.parentPhone);
+          if (ph) {
+            const tx = document.createElement("a"); tx.className = "btn small"; tx.style.textDecoration = "none"; tx.textContent = "Text code";
+            tx.title = `Opens Mail addressed to ${ph}@${SMS_DOMAIN}. Send it from lydia@evolutionofdance.net and ClickSend texts it.`;
+            tx.href = smsHref(ph, a);
+            tx.addEventListener("click", () => { setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 400); });
+            const tp = document.createElement("button"); tp.type = "button"; tp.className = "btn small"; tp.textContent = "Text from my phone";
+            tp.title = `Copies the card picture and opens Messages to ${ph}. Paste the picture in and send from your own number.`;
+            tp.addEventListener("click", async () => { const ok = await textFromPhone(ph, r, a); if (ok) setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 800); });
+            row.append(tp, tx);
+          }
+          row.append(em, sh, ce);
+        }
+        mt.append(row);
+      });
+    }
+    c.append(info, acts, mt); box.append(c);
+  });
+}
+$("rqReload").addEventListener("click", () => { say("rqMsg", ""); loadRequests(); });
+$("rqClear").addEventListener("click", async () => {
+  const done = requests.filter(r => r.status === "sent");
+  if (!done.length) return say("rqMsg", "Nothing emailed yet.", "warn");
+  if (!confirm(`Delete ${done.length} emailed request${done.length === 1 ? "" : "s"}?`)) return;
+  try { const b = writeBatch(db); done.forEach(r => b.delete(doc(db, "requests", r.id))); await b.commit(); requests = requests.filter(r => r.status !== "sent"); renderRequests(); say("rqMsg", "Deleted.", "ok"); }
+  catch (e) { say("rqMsg", "Couldn't delete. Try again.", "err"); }
+});
+
+// ---------- push parent email + new/current onto published placements ----------
+$("pushFam").addEventListener("click", async () => {
+  const ops = roster.filter(a => a.code && placements.has(a.code)).map(a => [doc(db, "placements", a.code), { parentEmail: a.parentEmail || "", isNew: a.type === "new" }]);
+  if (!ops.length) return say("pushMsg", "No published placements yet.", "warn");
+  say("pushMsg", "Updating…");
+  try { await commitAll(ops); await loadAll(); say("pushMsg", `Updated ${ops.length} placements.`, "ok"); }
+  catch (e) { say("pushMsg", "Couldn't update. Try again.", "err"); }
+});
+
+// ---------- need help messages ----------
+let helps = [];
+const HELP_TOPIC = { cheer: "Tried out for cheer, no placement", dance: "Tried out for dance, no placement", team: "Wants to talk about their team", other: "Something else" };
+async function loadHelp() {
+  try {
+    const snap = await getDocs(collection(db, "help"));
+    const rank = h => (h.topics || []).some(t => t === "cheer" || t === "dance") ? 0 : 1;
+    helps = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ((a.status === "done") - (b.status === "done")) || (rank(a) - rank(b)) || (((b.at && b.at.toMillis()) || 0) - ((a.at && a.at.toMillis()) || 0)));
+  } catch (e) { helps = []; say("hpMsg", "Couldn't load messages. Check the database rules have been published.", "err"); }
+  renderHelp();
+}
+// who's who on the staff page (shown on Need help messages)
+const STAFF_NAMES = { "lydia.mears@outlook.com": "Lydia", "lydia@evolutionofdance.net": "Lydia", "info@evolutionofdance.net": "Alissa" };
+const meName = () => { const e = ((auth.currentUser && auth.currentUser.email) || "").toLowerCase(); return STAFF_NAMES[e] || e || "Staff"; };
+const whenShort = ts => ts && ts.toDate ? ts.toDate().toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+function renderHelp() {
+  const open = helps.filter(h => h.status !== "done").length, cnt = $("hpCnt");
+  cnt.hidden = !open; cnt.textContent = open;
+  const box = $("hpList"); box.replaceChildren();
+  if (!helps.length) { const p = document.createElement("p"); p.className = "sub"; p.textContent = "No messages."; box.append(p); return; }
+  helps.forEach(h => {
+    const c = document.createElement("div"); c.className = "rq" + (h.status === "done" ? " sent" : "");
+    const info = document.createElement("div");
+    const t = document.createElement("h3"); t.textContent = h.athlete || h.code || "";
+    if (h.status === "done") { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "8px"; k.textContent = "Done" + (h.doneBy ? " · " + h.doneBy : "") + (h.doneAt ? " · " + whenShort(h.doneAt) : ""); t.append(k); }
+    const tm = document.createElement("p"); tm.className = "sub"; tm.textContent = (h.teams || []).join(", ") + (h.at ? " · " + h.at.toDate().toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
+    info.append(t, tm);
+    (h.topics || []).forEach(x => { const k = document.createElement("span"); k.className = "chip " + (x === "cheer" || x === "dance" ? "bad" : "chat"); k.style.marginRight = "6px"; k.textContent = HELP_TOPIC[x] || x; info.append(k); });
+    if (h.note) { const n = document.createElement("p"); n.style.margin = "8px 0 0"; n.style.whiteSpace = "pre-wrap"; n.textContent = h.note; info.append(n); }
+    const em = document.createElement("p"); em.className = "sub"; em.textContent = h.email || ""; info.append(em);
+    // staff note (only staff see this)
+    const nb = document.createElement("div"); nb.className = "hp-note";
+    const ta = document.createElement("textarea"); ta.rows = 2; ta.placeholder = "Add a note (only staff see this)"; ta.value = h.staffNote || ""; ta.maxLength = 1000;
+    const nrow = document.createElement("div"); nrow.className = "hp-note-row";
+    const sv = document.createElement("button"); sv.type = "button"; sv.className = "btn ghost"; sv.textContent = "Save note";
+    const by = document.createElement("span"); by.className = "sub"; by.textContent = h.noteBy ? `Note by ${h.noteBy}${h.noteAt ? " · " + whenShort(h.noteAt) : ""}` : "";
+    sv.addEventListener("click", async () => {
+      const v = ta.value.trim(); sv.disabled = true; sv.textContent = "Saving…";
+      try {
+        await updateDoc(doc(db, "help", h.id), v ? { staffNote: v, noteBy: meName(), noteAt: serverTimestamp() } : { staffNote: deleteField(), noteBy: deleteField(), noteAt: deleteField() });
+        if (v) { h.staffNote = v; h.noteBy = meName(); h.noteAt = Timestamp.now(); } else { delete h.staffNote; delete h.noteBy; delete h.noteAt; }
+        renderHelp();
+      } catch (e) { alert("Couldn't save the note. Try again."); sv.disabled = false; sv.textContent = "Save note"; }
+    });
+    nrow.append(sv, by); nb.append(ta, nrow); info.append(nb);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const rp = document.createElement("a"); rp.className = "btn"; rp.textContent = "Reply";
+    rp.href = `mailto:${encodeURIComponent(h.email || "")}?subject=${encodeURIComponent("EOD Allstars: " + (h.athlete || "your placement"))}`;
+    const dn = document.createElement("button"); dn.type = "button"; dn.className = "btn ghost"; dn.textContent = h.status === "done" ? "Not done" : "Mark done";
+    dn.addEventListener("click", async () => {
+      const v = h.status === "done" ? "new" : "done";
+      const upd = v === "done" ? { status: v, doneBy: meName(), doneAt: serverTimestamp() } : { status: v, doneBy: deleteField(), doneAt: deleteField() };
+      try { await updateDoc(doc(db, "help", h.id), upd); h.status = v; if (v === "done") { h.doneBy = meName(); h.doneAt = Timestamp.now(); } else { delete h.doneBy; delete h.doneAt; } renderHelp(); } catch (e) { alert("Couldn't save. Try again."); }
+    });
+    acts.append(rp, dn); c.append(info, acts); box.append(c);
+  });
+}
+$("hpReload").addEventListener("click", loadHelp);
+$("t-help").addEventListener("click", loadHelp);
+$("hpClear").addEventListener("click", async () => {
+  const done = helps.filter(h => h.status === "done");
+  if (!done.length) return say("hpMsg", "Nothing marked done yet.", "warn");
+  if (!confirm(`Delete ${done.length} done message${done.length === 1 ? "" : "s"}?`)) return;
+  try { const b = writeBatch(db); done.forEach(h => b.delete(doc(db, "help", h.id))); await b.commit(); helps = helps.filter(h => h.status !== "done"); renderHelp(); say("hpMsg", "Deleted.", "ok"); }
+  catch (e) { say("hpMsg", "Couldn't delete. Try again.", "err"); }
+});
+
+// ---------- follow up ----------
+const FU = [
+  ["notopen", "Not opened", p => !p.openedAt && p.status !== "accepted" && p.status !== "chat"],
+  ["opened", "Opened, no answer", p => p.openedAt && (!p.status || p.status === "pending")],
+  ["chat", "Wants a chat", p => p.status === "chat"],
+  ["accepted", "Accepted & enrolling", p => p.status === "accepted" && p.enrolChoice !== "later"],
+  ["later", "Accepted, enrol later", p => p.status === "accepted" && p.enrolChoice === "later"],
+  ["second", "2nd cheer team interest", p => !!p.secondInterest]
+];
+let fuSel = "notopen";
+function fuList() {
+  const f = FU.find(x => x[0] === fuSel)[2];
+  return roster.filter(a => a.code && placements.has(a.code) && f(placements.get(a.code)));
+}
+function renderFollow() {
+  const ch = $("fuChips"); ch.replaceChildren();
+  FU.forEach(([k, n, f]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "fchip"; b.setAttribute("aria-pressed", String(k === fuSel));
+    const c = roster.filter(a => a.code && placements.has(a.code) && f(placements.get(a.code))).length;
+    const cb = document.createElement("b"); cb.textContent = c; b.append(n, cb);
+    b.addEventListener("click", () => { fuSel = k; renderFollow(); }); ch.append(b);
+  });
+  const tb = $("fuRows"); tb.replaceChildren(); const list = fuList();
+  if (!list.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 6; td.className = "sub"; td.textContent = placements.size ? "No one here." : "No placements published yet."; return; }
+  list.forEach(a => {
+    const p = placements.get(a.code), tr = tb.insertRow();
+    tr.insertCell().textContent = fullName(a);
+    const t = tr.insertCell(); t.textContent = teamsText(p, ", "); t.className = "sub";
+    tr.insertCell().textContent = p.status === "accepted" ? (p.enrolChoice === "later" ? "Accepted, enrol later" : "Accepted") : p.status === "chat" ? "Wants a chat" : p.openedAt ? "Opened" : "Not opened";
+    tr.insertCell().textContent = a.parentName || "";
+    tr.insertCell().textContent = a.parentEmail || "";
+    tr.insertCell().textContent = a.parentPhone || "";
+  });
+}
+$("fuCopy").addEventListener("click", async () => {
+  const em = [...new Set(fuList().map(a => (a.parentEmail || "").trim()).filter(Boolean))];
+  if (!em.length) return say("fuMsg", "No emails in this list.", "warn");
+  try { await navigator.clipboard.writeText(em.join(", ")); say("fuMsg", `Copied ${em.length} email${em.length === 1 ? "" : "s"}. Paste them into the BCC line.`, "ok"); }
+  catch (e) { say("fuMsg", "Couldn't copy on this device. Use Download list instead.", "err"); }
+});
+// ClickSend upload: map Phone, First name (parent), Custom 1 (athlete), Custom 2 (code)
+function clicksendCsv(list, file) {
+  const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
+  const ok = [], missing = [];
+  list.forEach(a => { const ph = mobileOf(a.parentPhone); if (ph && a.code) ok.push(a); else missing.push(a); });
+  const rows = [["Phone", "First name", "Athlete", "Code"]].concat(ok.map(a => [mobileOf(a.parentPhone), String(a.parentName || "").trim().split(/\s+/)[0] || "there", a.firstName, a.code]));
+  download(file, rows.map(r => r.map(q).join(",")).join("\n") + "\n");
+  if (missing.length) download(file.replace(".csv", "-no-mobile.csv"), [["Athlete ID", "Athlete", "Parent", "Parent email", "Phone on file"]].concat(missing.map(a => [a.id, fullName(a), a.parentName, a.parentEmail, a.parentPhone])).map(r => r.map(q).join(",")).join("\n") + "\n");
+  return { ok: ok.length, missing: missing.length };
+}
+$("fuSms").addEventListener("click", () => {
+  const r = clicksendCsv(fuList(), `eod-clicksend-${fuSel}.csv`);
+  say("fuMsg", `${r.ok} with a mobile.${r.missing ? ` ${r.missing} without a valid mobile are in a second file.` : ""}`, r.ok ? "ok" : "warn");
+});
+$("allSms").addEventListener("click", () => {
+  const r = clicksendCsv(roster.filter(a => a.code), "eod-clicksend-all-codes.csv");
+  say("fuMsg", `${r.ok} with a mobile.${r.missing ? ` ${r.missing} without a valid mobile are in a second file.` : ""}`, r.ok ? "ok" : "warn");
+});
+$("fuCsv").addEventListener("click", () => {
+  const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
+  const name = FU.find(x => x[0] === fuSel)[1];
+  const rows = [["Athlete ID", "First name", "Last name", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Code"]].concat(fuList().map(a => { const p = placements.get(a.code); return [a.id, a.firstName, a.lastName, teamsText(p, " / "), name, a.parentName, a.parentEmail, a.parentPhone, a.code]; }));
+  download(`eod-follow-up-${fuSel}.csv`, rows.map(r => r.map(q).join(",")).join("\n") + "\n");
+});
+</script>
+</body>
+</html>
