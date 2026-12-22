@@ -384,6 +384,10 @@ button:disabled { opacity: .6; cursor: default; }
 .card-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .card-body h3 { margin: 0; font-size: 16px; font-weight: 800; color: #FFFFFF; }
 .card-style { margin: 0; font-family: "Anton", var(--display); font-size: 20px; letter-spacing: .05em; text-transform: uppercase; color: #FF4FA3; line-height: 1.1; }
+.card-days { margin: 1px 0 0; font-size: 11px; font-weight: 400; line-height: 1.2; color: rgba(255,255,255,.62); }
+.card-body:has(.card-days) { gap: 1px; }
+.card-body:has(.card-days) h3 { line-height: 1.15; }
+.card-body:has(.card-days) .card-style { font-size: 18px; line-height: 1; }
 .kind { margin: 0; font-family: var(--wide); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .coach { margin: 0; font-size: 13px; line-height: 1.45; color: #D6D0D4; }
 .train { margin: 4px 0 0; display: flex; flex-direction: column; gap: 2px; }
@@ -691,6 +695,9 @@ button:disabled { opacity: .6; cursor: default; }
   .card-body { gap: .5vh; }
   .card-body h3 { font-size: clamp(18px, 3.2vh, 36px); }
   .kind { font-size: clamp(10px, 1.5vh, 16px); }
+  .card-days { font-size: clamp(11px, 1.45vh, 15px); }
+  .card-body:has(.card-days) { gap: .4vh; }
+  .card-body:has(.card-days) .card-style { font-size: 20px; line-height: 1.1; }
   .train span { font-size: clamp(14px, 2.2vh, 24px); gap: 14px; }
   .train b { font-size: clamp(10px, 1.5vh, 16px); width: auto; min-width: 3.4em; }
   .replays .linkish { font-size: clamp(13px, 1.9vh, 20px); }
@@ -868,7 +875,7 @@ button:disabled { opacity: .6; cursor: default; }
       <p id="sumSub"></p>
     </div>
     <div class="cards" id="cards"></div>
-    <p class="fine" id="trainNote" hidden>Training times are proposed and may change. The final timetable will be confirmed before the season starts.</p>
+    <p class="fine" id="trainNote" hidden>*Training days are subject to change. The final timetable will be confirmed before the season starts.</p>
     <div class="nextup" id="nextUp" hidden>
       <h3>What's next</h3>
       <ul id="keyDates"></ul>
@@ -1246,7 +1253,9 @@ const S = (() => {
   const isDance = t => (TEAMS[t] || {}).discipline === "dance";
   const isHipHop = t => /hip\s*hop/i.test((TEAMS[t] || {}).level || "");
   const cheerOf = () => P.teams.filter(t => !isDance(t));
-  const danceOf = () => P.teams.filter(isDance);
+  // dance reveal order: full-style teams first, then hip hop, then one-style teams (e.g. Jazz only) last
+  const danceRank = t => { if (isHipHop(t)) return 1; const st = ((P && P.styleOf && P.styleOf[t]) || "").toLowerCase(); return st && !(/jazz/.test(st) && /lyrical/.test(st)) ? 2 : 0; };
+  const danceOf = () => P.teams.filter(isDance).map((t, i) => [t, i]).sort((a, b) => danceRank(a[0]) - danceRank(b[0]) || a[1] - b[1]).map(x => x[0]);
   const ORD = ["", "second", "third", "fourth", "fifth"];
   function logoNode(team, cls) {
     const t = TEAMS[team] || {};
@@ -1871,6 +1880,8 @@ const S = (() => {
       const h = document.createElement("h3"); h.textContent = team;
       body.append(kind, h);
       if (styleOf(team)) { const st = document.createElement("p"); st.className = "card-style"; st.textContent = styleOf(team); body.append(st); }
+      const dd = daysOf(team);
+      if (dd) { const dl = document.createElement("p"); dl.className = "card-days"; dl.textContent = "Proposed training: " + dd + (dd === "TBA" ? "" : "*"); body.append(dl); anyTrain = true; }
       const tt = trainingOf(team);
       if (tt.length) {
         anyTrain = true;
@@ -1896,6 +1907,16 @@ const S = (() => {
   // "Mon 4:30–6pm, Thu 5–6:30pm" set on the staff page becomes [["MON","4:30–6pm"],["THU","5–6:30pm"]]
   // this athlete's own styles for that team, e.g. "Jazz & Lyrical" (typed in brackets on the placement sheet)
   const styleOf = team => (P && P.styleOf && P.styleOf[team]) || "";
+  // proposed training days from teams.js; dance teams can have different days per style
+  const DAY_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  function daysOf(team) {
+    const d = (TEAMS[team] || {}).days; if (!d) return "";
+    let list;
+    if (typeof d === "string") list = d.split(/[,&]+/);
+    else { const st = styleOf(team).toLowerCase(), ks = Object.keys(d), mine = ks.filter(k => st.includes(k.toLowerCase())); list = (mine.length ? mine : ks).flatMap(k => String(d[k]).split(/[,&]+/)); }
+    list = [...new Set(list.map(x => x.trim()).filter(Boolean))].sort((a, b) => DAY_ORDER.indexOf(a) - DAY_ORDER.indexOf(b));
+    return list.length > 1 ? list.slice(0, -1).join(", ") + " & " + list[list.length - 1] : (list[0] || "");
+  }
   function divisionOf(team) {
     const dv = SET.division || {}, k = Object.keys(dv).find(x => x.toLowerCase().replace(/[^a-z0-9]/g, "") === team.toLowerCase().replace(/[^a-z0-9]/g, ""));
     return k ? String(dv[k]) : "";
@@ -1909,15 +1930,17 @@ const S = (() => {
   // new athletes can have a stricter date than current athletes
   const enrolDay = () => (P && P.isNew && SET.enrolByNew) ? SET.enrolByNew : SET.enrolBy;
   const enrolDate = () => { const v = enrolDay(); if (!v) return null; const d = new Date(v + "T23:59:59+11:00"); return isNaN(d) ? null : d; };
-  const enrolLabel = () => { const d = enrolDate(); return d ? new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" }).format(d) : (SET.confirmBy || ""); };
+  const enrolLabel = () => { const d = enrolDate(); return d ? new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" }).format(d) : ((SET.enrolBy || SET.enrolByNew) ? "" : (SET.confirmBy || "")); };
   const enrolLate = () => { const d = enrolDate(); return !!d && Date.now() > d.getTime(); };
+  // 2027 EOD Allstars Enrolment (Jotform). A link saved on the staff page replaces this one.
+  const ENROL_FORM = "https://form.jotform.com/263536921689875";
   function enrolUrl() {
-    if (!SET.enrolUrl) return "";
+    const base = SET.enrolUrl || ENROL_FORM;
     const f = k => encodeURIComponent(P[k] || "");
-    return SET.enrolUrl.replace(/\{first\}/gi, f("firstName")).replace(/\{last\}/gi, f("lastName")).replace(/\{code\}/gi, encodeURIComponent(P.code || "")).replace(/\{id\}/gi, f("athleteId"));
+    return base.replace(/\{first\}/gi, f("firstName")).replace(/\{last\}/gi, f("lastName")).replace(/\{code\}/gi, encodeURIComponent(P.code || "")).replace(/\{id\}/gi, f("athleteId"));
   }
   function renderSecond() {
-    const box = $("second"), on = !!P.secondOk && cheerOf().length > 0;
+    const box = $("second"), on = false; // second cheer team requests switched off for now
     box.hidden = !on; if (!on) return;
     if (P.secondInterest) {
       $("secondState").innerHTML = "<b>✓ Second cheer team interest sent.</b> This is not guaranteed. A coach will contact you if a suitable position becomes available.";
@@ -1934,8 +1957,8 @@ const S = (() => {
       wrap.hidden = true;
       if (url) { el.hidden = false; el.href = url; el.textContent = P.enrolChoice === "later" ? "Enrol now" : "Open the enrolment form"; }
       if (P.enrolChoice === "later") {
-        $("deadline").textContent = "You're in! " + (when ? (late ? `Enrolment was due ${when}. Please enrol as soon as possible.` : `Please enrol by ${when}.`) : "Please enrol by the due date.");
-        note.textContent = msg || `Placement accepted. Please complete enrolment${when ? " by " + when : " by the due date"}, or your spot may be offered to another athlete.`;
+        $("deadline").textContent = "You're in! " + (when ? (late ? `Enrolment was due ${when}. Please enrol as soon as possible.` : `Please enrol by ${when}.`) : "Please complete enrolment when you can.");
+        note.textContent = msg || (when ? `Placement accepted. Please complete enrolment by ${when}, or your spot may be offered to another athlete.` : "Placement accepted. Tap Enrol now whenever you're ready to complete enrolment.");
       } else {
         $("deadline").textContent = "You're in! Welcome to the team.";
         note.textContent = msg || (url ? "Placement accepted. Welcome to the team! If you haven't finished the enrolment form yet, open it here." : "You've accepted your placements. Welcome to the team!");
@@ -1987,8 +2010,8 @@ const S = (() => {
   $("accept").addEventListener("click", () => {
     const when = enrolLabel();
     $("lockTeams").textContent = P.teams.join(" · ");
-    $("lockLaterSub").textContent = when ? `Hold your spot and enrol by ${when}.` : "Hold your spot and enrol before the due date.";
-    $("lockLaterText").textContent = `Your spot is held until ${when || "the enrolment due date"}. If enrolment isn't completed by then, your place may be offered to another athlete.`;
+    $("lockLaterSub").textContent = when ? `Hold your spot and enrol by ${when}.` : "Hold your spot and enrol when you're ready.";
+    $("lockLaterText").textContent = when ? `Your spot is held until ${when}. If enrolment isn't completed by then, your place may be offered to another athlete.` : "Your spot is held for you. Please complete the enrolment form as soon as you can.";
     $("lockLater").hidden = true; $("lockLaterOpen").setAttribute("aria-pressed", "false");
     $("lockOk").checked = false; $("lockLaterSend").disabled = true; $("lockMsg").textContent = "";
     openDlg("lockDlg");
