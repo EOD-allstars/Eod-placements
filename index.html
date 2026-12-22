@@ -1564,7 +1564,7 @@ const S = (() => {
     const hh = kind === "dance" && isHipHop(team);
     const dn = kind === "dance" ? danceOf().slice(0, danceOf().indexOf(team)).filter(t => !isHipHop(t)).length : i;
     const words = kind === "dance"
-      ? (i ? ["And", "your"] : ["Your"]).concat(hh ? ["hip", "hop"] : dn ? [ORD[dn] || "next", "dance"] : ["dance"], ["team", "is"])
+      ? (i ? ["And", "your"] : ["Your"]).concat(hh ? (danceOf().slice(0, danceOf().indexOf(team)).some(isHipHop) ? ["second", "hip", "hop"] : ["hip", "hop"]) : dn ? [ORD[dn] || "next", "dance"] : ["dance"], ["team", "is"])
       : i === 0 ? ["Your", String(SEASON), "team", "is"] : ["Your", ORD[i] || "next", "team", "is"];
     line.classList.toggle("long", words.length > 4);
     line.classList.toggle("xlong", words.join(" ").length > 24);
