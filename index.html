@@ -401,7 +401,10 @@ button:disabled { opacity: .6; cursor: default; }
 .sum-actions .btn { width: 100%; }
 .sum-actions .ghost { color: var(--chrome); background: rgba(0,0,0,.35); }
 .btn.outline { background: rgba(0,0,0,.35); color: #FFFFFF; border-color: var(--pink-soft); padding: 11px 20px; font-size: 14px; }
-.second .btn.outline { margin-top: 6px; }
+.second .btn.outline { margin-top: 2px; }
+.sum-foot .second p { margin: 0 0 2px; }
+.sum-foot .second .btn.outline { font-size: 13.5px; padding: 8px 18px; border-width: 1px; width: auto; }
+.sum-foot .second { margin-bottom: 2px; }
 .pedge { position: relative; display: block; padding: 3px; border-radius: 21px; overflow: hidden; box-shadow: 0 0 26px rgba(255,170,215,.35), 0 14px 30px rgba(0,0,0,.45); }
 .pedge::before { content: ""; position: absolute; inset: -150% -10%; z-index: 0;
   background: conic-gradient(from 0deg, #E59ABF, #FFFFFF 8%, #E59ABF 16%, #E59ABF 50%, #FFFFFF 58%, #E59ABF 66%, #E59ABF); animation: dSpin 2.6s linear infinite; }
@@ -866,10 +869,6 @@ button:disabled { opacity: .6; cursor: default; }
     </div>
     <div class="cards" id="cards"></div>
     <p class="fine" id="trainNote" hidden>Training times are proposed and may change. The final timetable will be confirmed before the season starts.</p>
-    <div class="second" id="second" hidden>
-      <p id="secondState"></p>
-      <button class="btn outline" id="secondOpen" type="button">Request a second cheer team</button>
-    </div>
     <div class="nextup" id="nextUp" hidden>
       <h3>What's next</h3>
       <ul id="keyDates"></ul>
@@ -880,6 +879,11 @@ button:disabled { opacity: .6; cursor: default; }
       <button class="linkish" id="replayDance" type="button">Replay dance reveal</button>
     </div>
     <div class="sum-foot">
+      <div class="second" id="second" hidden>
+      <p id="secondState"></p>
+      <button class="btn outline" id="secondOpen" type="button">Request a second cheer team</button>
+    </div>
+
       <p class="deadline" id="deadline"></p>
       <div class="sum-actions">
         <span class="pedge" id="acceptWrap"><button class="pbtn" id="accept" type="button"><span id="acceptText">Accept my 2027 placements</span></button></span>
