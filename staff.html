@@ -153,6 +153,10 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
   .card { width: 100%; }
   .card { height: 62mm; }
 }
+.hp-note { margin-top: 10px; }
+.hp-note textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.25); color: inherit; resize: vertical; }
+.hp-note-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.hp-note-row .btn { padding: 6px 14px; font-size: 13px; }
 </style>
 <style>
 .visits{display:block;width:fit-content;margin:6px auto 14px;padding:9px 16px;border-radius:999px;background:#fde4f1;color:#b0145f;font-weight:700;font-size:14px;text-decoration:none}
@@ -1343,6 +1347,10 @@ async function loadHelp() {
   } catch (e) { helps = []; say("hpMsg", "Couldn't load messages. Check the database rules have been published.", "err"); }
   renderHelp();
 }
+// who's who on the staff page (shown on Need help messages)
+const STAFF_NAMES = { "lydia.mears@outlook.com": "Lydia", "lydia@evolutionofdance.net": "Lydia", "info@evolutionofdance.net": "Alissa" };
+const meName = () => { const e = ((auth.currentUser && auth.currentUser.email) || "").toLowerCase(); return STAFF_NAMES[e] || e || "Staff"; };
+const whenShort = ts => ts && ts.toDate ? ts.toDate().toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
 function renderHelp() {
   const open = helps.filter(h => h.status !== "done").length, cnt = $("hpCnt");
   cnt.hidden = !open; cnt.textContent = open;
@@ -1352,17 +1360,36 @@ function renderHelp() {
     const c = document.createElement("div"); c.className = "rq" + (h.status === "done" ? " sent" : "");
     const info = document.createElement("div");
     const t = document.createElement("h3"); t.textContent = h.athlete || h.code || "";
-    if (h.status === "done") { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "8px"; k.textContent = "Done"; t.append(k); }
+    if (h.status === "done") { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "8px"; k.textContent = "Done" + (h.doneBy ? " · " + h.doneBy : "") + (h.doneAt ? " · " + whenShort(h.doneAt) : ""); t.append(k); }
     const tm = document.createElement("p"); tm.className = "sub"; tm.textContent = (h.teams || []).join(", ") + (h.at ? " · " + h.at.toDate().toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
     info.append(t, tm);
     (h.topics || []).forEach(x => { const k = document.createElement("span"); k.className = "chip " + (x === "cheer" || x === "dance" ? "bad" : "chat"); k.style.marginRight = "6px"; k.textContent = HELP_TOPIC[x] || x; info.append(k); });
     if (h.note) { const n = document.createElement("p"); n.style.margin = "8px 0 0"; n.style.whiteSpace = "pre-wrap"; n.textContent = h.note; info.append(n); }
     const em = document.createElement("p"); em.className = "sub"; em.textContent = h.email || ""; info.append(em);
+    // staff note (only staff see this)
+    const nb = document.createElement("div"); nb.className = "hp-note";
+    const ta = document.createElement("textarea"); ta.rows = 2; ta.placeholder = "Add a note (only staff see this)"; ta.value = h.staffNote || ""; ta.maxLength = 1000;
+    const nrow = document.createElement("div"); nrow.className = "hp-note-row";
+    const sv = document.createElement("button"); sv.type = "button"; sv.className = "btn ghost"; sv.textContent = "Save note";
+    const by = document.createElement("span"); by.className = "sub"; by.textContent = h.noteBy ? `Note by ${h.noteBy}${h.noteAt ? " · " + whenShort(h.noteAt) : ""}` : "";
+    sv.addEventListener("click", async () => {
+      const v = ta.value.trim(); sv.disabled = true; sv.textContent = "Saving…";
+      try {
+        await updateDoc(doc(db, "help", h.id), v ? { staffNote: v, noteBy: meName(), noteAt: serverTimestamp() } : { staffNote: deleteField(), noteBy: deleteField(), noteAt: deleteField() });
+        if (v) { h.staffNote = v; h.noteBy = meName(); h.noteAt = Timestamp.now(); } else { delete h.staffNote; delete h.noteBy; delete h.noteAt; }
+        renderHelp();
+      } catch (e) { alert("Couldn't save the note. Try again."); sv.disabled = false; sv.textContent = "Save note"; }
+    });
+    nrow.append(sv, by); nb.append(ta, nrow); info.append(nb);
     const acts = document.createElement("div"); acts.className = "acts";
     const rp = document.createElement("a"); rp.className = "btn"; rp.textContent = "Reply";
     rp.href = `mailto:${encodeURIComponent(h.email || "")}?subject=${encodeURIComponent("EOD Allstars: " + (h.athlete || "your placement"))}`;
     const dn = document.createElement("button"); dn.type = "button"; dn.className = "btn ghost"; dn.textContent = h.status === "done" ? "Not done" : "Mark done";
-    dn.addEventListener("click", async () => { const v = h.status === "done" ? "new" : "done"; try { await updateDoc(doc(db, "help", h.id), { status: v }); h.status = v; renderHelp(); } catch (e) { alert("Couldn't save. Try again."); } });
+    dn.addEventListener("click", async () => {
+      const v = h.status === "done" ? "new" : "done";
+      const upd = v === "done" ? { status: v, doneBy: meName(), doneAt: serverTimestamp() } : { status: v, doneBy: deleteField(), doneAt: deleteField() };
+      try { await updateDoc(doc(db, "help", h.id), upd); h.status = v; if (v === "done") { h.doneBy = meName(); h.doneAt = Timestamp.now(); } else { delete h.doneBy; delete h.doneAt; } renderHelp(); } catch (e) { alert("Couldn't save. Try again."); }
+    });
     acts.append(rp, dn); c.append(info, acts); box.append(c);
   });
 }
