@@ -27,7 +27,7 @@
   .ex .t { font-size:15px; font-weight:700; color:#ddd; margin-top:4px; font-variant-numeric:tabular-nums; }
   .cam { position:relative; flex:1; min-height:0; display:grid; place-items:center; }
   .box { position:relative; max-width:100%; max-height:100%; }
-  video { display:block; width:100%; height:100%; transform:scaleX(-1); border-radius:16px; }
+  video { display:block; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); border-radius:16px; }
   .zone { position:absolute; border-radius:50%; border:3px dashed #FF6FB0; display:grid; place-items:center; transition:transform .15s; }
   .zone .fill { position:absolute; inset:0; border-radius:50%; background:conic-gradient(#FF6FB0 var(--p,0%), rgba(255,111,176,.18) 0); opacity:.85; }
   .zone span { position:relative; font-size:30px; }
@@ -38,6 +38,13 @@
   .bot { display:flex; gap:8px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); }
   .bot button { flex:1; border:0; border-radius:999px; padding:13px; font:800 14px Montserrat; cursor:pointer; }
   .bot .nx { background:#fff; color:var(--ink); } .bot .st { background:rgba(255,255,255,.14); color:#fff; }
+  @media (orientation:landscape) and (max-height:600px) {
+    #ws.on { display:grid; grid-template-columns:34% 1fr; grid-template-rows:1fr auto auto; padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+    #ws .ex { grid-column:1; grid-row:1; align-self:center; } #ws .ex b { font-size:28px; }
+    #ws .meter { grid-column:1; grid-row:2; } #ws .bot { grid-column:1; grid-row:3; flex-direction:column; }
+    #ws .cam { grid-column:2; grid-row:1 / 4; padding:10px 0; }
+    #ws .hint { font-size:12px; }
+  }
   .flash { position:fixed; inset:0; background:#FF6FB0; opacity:0; pointer-events:none; transition:opacity .4s; }
   .flash.on { opacity:.45; transition:none; }
   table { width:100%; border-collapse:collapse; font-size:14px; } td { padding:8px 0; border-bottom:1px solid #F1E8EE; } td:last-child { text-align:right; font-weight:700; }
@@ -90,7 +97,7 @@
     const d = z.w * bw; Object.assign($("#zone").style, { left:z.x * bw + "px", top:z.y * bh + "px", width:d + "px", height:d + "px" }); }
   function sizeBox() { const v = $("#v"), cam = $(".cam"); if (!v.videoWidth) return;
     const ar = v.videoWidth / v.videoHeight, cw = cam.clientWidth - 24, ch = cam.clientHeight - 8;
-    let w = cw, h = cw / ar; if (h > ch) { h = ch; w = ch * ar; }
+    let w = cw, h = cw / ar; if (h > ch) { h = ch; w = ch * ar; } sizeBox.ar = ar;
     $("#box").style.width = w + "px"; $("#box").style.height = h + "px"; placeZone(); }
   function motion() {
     const v = $("#v"); if (v.readyState < 2) return null;
@@ -120,6 +127,7 @@
     i++; if (i >= EX.length) return finish(); show(); }
   function loop() {
     const now = performance.now(), el = (now - t0) / 1000, [, timed] = EX[i];
+    const v = $("#v"); if (v.videoWidth && v.videoWidth / v.videoHeight !== sizeBox.ar) sizeBox();
     $("#ext").textContent = timed ? fmt(Math.max(0, timed - el)) + " left" : fmt(el) + (el > cap - 10 ? `  ·  moving on in ${Math.ceil(cap - el)}` : "");
     if (timed && el >= timed) next("timer");
     else if (!timed && el >= cap) next("time limit");
@@ -149,7 +157,7 @@
     i = 0; log = []; show(); const wait = () => v.videoWidth ? sizeBox() : setTimeout(wait, 50); wait(); loop(); };
   $("#next").onclick = () => next("tapped");
   $("#stop").onclick = () => { cancelAnimationFrame(raf); if (log.length) finish(); else stop(); };
-  addEventListener("resize", sizeBox);
+  addEventListener("resize", sizeBox); $("#v").addEventListener("resize", sizeBox);
 })();
 </script>
 </body>
