@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0B10">
+<title>EOD Athlete Hub · Workout test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#FF4FA3; --pink2:#FFB3D6; --ink:#0E0B10; --card:#1A141D; --line:rgba(255,255,255,.12); --muted:rgba(255,255,255,.62); }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--ink); color:#fff; font-family:Montserrat, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  body { min-height:100dvh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  header { display:flex; align-items:center; justify-content:center; flex-direction:column; padding:16px 16px 6px; }
+  .brand { font-family:Anton, Impact, sans-serif; font-size:30px; letter-spacing:.02em; line-height:1; }
+  .brand span { color:var(--pink); }
+  .tag { font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+  main { max-width:520px; margin:0 auto; padding:10px 16px 28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-top:12px; }
+  h2 { margin:0 0 6px; font-size:18px; }
+  p { margin:6px 0; color:var(--muted); font-size:14px; line-height:1.45; }
+  label.f { display:block; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--pink2); margin:12px 0 6px; }
+  input[type=text], select { width:100%; font:inherit; font-size:16px; color:#fff; background:#0E0B10; border:1px solid var(--line); border-radius:12px; padding:11px 12px; }
+  .opts { display:grid; gap:8px; }
+  .opt { display:flex; gap:10px; align-items:flex-start; padding:12px; border:1px solid var(--line); border-radius:14px; cursor:pointer; }
+  .opt input { margin-top:3px; accent-color:var(--pink); }
+  .opt b { display:block; font-size:15px; }
+  .opt small { color:var(--muted); font-size:12.5px; }
+  .btn { display:block; width:100%; border:0; border-radius:999px; padding:15px 18px; font:800 15px Montserrat, sans-serif; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; margin-top:14px; }
+  .btn.pink { background:linear-gradient(180deg,#FF7DBE,#FF4FA3); color:#2A0A1B; box-shadow:0 8px 22px rgba(255,79,163,.35); }
+  .btn.ghost { background:transparent; color:#fff; border:1px solid var(--line); }
+  .btn:disabled { opacity:.45; }
+  .hidden { display:none !important; }
+  /* workout screen */
+  #stage { position:relative; border-radius:18px; overflow:hidden; background:#000; aspect-ratio:9/12; margin-top:12px; border:1px solid var(--line); }
+  #workVideo { width:100%; height:100%; object-fit:contain; background:#000; }
+  #demo { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px; background:radial-gradient(120% 80% at 50% 0%, #3A1530 0%, #0E0B10 70%); }
+  #demoMove { font-family:Anton, Impact, sans-serif; font-size:40px; line-height:1.05; letter-spacing:.01em; }
+  #demoNext { margin-top:12px; color:var(--muted); font-size:14px; }
+  #demoTime { font-family:Anton, Impact, sans-serif; font-size:84px; color:var(--pink); margin-top:8px; line-height:1; }
+  #selfie { position:absolute; right:10px; bottom:10px; width:30%; aspect-ratio:3/4; object-fit:cover; border-radius:12px; border:2px solid var(--pink); transform:scaleX(-1); background:#111; }
+  .rec { position:absolute; left:10px; top:10px; display:flex; align-items:center; gap:6px; background:rgba(0,0,0,.55); padding:6px 10px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.06em; }
+  .rec i { width:9px; height:9px; border-radius:50%; background:#FF3B5C; animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+  .bar { height:6px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; margin-top:10px; }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#FF7DBE,#FF4FA3); }
+  .row { display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-top:6px; }
+  #result video { width:100%; border-radius:14px; background:#000; margin-top:10px; }
+  .note { font-size:12.5px; color:var(--muted); margin-top:10px; }
+  .err { color:#FF8AA8; font-size:14px; margin-top:10px; }
+  .pill { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#2A0A1B; background:var(--pink2); border-radius:999px; padding:3px 9px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">EOD <span>ATHLETE HUB</span></div>
+  <div class="tag">Workout test · timelapse</div>
+</header>
+
+<main>
+  <!-- STEP 1: setup -->
+  <section id="setup">
+    <div class="card">
+      <span class="pill">Test page</span>
+      <h2 style="margin-top:8px">Follow along and film at the same time</h2>
+      <p>Prop your phone up facing you. The workout plays on screen while the front camera makes a timelapse. When the workout ends, you'll see your timelapse.</p>
+
+      <label class="f" for="name">Athlete name</label>
+      <input id="name" type="text" placeholder="e.g. Mia" autocomplete="off">
+
+      <label class="f">Workout</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="src" value="demo" checked><span><b>Demo: Jumps &amp; core (2 min)</b><small>Built-in follow-along timer, no video needed</small></span></label>
+        <label class="opt"><input type="radio" name="src" value="file"><span><b>Use a workout video from my phone</b><small>Pick any video in your camera roll to follow along to</small></span></label>
+      </div>
+      <input id="file" type="file" accept="video/*" class="hidden">
+      <p id="fileName" class="note hidden"></p>
+
+      <label class="f" for="speed">Timelapse speed</label>
+      <select id="speed">
+        <option value="1000">Normal (1 photo per second)</option>
+        <option value="500">Smoother (2 photos per second)</option>
+        <option value="2000">Shorter (1 photo every 2 seconds)</option>
+      </select>
+
+      <button class="btn pink" id="start">Start workout</button>
+      <p class="err hidden" id="err"></p>
+    </div>
+  </section>
+
+  <!-- STEP 2: workout -->
+  <section id="work" class="hidden">
+    <div id="stage">
+      <video id="workVideo" playsinline class="hidden"></video>
+      <div id="demo"><div id="demoMove">Get ready</div><div id="demoTime">5</div><div id="demoNext"></div></div>
+      <video id="selfie" playsinline muted autoplay></video>
+      <div class="rec"><i></i> <span id="recTxt">Recording</span></div>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="row"><span id="elapsed">0:00</span><span id="frames">0 photos</span><span id="total">0:00</span></div>
+    <button class="btn ghost" id="stop">Finish early</button>
+  </section>
+
+  <!-- STEP 3: result -->
+  <section id="result" class="hidden">
+    <div class="card">
+      <h2 id="resTitle">Making your timelapse…</h2>
+      <div class="bar"><i id="mkprog"></i></div>
+      <video id="out" controls playsinline class="hidden"></video>
+      <p class="note" id="resInfo"></p>
+      <button class="btn pink hidden" id="save">Save / share timelapse</button>
+      <button class="btn ghost hidden" id="again">Do it again</button>
+      <p class="note">In the real hub this button will be <b>Submit workout</b> and it goes straight to your coach.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const DEMO = [ // [move, seconds]
+    ["Star jumps", 20], ["Rest", 10], ["Tuck jumps", 20], ["Rest", 10],
+    ["Hollow hold", 20], ["Rest", 10], ["Plank", 20], ["Splits stretch", 10]
+  ];
+  const DEMO_LEN = DEMO.reduce((a, m) => a + m[1], 0);
+  let stream = null, frames = [], snapTimer = null, tickTimer = null, startAt = 0, totalSec = 0, running = false, wakeLock = null, srcKind = "demo", fileURL = null, outBlob = null, outURL = null;
+  const snap = document.createElement("canvas"); const sctx = snap.getContext("2d");
+  const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const showErr = m => { $("err").textContent = m; $("err").classList.remove("hidden"); };
+
+  document.querySelectorAll('input[name=src]').forEach(r => r.addEventListener("change", () => {
+    srcKind = document.querySelector('input[name=src]:checked').value;
+    if (srcKind === "file") $("file").click();
+  }));
+  $("file").addEventListener("change", () => {
+    const f = $("file").files[0]; if (!f) return;
+    if (fileURL) URL.revokeObjectURL(fileURL);
+    fileURL = URL.createObjectURL(f);
+    $("fileName").textContent = "Video: " + f.name; $("fileName").classList.remove("hidden");
+  });
+
+  async function keepAwake() { try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
+
+  $("start").addEventListener("click", async () => {
+    $("err").classList.add("hidden");
+    if (srcKind === "file" && !fileURL) { $("file").click(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return showErr("This browser can't use the camera. Try Safari on iPhone or Chrome on Android.");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 } }, audio: false });
+    } catch (e) { return showErr("Camera permission was blocked. Allow camera access for this page in your browser settings, then try again."); }
+    $("selfie").srcObject = stream;
+    await $("selfie").play().catch(() => {});
+    $("setup").classList.add("hidden"); $("work").classList.remove("hidden");
+    keepAwake();
+    frames = [];
+    if (srcKind === "file") {
+      const v = $("workVideo"); v.src = fileURL; v.classList.remove("hidden"); $("demo").classList.add("hidden");
+      v.muted = false;
+      await new Promise(r => { if (v.readyState >= 1) r(); else v.onloadedmetadata = r; });
+      totalSec = v.duration || 60;
+      v.onended = finish;
+      try { await v.play(); } catch (e) { v.muted = true; await v.play().catch(() => {}); }
+    } else {
+      $("workVideo").classList.add("hidden"); $("demo").classList.remove("hidden");
+      totalSec = DEMO_LEN;
+    }
+    $("total").textContent = fmt(totalSec);
+    startAt = performance.now(); running = true;
+    const every = +$("speed").value;
+    takeSnap(); snapTimer = setInterval(takeSnap, every);
+    tickTimer = setInterval(tick, 200); tick();
+  });
+
+  function takeSnap() {
+    const v = $("selfie"); if (!v.videoWidth) return;
+    const w = 540, h = Math.round(w * v.videoHeight / v.videoWidth);
+    snap.width = w; snap.height = h;
+    sctx.save(); sctx.translate(w, 0); sctx.scale(-1, 1); sctx.drawImage(v, 0, 0, w, h); sctx.restore();
+    snap.toBlob(b => { if (b) { frames.push(b); $("frames").textContent = frames.length + " photos"; } }, "image/jpeg", 0.72);
+  }
+
+  function tick() {
+    if (!running) return;
+    const el = (performance.now() - startAt) / 1000;
+    $("elapsed").textContent = fmt(el);
+    $("prog").style.width = Math.min(100, el / totalSec * 100) + "%";
+    if (srcKind === "demo") {
+      let t = el, i = 0;
+      while (i < DEMO.length && t >= DEMO[i][1]) { t -= DEMO[i][1]; i++; }
+      if (i >= DEMO.length) return finish();
+      $("demoMove").textContent = DEMO[i][0];
+      $("demoTime").textContent = Math.ceil(DEMO[i][1] - t);
+      $("demoNext").textContent = DEMO[i + 1] ? "Next: " + DEMO[i + 1][0] : "Last one!";
+    }
+  }
+
+  $("stop").addEventListener("click", finish);
+
+  async function finish() {
+    if (!running) return; running = false;
+    clearInterval(snapTimer); clearInterval(tickTimer);
+    const v = $("workVideo"); try { v.pause(); } catch (e) {}
+    const workedSec = (performance.now() - startAt) / 1000;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    try { wakeLock && wakeLock.release(); } catch (e) {}
+    $("work").classList.add("hidden"); $("result").classList.remove("hidden");
+    await new Promise(r => setTimeout(r, 300)); // let last snapshot land
+    if (frames.length < 2) { $("resTitle").textContent = "Not enough photos"; $("resInfo").textContent = "The camera didn't capture anything. Check camera permission and try again."; $("again").classList.remove("hidden"); return; }
+    try { await makeTimelapse(workedSec); }
+    catch (e) { $("resTitle").textContent = "Couldn't make the video on this phone"; $("resInfo").textContent = String(e && e.message || e); $("again").classList.remove("hidden"); }
+  }
+
+  function pickType() {
+    const types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    for (const t of types) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t;
+    return "";
+  }
+
+  async function makeTimelapse(workedSec) {
+    const imgs = [];
+    for (const b of frames) { imgs.push(await createImageBitmap(b)); }
+    const W = imgs[0].width, H = imgs[0].height;
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    const name = ($("name").value || "Athlete").trim();
+    const wk = srcKind === "demo" ? "Jumps & core" : "Workout video";
+    const date = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+    const fps = Math.max(2, Math.min(12, Math.round(imgs.length / 3)));
+    const type = pickType();
+    if (!window.MediaRecorder || !c.captureStream) throw new Error("This browser can't save video yet. Try updating your phone.");
+    const rec = new MediaRecorder(c.captureStream(fps), type ? { mimeType: type, videoBitsPerSecond: 2_500_000 } : {});
+    const chunks = []; rec.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
+    const done = new Promise(r => rec.onstop = r);
+    const draw = (img, i) => {
+      x.drawImage(img, 0, 0, W, H);
+      const g = x.createLinearGradient(0, H - 130, 0, H); g.addColorStop(0, "rgba(14,11,16,0)"); g.addColorStop(1, "rgba(14,11,16,.85)");
+      x.fillStyle = g; x.fillRect(0, H - 130, W, 130);
+      x.fillStyle = "#FF4FA3"; x.font = "28px Anton, Impact, sans-serif"; x.fillText("EOD ATHLETE HUB", 22, H - 66);
+      x.fillStyle = "#fff"; x.font = "700 19px Montserrat, sans-serif"; x.fillText(name + " · " + wk + " · " + date, 22, H - 36);
+      const el = workedSec * (i + 1) / imgs.length;
+      x.font = "800 18px Montserrat, sans-serif"; const tt = fmt(el); x.fillText(tt, W - 22 - x.measureText(tt).width, H - 36);
+    };
+    draw(imgs[0], 0);
+    rec.start(250);
+    for (let i = 0; i < imgs.length; i++) {
+      draw(imgs[i], i);
+      $("mkprog").style.width = ((i + 1) / imgs.length * 100) + "%";
+      await new Promise(r => setTimeout(r, 1000 / fps));
+    }
+    await new Promise(r => setTimeout(r, 300));
+    rec.stop(); await done;
+    outBlob = new Blob(chunks, { type: (type || "video/webm").split(";")[0] });
+    if (outURL) URL.revokeObjectURL(outURL);
+    outURL = URL.createObjectURL(outBlob);
+    const o = $("out"); o.src = outURL; o.classList.remove("hidden");
+    $("resTitle").textContent = "Your timelapse 🎉";
+    $("resInfo").textContent = `${fmt(workedSec)} workout → ${Math.round(imgs.length / fps)} second timelapse · ${outBlob.size < 1048576 ? Math.max(1, Math.round(outBlob.size / 1024)) + ' KB' : (outBlob.size / 1048576).toFixed(1) + ' MB'}`;
+    $("save").classList.remove("hidden"); $("again").classList.remove("hidden");
+  }
+
+  $("save").addEventListener("click", async () => {
+    if (!outBlob) return;
+    const ext = outBlob.type.includes("mp4") ? "mp4" : "webm";
+    const file = new File([outBlob], "eod-workout-timelapse." + ext, { type: outBlob.type });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "EOD workout timelapse" }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = outURL; a.download = file.name; document.body.append(a); a.click(); a.remove();
+  });
+
+  $("again").addEventListener("click", () => location.reload());
+})();
+</script>
+</body>
+</html>
