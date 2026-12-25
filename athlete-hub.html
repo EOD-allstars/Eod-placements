@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0A0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>EOD Athlete Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#E0338A; --pink2:#FF5FA8; --blush:#FCE7F1; --blush2:#FFF4F9; --ink:#141215; --mut:#7A6F78; --bg:#F4F0F3; --card:#FFFFFF; --line:#EFE6EC; --ok:#1F9D55; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:Montserrat, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  button { font:inherit; color:inherit; }
+  .app { max-width:480px; margin:0 auto; min-height:100dvh; background:var(--bg); position:relative; padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+  /* top bar */
+  .top { position:sticky; top:0; z-index:5; background:#0B0A0C; color:#fff; padding:calc(10px + env(safe-area-inset-top)) 14px 16px; display:grid; grid-template-columns:44px 1fr 44px; align-items:center; border-radius:0 0 22px 22px; }
+  .top .ib { width:40px; height:40px; border:0; background:transparent; display:grid; place-items:center; cursor:pointer; color:#fff; }
+  .top .ib svg { width:22px; height:22px; }
+  .logo { text-align:center; line-height:.9; }
+  .logo b { display:block; font-family:"Archivo Black", Montserrat, sans-serif; font-size:26px; letter-spacing:-.02em; transform:skewX(-8deg); }
+  .logo span { display:block; font-weight:800; font-style:italic; font-size:13px; letter-spacing:.06em; margin-top:2px; }
+  .dot { position:absolute; width:8px; height:8px; border-radius:50%; background:var(--pink2); transform:translate(9px,-9px); }
+  main { padding:16px 16px 10px; }
+  h1 { font-size:22px; margin:6px 2px 2px; letter-spacing:-.01em; }
+  .sub { color:var(--mut); font-size:13.5px; margin:2px 2px 14px; }
+  h3 { font-size:15px; margin:22px 2px 10px; }
+  .card { background:var(--card); border-radius:18px; box-shadow:0 6px 18px rgba(40,10,30,.06); }
+  /* team header */
+  .team { display:flex; gap:14px; align-items:center; padding:12px; }
+  .team .ph { width:84px; height:84px; border-radius:14px; background:linear-gradient(135deg,#2B1222,#0B0A0C); display:grid; place-items:center; overflow:hidden; flex:none; }
+  .team .ph img { width:92%; height:92%; object-fit:contain; }
+  .team .ph i { font-style:normal; font-family:"Archivo Black"; color:var(--pink2); font-size:26px; }
+  .team b { font-size:21px; display:block; letter-spacing:-.01em; }
+  .team small { color:var(--mut); font-size:14px; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 12px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:700; cursor:pointer; color:var(--mut); }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  /* menu rows */
+  .menu { display:grid; gap:10px; margin-top:12px; }
+  .row { display:flex; align-items:center; gap:14px; padding:12px 14px; border:0; width:100%; text-align:left; cursor:pointer; background:#fff; border-radius:16px; box-shadow:0 4px 14px rgba(40,10,30,.05); }
+  .ic { width:42px; height:42px; border-radius:12px; background:var(--blush); display:grid; place-items:center; flex:none; color:var(--pink); }
+  .ic svg { width:22px; height:22px; }
+  .row b { flex:1; font-size:15.5px; font-weight:700; }
+  .row .chev { color:#3A333A; width:18px; height:18px; }
+  .row .cnt { font-size:11.5px; font-weight:800; color:var(--pink); background:var(--blush2); border-radius:999px; padding:3px 8px; }
+  /* focus tiles */
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tile { background:var(--blush); border-radius:16px; padding:13px; border:0; text-align:left; cursor:pointer; color:var(--ink); min-height:104px; display:flex; flex-direction:column; }
+  .tile .ic { background:#fff; width:34px; height:34px; border-radius:10px; }
+  .tile .ic svg { width:19px; height:19px; }
+  .tile b { margin-top:auto; font-size:14.5px; line-height:1.15; padding-top:10px; }
+  .tile small { color:var(--pink); font-size:11.5px; font-weight:600; margin-top:3px; }
+  .tile.done { background:#E8F6EE; }
+  .tile.done small { color:var(--ok); }
+  /* challenge */
+  .chal { padding:16px; background:linear-gradient(135deg,#1A0E16,#3B1430 60%,#E0338A 160%); color:#fff; border-radius:20px; }
+  .chal .k { font-size:11px; letter-spacing:.16em; text-transform:uppercase; opacity:.8; font-weight:800; }
+  .chal b { display:block; font-size:19px; margin:4px 0 2px; }
+  .chal p { margin:0; font-size:13px; opacity:.85; }
+  .bar { height:8px; background:rgba(255,255,255,.18); border-radius:999px; overflow:hidden; margin-top:12px; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,#FFB3D6,#FF5FA8); border-radius:999px; transition:width .4s; }
+  .bar.lt { background:#F1E4EB; }
+  .chal .meta { display:flex; justify-content:space-between; font-size:12px; margin-top:6px; opacity:.85; }
+  /* goals */
+  .goals { padding:6px 14px; }
+  .goal { display:flex; gap:12px; align-items:center; padding:11px 0; border-bottom:1px solid var(--line); cursor:pointer; font-size:14px; }
+  .goal:last-child { border-bottom:0; }
+  .goal .box { width:22px; height:22px; border-radius:50%; border:2px solid #CFC3CB; flex:none; display:grid; place-items:center; color:#fff; }
+  .goal.on .box { background:var(--pink); border-color:var(--pink); }
+  .goal.on span { color:var(--mut); text-decoration:line-through; }
+  .add { display:flex; gap:8px; padding:10px 0 12px; }
+  .add input { flex:1; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font:inherit; font-size:15px; }
+  .add button { border:0; background:var(--ink); color:#fff; border-radius:12px; padding:0 14px; font-weight:700; cursor:pointer; }
+  /* workout list */
+  .wo { display:flex; gap:12px; align-items:center; padding:12px; border:0; width:100%; text-align:left; background:#fff; border-radius:16px; box-shadow:0 4px 14px rgba(40,10,30,.05); cursor:pointer; margin-bottom:10px; }
+  .wo .th { width:62px; height:62px; border-radius:14px; background:var(--blush); display:grid; place-items:center; color:var(--pink); flex:none; }
+  .wo .th svg { width:28px; height:28px; }
+  .wo b { display:block; font-size:15px; }
+  .wo small { color:var(--mut); font-size:12.5px; }
+  .tag { display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; border-radius:999px; padding:3px 8px; margin-top:5px; background:var(--blush2); color:var(--pink); }
+  .tag.ok { background:#E8F6EE; color:var(--ok); }
+  .tag.wait { background:#FFF3E0; color:#C76A00; }
+  /* detail */
+  .hero { padding:18px; border-radius:20px; background:#fff; }
+  .hero h2 { margin:0 0 4px; font-size:21px; }
+  .moves { margin:14px 0 0; padding:0; list-style:none; }
+  .moves li { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .moves li:last-child { border-bottom:0; }
+  .moves li span { color:var(--mut); font-weight:600; }
+  .btn { display:block; width:100%; border:0; border-radius:999px; padding:15px; font-weight:800; font-size:15px; letter-spacing:.03em; cursor:pointer; margin-top:14px; }
+  .btn svg { width:20px; height:20px; vertical-align:-5px; margin-right:6px; }
+  .btn.pink { background:linear-gradient(180deg,#FF6FB0,#E0338A); color:#fff; box-shadow:0 8px 20px rgba(224,51,138,.3); }
+  .btn.dark { background:var(--ink); color:#fff; }
+  .btn.line { background:#fff; border:1px solid var(--line); }
+  .note { color:var(--mut); font-size:12.5px; line-height:1.45; margin-top:10px; }
+  /* player */
+  .stage { position:relative; border-radius:20px; overflow:hidden; background:#0B0A0C; aspect-ratio:3/4; }
+  .stage video.wv { width:100%; height:100%; object-fit:contain; }
+  .demo { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#fff; padding:20px; background:radial-gradient(120% 80% at 50% 0%,#3B1430,#0B0A0C 70%); }
+  .demo .mv { font-family:"Archivo Black"; font-size:34px; line-height:1.05; }
+  .demo .tm { font-family:"Archivo Black"; font-size:86px; color:var(--pink2); line-height:1; margin-top:6px; }
+  .demo .nx { opacity:.7; font-size:14px; margin-top:10px; }
+  .self { position:absolute; right:10px; bottom:10px; width:30%; aspect-ratio:3/4; object-fit:cover; border-radius:12px; border:2px solid var(--pink2); transform:scaleX(-1); background:#222; }
+  .recb { position:absolute; left:10px; top:10px; display:flex; gap:6px; align-items:center; background:rgba(0,0,0,.55); color:#fff; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:800; }
+  .recb i { width:9px; height:9px; border-radius:50%; background:#FF3B5C; animation:bl 1s infinite; }
+  @keyframes bl { 50% { opacity:.25; } }
+  .prow { display:flex; justify-content:space-between; font-size:12.5px; color:var(--mut); margin-top:6px; }
+  video.out { width:100%; border-radius:16px; background:#000; display:block; }
+  /* bottom nav */
+  nav { position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:480px; background:#fff; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(4,1fr); padding:8px 6px calc(8px + env(safe-area-inset-bottom)); z-index:6; }
+  nav button { border:0; background:transparent; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; font-weight:700; color:#8C8189; cursor:pointer; padding:4px 0; }
+  nav button svg { width:23px; height:23px; }
+  nav button.on { color:var(--pink); }
+  /* stats */
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stat { background:#fff; border-radius:16px; padding:14px 10px; text-align:center; box-shadow:0 4px 14px rgba(40,10,30,.05); }
+  .stat b { display:block; font-family:"Archivo Black"; font-size:26px; color:var(--pink); }
+  .stat small { font-size:11.5px; color:var(--mut); font-weight:700; }
+  .sub-item { display:flex; gap:12px; align-items:flex-start; padding:12px; background:#fff; border-radius:16px; margin-bottom:10px; box-shadow:0 4px 14px rgba(40,10,30,.05); }
+  .sub-item video { width:76px; height:100px; object-fit:cover; border-radius:10px; background:#000; flex:none; }
+  .sub-item b { font-size:14.5px; display:block; }
+  .sub-item small { color:var(--mut); font-size:12px; }
+  .fb { margin-top:6px; font-size:13px; background:var(--blush2); border-radius:10px; padding:7px 9px; }
+  .empty { text-align:center; color:var(--mut); font-size:14px; padding:26px 10px; background:#fff; border-radius:16px; }
+  /* login */
+  .login { min-height:100dvh; display:flex; flex-direction:column; justify-content:center; padding:24px; background:radial-gradient(120% 70% at 50% 0%,#3B1430,#0B0A0C 65%); color:#fff; }
+  .login .logo b { font-size:44px; } .login .logo span { font-size:19px; }
+  .login p { color:rgba(255,255,255,.7); text-align:center; font-size:14px; margin:12px 0 22px; }
+  .login input { width:100%; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06); color:#fff; border-radius:14px; padding:14px; font:inherit; font-size:17px; text-align:center; letter-spacing:.08em; text-transform:uppercase; }
+  .login .demo-pill { display:inline-block; margin:0 auto 18px; font-size:11px; font-weight:800; letter-spacing:.1em; color:#2A0A1B; background:#FFB3D6; border-radius:999px; padding:4px 10px; }
+  .coach-tag { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#fff; background:var(--ink); border-radius:999px; padding:4px 10px; }
+  .rv { background:#fff; border-radius:18px; padding:12px; margin-bottom:12px; box-shadow:0 4px 14px rgba(40,10,30,.05); }
+  .rv video { width:100%; border-radius:12px; background:#000; margin-top:8px; }
+  .rv textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px; font:inherit; font-size:14px; margin-top:8px; resize:vertical; }
+  .rv .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .rv .two .btn { margin-top:8px; padding:12px; font-size:13.5px; }
+  .toast { position:fixed; left:50%; bottom:100px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:11px 16px; border-radius:999px; font-size:13.5px; font-weight:700; z-index:20; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; }
+  .toast.on { opacity:1; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav id="nav" class="hidden">
+  <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-go="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Progress</button>
+  <button data-go="resources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Resources</button>
+  <button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // ---------- icons ----------
+  const I = {
+    back:'<path d="M15 18l-6-6 6-6"/>', bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"/>',
+    bars:'<rect x="4" y="13" width="3.5" height="7" rx="1"/><rect x="10.25" y="8" width="3.5" height="12" rx="1"/><rect x="16.5" y="4" width="3.5" height="16" rx="1"/>',
+    dumb:'<path d="M6 7v10M3.5 9.5v5M18 7v10M20.5 9.5v5M6 12h12"/>', flex:'<circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4M11 15l-1-5 5-2 3 3M10 10l-4 2"/>',
+    layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', chev:'<path d="M9 6l6 6-6 6"/>', jump:'<path d="M3 17l5-6 4 3 4-7 5 5"/><rect x="3" y="3" width="18" height="18" rx="3"/>',
+    core:'<path d="M6 7v10M3.5 9.5v5M18 7v10M20.5 9.5v5M6 12h12"/>', brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4z"/>',
+    play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>', check:'<path d="M5 12l5 5 9-10"/>', book:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',
+    heart:'<path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/>', apple:'<path d="M12 7c2-3 6-2 6 2 0 6-3 10-6 10s-6-4-6-10c0-4 4-5 6-2z"/><path d="M12 7c0-2 1-3 3-4"/>', star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'
+  };
+  const svg = (k, sw) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 2}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+  // ---------- demo data ----------
+  const LOGOS = { "Lady Lynx":"lady-lynx.webp", "Youth Intermediate":"youth-intermediate.webp", "Platinum Krew":"platinum-krew.webp", "Pink Poison":"pink-poison.webp", "Claw Katz":"claw-katz.webp" };
+  const ATHLETE = { first:"Mia", last:"Demo", teams:["Lady Lynx","Youth Intermediate","Platinum Krew"] };
+  const CATS = {
+    program:{ name:"Team Program", icon:"cal" }, skill:{ name:"Skill Development", icon:"bars" },
+    cond:{ name:"Conditioning", icon:"dumb" }, flex:{ name:"Flexibility", icon:"flex" }
+  };
+  const W = [
+    { id:"jump1", cat:"skill", focus:"jump", title:"Jump development", mins:8, lvl:"All levels", desc:"Toe touch and pike prep. Focus on a fast whip and pointed toes.", moves:[["Warm up: star jumps",40],["Rest",15],["Seated toe-touch lifts",40],["Rest",15],["Jump drill: hit & hold",45],["Rest",15],["Tuck jumps",40],["Cool down stretch",30]] },
+    { id:"core1", cat:"cond", focus:"core", title:"Core stability", mins:10, lvl:"All levels", desc:"Hollow body strength for stunts and tumbling.", moves:[["Hollow hold",30],["Rest",15],["Dead bugs",40],["Rest",15],["Plank",40],["Rest",15],["Side plank (L)",30],["Side plank (R)",30],["Hollow rocks",30]] },
+    { id:"flex1", cat:"flex", focus:"flex", title:"Flexibility", mins:8, lvl:"All levels", desc:"Active flexibility for jumps and kicks.", moves:[["Hip circles",30],["Lunge stretch (L)",40],["Lunge stretch (R)",40],["Splits (L)",45],["Splits (R)",45],["Middle splits",45],["Bridge",30]] },
+    { id:"mind1", cat:"program", focus:"mind", title:"Performance mindset", mins:5, lvl:"All levels", desc:"Visualise your routine and set a goal for the week.", moves:[["Breathe in for 4, out for 6",60],["Visualise your routine",120],["Pick one goal for this week",60],["Say your team motto",30]] },
+    { id:"prog1", cat:"program", title:"Week 1: Lady Lynx team program", mins:15, lvl:"Lady Lynx", desc:"This week: jumps, core and a stamina finisher.", moves:[["Warm up",60],["Jump series x3",90],["Rest",30],["Core circuit",120],["Rest",30],["Stamina finisher: 30s on, 15s off",180],["Stretch",60]] },
+    { id:"cond2", cat:"cond", title:"Stamina builder", mins:12, lvl:"Youth & up", desc:"Full-out routine stamina at home.", moves:[["High knees",40],["Rest",20],["Jump squats",40],["Rest",20],["Mountain climbers",40],["Rest",20],["Burpees",40],["Rest",20],["Star jumps",40]] },
+    { id:"skill2", cat:"skill", title:"Motion technique", mins:6, lvl:"All levels", desc:"Sharp, tight motions for cheer.", moves:[["High V / Low V",45],["T / Broken T",45],["Daggers & Buckets",45],["Punch / Diagonal",45],["8-count motion sequence",60]] },
+    { id:"flex2", cat:"flex", title:"Back flexibility", mins:7, lvl:"All levels", desc:"Safe back flexibility for bridges and walkovers.", moves:[["Cat / cow",40],["Cobra",40],["Rest",15],["Bridge holds",60],["Child's pose",40],["Bridge holds",60]] }
+  ];
+  const FOCUS = ["jump1","core1","flex1","mind1"];
+  const RES = [
+    { t:"Mindset", s:"Nerves, confidence and comp-day routines", i:"brain" },
+    { t:"Recovery", s:"Sleep, stretching and looking after injuries", i:"heart" },
+    { t:"Nutrition", s:"Fuel for training and comp days", i:"apple" },
+    { t:"Comp prep", s:"What to pack, hair and make-up, timings", i:"star" },
+    { t:"2027 info pack", s:"Fees, calendar, uniforms and policies", i:"book" }
+  ];
+
+  // ---------- state (in memory for this demo) ----------
+  const S = { route:"login", team:ATHLETE.teams[0], cat:null, wo:null, subs:[], goals:[
+      { t:"Improve my jump technique", on:false }, { t:"Develop a stronger hollow hold", on:false },
+      { t:"Improve my active flexibility", on:false }, { t:"Complete my monthly reflection", on:false } ],
+    coach:false, hist:[] };
+  const CHAL = { k:"January challenge", t:"20 workouts in 31 days", goal:20 };
+
+  const $ = s => document.querySelector(s);
+  const app = $("#app");
+  const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200); };
+  const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const doneIds = () => new Set(S.subs.map(x => x.wid));
+  const logo = t => LOGOS[t] ? `<img src="${LOGOS[t]}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${t.split(' ').map(w=>w[0]).join('')}'}))">` : `<i>${t.split(" ").map(w => w[0]).join("")}</i>`;
+
+  function top(back) {
+    return `<div class="top"><button class="ib" ${back ? 'data-back' : 'style="visibility:hidden"'} aria-label="Back">${svg("back", 2.4)}</button>
+      <div class="logo"><b>EOD</b><span>ATHLETE HUB</span></div>
+      <button class="ib" data-go="progress" aria-label="Notifications" style="position:relative">${svg("bell")}${S.subs.some(x => x.status === "reviewed" && !x.seen) ? '<span class="dot"></span>' : ''}</button></div>`;
+  }
+  function go(r, push = true) { if (push && S.route !== r) S.hist.push(S.route); S.route = r; render(); window.scrollTo(0, 0); }
+  function back() { S.route = S.hist.pop() || "home"; render(); window.scrollTo(0, 0); }
+
+  // ---------- screens ----------
+  const V = {};
+  V.login = () => `<div class="login">
+      <div class="logo"><b>EOD</b><span>ATHLETE HUB</span></div>
+      <p>Your development hub for 2027</p>
+      <div style="text-align:center"><span class="demo-pill">DEMO</span></div>
+      <input id="code" placeholder="PINK-XXXX-XXXX" autocomplete="off">
+      <button class="btn pink" id="loginBtn">Log in</button>
+      <button class="btn line" id="demoBtn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.25)">Try the demo athlete</button>
+      <p style="font-size:12px;margin-top:16px">Login isn't connected yet. Any code opens the demo.</p></div>`;
+
+  V.home = () => {
+    const done = doneIds(); const n = S.subs.length;
+    return top(false) + `<main>
+      <h1>Welcome, ${ATHLETE.first}!</h1><div class="sub">Your team's development focus this month</div>
+      ${ATHLETE.teams.length > 1 ? `<div class="chips">${ATHLETE.teams.map(t => `<button class="chip ${t === S.team ? 'on' : ''}" data-team="${t}">${t}</button>`).join("")}</div>` : ""}
+      <div class="card team"><div class="ph">${logo(S.team)}</div><div><b>${S.team}</b><small>Team Hub</small></div></div>
+      <div class="menu">
+        ${Object.entries(CATS).map(([k, c]) => { const ws = W.filter(w => w.cat === k); const left = ws.filter(w => !done.has(w.id)).length;
+          return `<button class="row" data-cat="${k}"><span class="ic">${svg(c.icon)}</span><b>${c.name}</b>${left ? `<span class="cnt">${left} new</span>` : ''}<span class="chev">${svg("chev", 2.4)}</span></button>`; }).join("")}
+        <button class="row" data-go="resources"><span class="ic">${svg("layers")}</span><b>Resources</b><span class="chev">${svg("chev", 2.4)}</span></button>
+      </div>
+      <h3>This month's focus</h3>
+      <div class="tiles">${FOCUS.map(id => { const w = W.find(x => x.id === id); const d = done.has(id);
+        return `<button class="tile ${d ? 'done' : ''}" data-wo="${id}"><span class="ic">${svg(d ? "check" : ({jump:"jump",core:"core",flex:"flex",mind:"brain"})[w.focus], 2.2)}</span><b>${w.title}</b><small>${d ? "Done ✓" : w.mins + " minutes · Optional"}</small></button>`; }).join("")}</div>
+      <h3>Monthly challenge</h3>
+      <div class="chal"><div class="k">${CHAL.k}</div><b>${CHAL.t}</b><p>Every workout you submit counts. Finish to earn your January badge.</p>
+        <div class="bar"><i style="width:${Math.min(100, n / CHAL.goal * 100)}%"></i></div><div class="meta"><span>${n} of ${CHAL.goal} done</span><span>${S.team}: 18 athletes taking part</span></div></div>
+      <h3>My personal goals</h3>
+      <div class="card goals">${S.goals.map((g, i) => `<div class="goal ${g.on ? 'on' : ''}" data-goal="${i}"><span class="box">${g.on ? svg("check", 3) : ""}</span><span>${g.t}</span></div>`).join("")}
+        <div class="add"><input id="newGoal" placeholder="Add a goal"><button id="addGoal">Add</button></div></div>
+    </main>`;
+  };
+
+  V.cat = () => { const c = CATS[S.cat]; const done = doneIds(); const ws = W.filter(w => w.cat === S.cat);
+    return top(true) + `<main><h1>${c.name}</h1><div class="sub">${S.team} · follow along and film your timelapse</div>
+      ${ws.map(w => { const s = S.subs.find(x => x.wid === w.id);
+        return `<button class="wo" data-wo="${w.id}"><span class="th">${svg(c.icon)}</span><span style="flex:1"><b>${w.title}</b><small>${w.mins} min · ${w.lvl}</small><br>
+          ${s ? (s.status === "reviewed" ? '<span class="tag ok">Coach reviewed ✓</span>' : '<span class="tag wait">Waiting for coach</span>') : '<span class="tag">Optional</span>'}</span><span class="chev">${svg("chev", 2.4)}</span></button>`; }).join("")}
+    </main>`; };
+
+  V.wo = () => { const w = W.find(x => x.id === S.wo); const tot = w.moves.reduce((a, m) => a + m[1], 0);
+    return top(true) + `<main><div class="hero"><span class="tag">${w.mins} min · ${w.lvl}</span><h2 style="margin-top:8px">${w.title}</h2><div class="sub" style="margin:0">${w.desc}</div>
+      <ul class="moves">${w.moves.map(m => `<li>${m[0]}<span>${m[1] >= 60 ? fmt(m[1]) : m[1] + "s"}</span></li>`).join("")}</ul></div>
+      <button class="btn pink" id="startWo">${svg("play")} Start &amp; film timelapse</button>
+      <p class="note">Prop your phone up facing you. The workout plays on screen and the front camera films a timelapse (${fmt(tot)}). When it ends you can submit it to your coach.</p>
+    </main>`; };
+
+  V.play = () => top(false) + `<main><div class="stage"><div class="demo"><div class="mv" id="mv">Get ready</div><div class="tm" id="tm">3</div><div class="nx" id="nx"></div></div>
+      <video class="self" id="self" playsinline muted autoplay></video><div class="recb"><i></i> Recording</div></div>
+      <div class="bar lt"><i id="pg" style="width:0"></i></div><div class="prow"><span id="el">0:00</span><span id="fr">0 photos</span><span id="tt"></span></div>
+      <button class="btn line" id="finish">Finish</button><button class="btn line" id="cancel" style="margin-top:8px">Cancel</button></main>`;
+
+  V.result = () => top(false) + `<main><h1 id="rt">Making your timelapse…</h1><div class="bar lt" style="margin:10px 0 14px"><i id="mk" style="width:0"></i></div>
+      <video class="out hidden" id="out" controls playsinline></video><p class="note" id="ri"></p>
+      <button class="btn pink hidden" id="submit">Submit to my coach</button><button class="btn line hidden" id="redo">Redo</button></main>`;
+
+  V.progress = () => { const n = S.subs.length; S.subs.forEach(x => { if (x.status === "reviewed") x.seen = true; });
+    const streak = n ? 1 : 0;
+    return top(false) + `<main><h1>My progress</h1><div class="sub">${ATHLETE.first} · ${ATHLETE.teams.join(", ")}</div>
+      <div class="stats"><div class="stat"><b>${n}</b><small>Workouts</small></div><div class="stat"><b>${streak}</b><small>Week streak</small></div><div class="stat"><b>${S.goals.filter(g => g.on).length}/${S.goals.length}</b><small>Goals</small></div></div>
+      <h3>${CHAL.k}</h3><div class="card" style="padding:14px"><b style="font-size:15px">${CHAL.t}</b><div class="bar lt"><i style="width:${Math.min(100, n / CHAL.goal * 100)}%"></i></div><div class="prow"><span>${n} of ${CHAL.goal}</span><span>${Math.max(0, CHAL.goal - n)} to go</span></div></div>
+      <h3>My submissions</h3>${S.subs.length ? S.subs.slice().reverse().map(x => `<div class="sub-item"><video src="${x.url}" muted playsinline></video><div style="flex:1"><b>${x.title}</b><small>${x.when}</small><br>
+        ${x.status === "reviewed" ? `<span class="tag ok">Reviewed by ${x.by} ✓</span>${x.note ? `<div class="fb">💬 ${x.note}</div>` : ""}` : '<span class="tag wait">Waiting for coach</span>'}</div></div>`).join("") : '<div class="empty">No workouts yet. Pick one from your Team Hub to get started!</div>'}
+    </main>`; };
+
+  V.resources = () => top(false) + `<main><h1>Resources</h1><div class="sub">Mindset, recovery, nutrition and more</div>
+      <div class="menu">${RES.map(r => `<button class="row" data-res="${r.t}"><span class="ic">${svg(r.i)}</span><span style="flex:1"><b style="display:block">${r.t}</b><small style="color:var(--mut);font-size:12.5px">${r.s}</small></span><span class="chev">${svg("chev", 2.4)}</span></button>`).join("")}</div></main>`;
+
+  V.profile = () => top(false) + `<main><h1>${ATHLETE.first} ${ATHLETE.last}</h1><div class="sub">Athlete profile</div>
+      <div class="card" style="padding:6px 14px">${ATHLETE.teams.map(t => `<div class="goal" style="cursor:default"><span class="ic" style="width:36px;height:36px">${svg("star")}</span><span>${t}</span></div>`).join("")}</div>
+      <h3>Staff</h3><button class="row" id="coachBtn"><span class="ic">${svg("check", 2.4)}</span><span style="flex:1"><b style="display:block">Coach view (demo)</b><small style="color:var(--mut);font-size:12.5px">See how coaches review timelapses</small></span><span class="chev">${svg("chev", 2.4)}</span></button>
+      <button class="btn line" id="logout">Log out</button></main>`;
+
+  V.coach = () => { const q = S.subs.filter(x => x.status !== "reviewed");
+    return top(true) + `<main><span class="coach-tag">Coach view</span><h1 style="margin-top:8px">To review</h1><div class="sub">Lady Lynx · ${q.length} waiting</div>
+      ${q.length ? q.map(x => `<div class="rv" data-sid="${x.id}"><b>${ATHLETE.first} ${ATHLETE.last}</b> · <small style="color:var(--mut)">${x.title} · ${x.when}</small>
+        <video src="${x.url}" controls playsinline></video><textarea rows="2" placeholder="Quick note for ${ATHLETE.first} (optional)"></textarea>
+        <div class="two"><button class="btn line" data-q="Great work! 💗">💗 Great work</button><button class="btn pink" data-ok>✓ Mark reviewed</button></div></div>`).join("")
+        : '<div class="empty">All caught up! Submit a workout as the athlete, then come back here.</div>'}
+      <p class="note">In the real hub each coach only sees their own teams. Videos are deleted after review, but the athlete keeps the ✓ and your note.</p></main>`; };
+
+  // ---------- render ----------
+  function render() {
+    app.innerHTML = V[S.route]();
+    const nav = $("#nav"); const tabs = ["home","progress","resources","profile"];
+    nav.classList.toggle("hidden", ["login","play","result"].includes(S.route));
+    nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.go === S.route));
+    if (S.route === "result") makeTimelapse();
+  }
+
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button, .goal, [data-wo]"); if (!t) return;
+    if (t.matches("[data-back]")) return back();
+    if (t.dataset.go) { S.hist = []; return go(t.dataset.go, false); }
+    if (t.dataset.team) { S.team = t.dataset.team; return render(); }
+    if (t.dataset.cat) { S.cat = t.dataset.cat; return go("cat"); }
+    if (t.dataset.wo) { S.wo = t.dataset.wo; return go("wo"); }
+    if (t.dataset.res) return toast(t.dataset.res + ": coming soon");
+    if (t.dataset.goal !== undefined) { const g = S.goals[+t.dataset.goal]; g.on = !g.on; return render(); }
+    if (t.dataset.q !== undefined) { t.closest(".rv").querySelector("textarea").value = t.dataset.q; return; }
+    if (t.matches("[data-ok]")) { const box = t.closest(".rv"); const s = S.subs.find(x => x.id === box.dataset.sid);
+      s.status = "reviewed"; s.by = "Coach Lydia"; s.note = box.querySelector("textarea").value.trim(); s.seen = false; toast("Reviewed ✓ " + ATHLETE.first + " will see it"); return render(); }
+    switch (t.id) {
+      case "loginBtn": case "demoBtn": S.hist = []; return go("home", false);
+      case "addGoal": { const v = $("#newGoal").value.trim(); if (v) { S.goals.push({ t:v, on:false }); render(); } return; }
+      case "startWo": return startWorkout();
+      case "finish": return finishWorkout();
+      case "cancel": cancelWorkout(); return back();
+      case "submit": return submitWorkout();
+      case "redo": S.route = "wo"; render(); return;
+      case "coachBtn": return go("coach");
+      case "logout": S.hist = []; return go("login", false);
+    }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "newGoal") $("#addGoal").click(); if (e.key === "Enter" && e.target.id === "code") $("#loginBtn").click(); });
+
+  // ---------- workout + timelapse ----------
+  let stream = null, frames = [], snapT = null, tickT = null, t0 = 0, total = 0, running = false, wake = null, worked = 0, outBlob = null, outURL = null;
+  const sc = document.createElement("canvas"), sx = sc.getContext("2d");
+  async function startWorkout() {
+    const w = W.find(x => x.id === S.wo);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast("Camera not available. Open in Safari or Chrome.");
+    try { stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user", width:{ ideal:720 }, height:{ ideal:960 } }, audio:false }); }
+    catch (e) { return toast("Allow camera access to film your timelapse"); }
+    S.hist.push(S.route); S.route = "play"; render();
+    const v = $("#self"); v.srcObject = stream; await v.play().catch(() => {});
+    try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+    frames = []; total = w.moves.reduce((a, m) => a + m[1], 0) + 3; $("#tt").textContent = fmt(total);
+    t0 = performance.now(); running = true; snap(); snapT = setInterval(snap, 1000); tickT = setInterval(tick, 200); tick();
+  }
+  function snap() { const v = $("#self"); if (!v || !v.videoWidth) return; const w = 540, h = Math.round(w * v.videoHeight / v.videoWidth);
+    sc.width = w; sc.height = h; sx.save(); sx.translate(w, 0); sx.scale(-1, 1); sx.drawImage(v, 0, 0, w, h); sx.restore();
+    sc.toBlob(b => { if (b) { frames.push(b); const f = $("#fr"); if (f) f.textContent = frames.length + " photos"; } }, "image/jpeg", .72); }
+  function tick() { if (!running) return; const w = W.find(x => x.id === S.wo); const el = (performance.now() - t0) / 1000;
+    $("#el").textContent = fmt(el); $("#pg").style.width = Math.min(100, el / total * 100) + "%";
+    if (el < 3) { $("#mv").textContent = "Get ready"; $("#tm").textContent = Math.ceil(3 - el); $("#nx").textContent = "First: " + w.moves[0][0]; return; }
+    let t = el - 3, i = 0; while (i < w.moves.length && t >= w.moves[i][1]) { t -= w.moves[i][1]; i++; }
+    if (i >= w.moves.length) return finishWorkout();
+    $("#mv").textContent = w.moves[i][0]; $("#tm").textContent = Math.ceil(w.moves[i][1] - t); $("#nx").textContent = w.moves[i + 1] ? "Next: " + w.moves[i + 1][0] : "Last one!"; }
+  function stopAll() { running = false; clearInterval(snapT); clearInterval(tickT); if (stream) stream.getTracks().forEach(t => t.stop()); try { wake && wake.release(); } catch (e) {} }
+  function cancelWorkout() { stopAll(); frames = []; }
+  function finishWorkout() { if (!running) return; worked = (performance.now() - t0) / 1000; stopAll(); setTimeout(() => { S.route = "result"; render(); }, 300); }
+  function pickType() { for (const t of ["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t; return ""; }
+  async function makeTimelapse() {
+    const w = W.find(x => x.id === S.wo);
+    try {
+      if (frames.length < 2) throw new Error("The camera didn't capture enough. Try again.");
+      const imgs = []; for (const b of frames) imgs.push(await createImageBitmap(b));
+      const Wd = imgs[0].width, H = imgs[0].height, c = document.createElement("canvas"); c.width = Wd; c.height = H; const x = c.getContext("2d");
+      const fps = Math.max(2, Math.min(12, Math.round(imgs.length / 3))); const type = pickType();
+      if (!window.MediaRecorder || !c.captureStream) throw new Error("This phone can't make the video yet. Try updating it.");
+      const rec = new MediaRecorder(c.captureStream(fps), type ? { mimeType:type, videoBitsPerSecond:2500000 } : {}); const ch = [];
+      rec.ondataavailable = e => e.data && e.data.size && ch.push(e.data); const done = new Promise(r => rec.onstop = r);
+      const date = new Date().toLocaleDateString("en-AU", { day:"numeric", month:"short" });
+      const draw = (im, i) => { x.drawImage(im, 0, 0, Wd, H); const g = x.createLinearGradient(0, H - 130, 0, H); g.addColorStop(0, "rgba(11,10,12,0)"); g.addColorStop(1, "rgba(11,10,12,.85)"); x.fillStyle = g; x.fillRect(0, H - 130, Wd, 130);
+        x.fillStyle = "#FF5FA8"; x.font = "26px 'Archivo Black', sans-serif"; x.fillText("EOD ATHLETE HUB", 22, H - 64);
+        x.fillStyle = "#fff"; x.font = "700 18px Montserrat, sans-serif"; x.fillText(`${ATHLETE.first} · ${w.title} · ${date}`, 22, H - 34);
+        x.font = "800 18px Montserrat, sans-serif"; const tt = fmt(worked * (i + 1) / imgs.length); x.fillText(tt, Wd - 22 - x.measureText(tt).width, H - 34); };
+      draw(imgs[0], 0); rec.start(250);
+      for (let i = 0; i < imgs.length; i++) { draw(imgs[i], i); const m = $("#mk"); if (m) m.style.width = ((i + 1) / imgs.length * 100) + "%"; await new Promise(r => setTimeout(r, 1000 / fps)); }
+      await new Promise(r => setTimeout(r, 300)); rec.stop(); await done;
+      outBlob = new Blob(ch, { type:(type || "video/webm").split(";")[0] }); outURL = URL.createObjectURL(outBlob);
+      if (S.route !== "result") return;
+      const o = $("#out"); o.src = outURL; o.classList.remove("hidden");
+      $("#rt").textContent = "Nice work, " + ATHLETE.first + "! 🎉";
+      $("#ri").textContent = `${fmt(worked)} workout → ${Math.round(imgs.length / fps)} second timelapse`;
+      $("#submit").classList.remove("hidden"); $("#redo").classList.remove("hidden");
+    } catch (e) { if (S.route !== "result") return; $("#rt").textContent = "Something went wrong"; $("#ri").textContent = String(e.message || e); $("#redo").classList.remove("hidden"); }
+  }
+  function submitWorkout() {
+    const w = W.find(x => x.id === S.wo);
+    S.subs.push({ id:"s" + Date.now(), wid:w.id, title:w.title, url:outURL, status:"waiting", when:new Date().toLocaleString("en-AU", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) });
+    outURL = null; frames = []; S.hist = []; S.route = "home"; render(); window.scrollTo(0, 0);
+    toast("Sent to your coach ✓  " + S.subs.length + "/" + CHAL.goal + " for January");
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
