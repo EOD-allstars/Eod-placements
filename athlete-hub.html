@@ -159,14 +159,48 @@
   .toast { position:fixed; left:50%; bottom:100px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:11px 16px; border-radius:999px; font-size:13.5px; font-weight:700; z-index:20; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; }
   .toast.on { opacity:1; }
   .hidden { display:none !important; }
+  /* feed */
+  .fchips { display:flex; gap:6px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; }
+  .fchips button { flex:none; border:0; border-radius:999px; padding:7px 12px; font:700 12.5px Montserrat; background:#fff; color:var(--ink); cursor:pointer; box-shadow:0 1px 4px rgba(40,10,30,.06); }
+  .fchips button.on { background:var(--ink); color:#fff; }
+  .newpost { display:flex; align-items:center; gap:10px; width:100%; border:0; background:#fff; border-radius:18px; padding:10px 12px; cursor:pointer; box-shadow:0 2px 10px rgba(40,10,30,.06); font:600 14px Montserrat; color:var(--mut); margin-bottom:12px; text-align:left; }
+  .newpost .av, .post .av, .cm .av { width:36px; height:36px; font-size:14px; box-shadow:none; }
+  .newpost .plus { margin-left:auto; white-space:nowrap; flex:none; background:var(--pink); color:#fff; border-radius:999px; padding:7px 12px; font-weight:800; font-size:12.5px; }
+  .post { background:#fff; border-radius:20px; margin-bottom:12px; overflow:hidden; box-shadow:0 2px 10px rgba(40,10,30,.06); }
+  .post .ph { display:flex; align-items:center; gap:10px; padding:12px 12px 10px; }
+  .post .ph b { display:block; font-size:14px; } .post .ph small { color:var(--mut); font-size:11.5px; font-weight:600; }
+  .post .more { margin-left:auto; border:0; background:none; color:var(--mut); font:800 18px Montserrat; cursor:pointer; padding:4px 8px; }
+  .post .media { width:100%; aspect-ratio:4/5; display:grid; place-items:center; color:#fff; position:relative; overflow:hidden; }
+  .post .media img, .post .media video { width:100%; height:100%; object-fit:cover; display:block; }
+  .post .media .demo { text-align:center; } .post .media .demo span { display:block; font-size:54px; } .post .media .demo em { font-style:normal; font:800 12px Montserrat; letter-spacing:.14em; text-transform:uppercase; opacity:.85; }
+  .post .kind { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.55); color:#fff; font:800 10.5px Montserrat; letter-spacing:.08em; text-transform:uppercase; padding:5px 9px; border-radius:999px; }
+  .post .cap { padding:10px 14px 4px; font-size:14px; line-height:1.4; } .post .cap b { margin-right:4px; }
+  .post .acts { display:flex; gap:6px; padding:8px 12px 12px; flex-wrap:wrap; align-items:center; }
+  .post .acts button { border:0; background:var(--blush2); border-radius:999px; padding:6px 10px; font:700 12.5px Montserrat; color:var(--ink); cursor:pointer; }
+  .post .acts button.on { background:var(--pink); color:#fff; }
+  .post .acts .cmb { margin-left:auto; background:none; color:var(--mut); }
+  .post .last { padding:0 14px 12px; font-size:13px; color:var(--ink); } .post .last b { margin-right:4px; }
+  .post.ms { background:linear-gradient(135deg,#2A0E1F,#7A1650); color:#fff; }
+  .post.ms .msb { padding:16px 16px 6px; display:flex; gap:12px; align-items:center; } .post.ms .msb span { font-size:34px; } .post.ms .msb b { font-size:16px; line-height:1.3; display:block; } .post.ms small { color:#F6B6D6; font-size:11.5px; font-weight:600; }
+  .post.ms .acts button { background:rgba(255,255,255,.14); color:#fff; } .post.ms .acts button.on { background:var(--pink); } .post.ms .acts .cmb, .post.ms .last { color:#F6B6D6; background:none; }
+  .cm { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #F1E8EE; } .cm b { font-size:13px; } .cm p { margin:2px 0 0; font-size:14px; } .cm small { color:var(--mut); font-size:11px; }
+  .cbar { position:sticky; bottom:0; display:flex; gap:8px; padding:10px 0 calc(10px + env(safe-area-inset-bottom)); background:var(--bg); }
+  .cbar input { flex:1; border:1.5px solid #E8DDE4; border-radius:999px; padding:11px 14px; font:500 15px Montserrat; }
+  .cbar button { border:0; background:var(--pink); color:#fff; border-radius:999px; padding:0 16px; font:800 14px Montserrat; cursor:pointer; }
+  .pick { display:flex; flex-wrap:wrap; gap:6px; } .pick button { border:1.5px solid #E8DDE4; background:#fff; border-radius:999px; padding:8px 12px; font:700 13px Montserrat; cursor:pointer; color:var(--ink); }
+  .pick button.on { border-color:var(--pink); background:var(--blush2); color:var(--pink); }
+  .drop { display:grid; place-items:center; width:100%; aspect-ratio:4/5; max-height:340px; border:2px dashed #E6C9D9; border-radius:18px; background:#fff; color:var(--mut); font:700 14px Montserrat; cursor:pointer; overflow:hidden; text-align:center; padding:0; }
+  .drop img, .drop video { width:100%; height:100%; object-fit:cover; }
+  .sharebox { display:flex; gap:10px; align-items:center; background:#fff; border-radius:16px; padding:12px 14px; margin-top:12px; font-weight:600; font-size:14px; cursor:pointer; }
+  .sharebox input { width:20px; height:20px; accent-color:#E0338A; }
 </style>
 </head>
 <body>
 <div class="app" id="app"></div>
 <nav id="nav" class="hidden">
   <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-go="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Feed</button>
   <button data-go="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Progress</button>
-  <button data-go="resources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Resources</button>
   <button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -236,6 +270,18 @@
     ["Do the boring stuff really well.", ""],
   ];
   S.quote = QUOTES[0];
+  const KINDS = ["Flyer line","Jump","Skill","Stretch","Tumbling","Other"];
+  const GRAD = ["linear-gradient(160deg,#FF7AB6,#B5176B)","linear-gradient(160deg,#2A0E1F,#E0338A)","linear-gradient(160deg,#FFB3D3,#E0338A)","linear-gradient(160deg,#5A1240,#FF6FB0)"];
+  const EMO = { "Flyer line":"🤸‍♀️", "Jump":"⭐", "Skill":"✨", "Stretch":"🧘‍♀️", "Tumbling":"🌀", "Other":"📸", "Timelapse":"⏱️" };
+  S.feedTeam = "all";
+  S.feed = [
+    { id:"f1", who:"Ava S", team:"Lady Lynx", kind:"Flyer line", cap:"Finally held my scorpion for a full 8 count!! 🦂", ago:"12m", rx:{"💗":6,"🔥":4}, mine:{}, cm:[["Coach Lydia","So proud! Keep that hip open 💗","8m"],["Ruby K","yesss go Ava","5m"]] },
+    { id:"f2", ms:true, who:"Isla M", team:"Youth Intermediate", txt:"Isla completed 10 workouts this month", e:"🏆", ago:"40m", rx:{"👏":9}, mine:{}, cm:[] },
+    { id:"f3", who:"Chloe T", team:"Platinum Krew", kind:"Timelapse", cap:"Week 1 program done ✅ legs are jelly", ago:"1h", rx:{"💪":5,"💗":2}, mine:{}, cm:[] },
+    { id:"f4", who:"Ruby K", team:"Lady Lynx", kind:"Jump", cap:"Toe touch progress from Nov → now 👀", ago:"3h", rx:{"🔥":11,"👏":3}, mine:{}, cm:[["Mia Demo","SO much higher!!","2h"]] },
+    { id:"f5", who:"Zara P", team:"Youth Intermediate", kind:"Stretch", cap:"Middle splits day 14", ago:"5h", rx:{"💗":4}, mine:{}, cm:[] },
+  ];
+  let draft = null;
   const CHAL = { k:"January challenge", t:"20 workouts in 31 days", goal:20 };
 
   const $ = s => document.querySelector(s);
@@ -288,6 +334,32 @@
       <h3>Write your own</h3><div class="card qown" style="padding:12px"><textarea id="ownQ" maxlength="120" placeholder="Type your own quote">${own}</textarea>
       <button class="btn pink" id="saveQ" style="margin-top:10px">Use my quote</button></div>
       <h3>Or pick one</h3><div class="qlist">${QUOTES.map((q, i) => `<button class="q ${S.quote[0] === q[0] ? 'on' : ''}" data-quote="${i}">${q[0]}</button>`).join("")}</div></main>`; };
+  const avatar = n => `<div class="av">${n[0]}</div>`;
+  const rxRow = p => `<div class="acts">${["💗","🔥","👏","💪"].map(e => `<button class="${p.mine[e] ? 'on' : ''}" data-rx="${p.id}|${e}">${e}${p.rx[e] ? " " + p.rx[e] : ""}</button>`).join("")}<button class="cmb" data-cm="${p.id}">💬 ${p.cm.length || ""}</button></div>`;
+  const postHTML = (p, i) => p.ms ? `<div class="post ms"><div class="msb"><span>${p.e}</span><div><b>${p.txt}</b><small>${p.team} · ${p.ago}</small></div></div>${rxRow(p)}</div>`
+    : `<div class="post"><div class="ph">${avatar(p.who)}<div><b>${p.who}</b><small>${p.team} · ${p.ago}</small></div><button class="more" data-rep="${p.id}" aria-label="Report">⋯</button></div>
+      <div class="media" style="background:${GRAD[i % GRAD.length]}">${p.url ? (p.video ? `<video src="${p.url}" muted playsinline loop autoplay></video>` : `<img src="${p.url}" alt="">`) : `<div class="demo"><span>${EMO[p.kind] || "📸"}</span><em>Demo ${p.kind === "Timelapse" ? "timelapse" : "photo"}</em></div>`}<span class="kind">${p.kind}</span></div>
+      ${p.cap ? `<div class="cap"><b>${p.who.split(" ")[0]}</b>${esc(p.cap)}</div>` : ""}${rxRow(p)}
+      ${p.cm.length ? `<div class="last"><b>${p.cm[p.cm.length - 1][0]}</b>${esc(p.cm[p.cm.length - 1][1])}</div>` : ""}</div>`;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+  V.feed = () => { const list = S.feed.filter(p => S.feedTeam === "all" ? ATHLETE.teams.includes(p.team) : p.team === S.feedTeam);
+    return top(false, "Team Feed") + `<main>
+      <div class="fchips"><button class="${S.feedTeam === "all" ? "on" : ""}" data-ft="all">All my teams</button>${ATHLETE.teams.map(t => `<button class="${S.feedTeam === t ? "on" : ""}" data-ft="${t}">${t}</button>`).join("")}</div>
+      <button class="newpost" data-go2="post">${avatar(ATHLETE.first)}<span>Share something with your team</span><span class="plus">+ Post</span></button>
+      ${list.length ? list.map(postHTML).join("") : '<div class="empty">No posts yet. Be the first!</div>'}
+      <p class="note" style="text-align:center;margin:6px 0 20px">Only your teammates and coaches can see posts.</p></main>`; };
+  V.comments = () => { const p = S.feed.find(x => x.id === S.post);
+    return top(true, "Comments") + `<main>${postHTML(p, S.feed.indexOf(p))}
+      <div class="card" style="padding:4px 14px">${p.cm.length ? p.cm.map(c => `<div class="cm">${avatar(c[0])}<div><b>${c[0]}</b> <small>${c[2]}</small><p>${esc(c[1])}</p></div></div>`).join("") : '<div class="empty" style="padding:16px 0">No comments yet</div>'}</div>
+      <div class="cbar"><input id="cmIn" placeholder="Add a kind comment…" maxlength="200"><button id="cmSend">Send</button></div></main>`; };
+  V.post = () => { const d = draft || (draft = { kind:null, team:S.feedTeam !== "all" ? S.feedTeam : ATHLETE.teams[0], url:null, video:false, cap:"" });
+    return top(true, "New post") + `<main><h1>Share with your team</h1><div class="sub">Photos, or clips up to 10 seconds</div>
+      <label class="drop" for="pfile">${d.url ? (d.video ? `<video src="${d.url}" muted playsinline loop autoplay></video>` : `<img src="${d.url}" alt="">`) : "📷<br>Tap to add a photo or clip"}</label>
+      <input type="file" id="pfile" accept="image/*,video/*" class="hidden">
+      <h3>What is it?</h3><div class="pick">${KINDS.map(k => `<button class="${d.kind === k ? "on" : ""}" data-kind="${k}">${EMO[k]} ${k}</button>`).join("")}</div>
+      <h3>Post to</h3><div class="pick">${ATHLETE.teams.map(t => `<button class="${d.team === t ? "on" : ""}" data-pteam="${t}">${t}</button>`).join("")}</div>
+      <h3>Caption</h3><div class="card qown" style="padding:12px"><textarea id="pcap" maxlength="200" placeholder="Say something about it (optional)">${esc(d.cap)}</textarea></div>
+      <button class="btn pink" id="doPost">Post</button><div style="height:20px"></div></main>`; };
   V.teams = () => top(true, "Team Programs") + `<main><h1>Team Programs</h1><div class="sub">Programs set by your coaches for each of your teams</div>
       <div class="menu tlist">${ATHLETE.teams.map(t => { const ws = W.filter(w => w.team === t);
         return `<button class="row" data-tp="${t}">${LOGOS[t] ? `<img src="${LOGOS[t]}" alt="">` : `<span class="ic">${svg("cal")}</span>`}<span style="flex:1"><b style="display:block">${t}</b><small style="color:var(--mut);font-size:12.5px">${ws.length} programs</small></span><span class="chev">${svg("chev", 2.4)}</span></button>`; }).join("")}</div></main>`;
@@ -312,7 +384,7 @@
 
   V.result = () => top(false, "Your timelapse") + `<main><h1 id="rt">Making your timelapse…</h1><div class="bar lt" style="margin:10px 0 14px"><i id="mk" style="width:0"></i></div>
       <video class="out hidden" id="out" controls playsinline></video><p class="note" id="ri"></p>
-      <button class="btn pink hidden" id="submit">Submit to my coach</button><button class="btn line hidden" id="redo">Redo</button></main>`;
+      <label class="sharebox hidden" id="shareRow"><input type="checkbox" id="shareFeed"> Also share to my team feed</label><button class="btn pink hidden" id="submit">Submit to my coach</button><button class="btn line hidden" id="redo">Redo</button></main>`;
 
   V.progress = () => { const n = S.subs.length; S.subs.forEach(x => { if (x.status === "reviewed") x.seen = true; });
     const streak = n ? 1 : 0;
@@ -342,8 +414,8 @@
   // ---------- render ----------
   function render() {
     app.innerHTML = V[S.route]();
-    const nav = $("#nav"); const tabs = ["home","progress","resources","profile"];
-    nav.classList.toggle("hidden", ["login","play","result"].includes(S.route));
+    const nav = $("#nav"); const tabs = ["home","feed","progress","profile"];
+    nav.classList.toggle("hidden", ["login","play","result","post"].includes(S.route));
     nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.go === S.route));
     if (S.route === "result") makeTimelapse();
   }
@@ -358,6 +430,12 @@
     if (t.dataset.tp) { S.cat = "team"; S.team = t.dataset.tp; return go("cat"); }
     if (t.dataset.wo) { S.wo = t.dataset.wo; return go("wo"); }
     if (t.dataset.res) return toast(t.dataset.res + ": coming soon");
+    if (t.dataset.ft) { S.feedTeam = t.dataset.ft; return render(); }
+    if (t.dataset.rx) { const [id, e] = t.dataset.rx.split("|"); const p = S.feed.find(x => x.id === id); p.mine[e] = !p.mine[e]; p.rx[e] = (p.rx[e] || 0) + (p.mine[e] ? 1 : -1); if (!p.rx[e]) delete p.rx[e]; return render(); }
+    if (t.dataset.cm) { S.post = t.dataset.cm; return go("comments"); }
+    if (t.dataset.rep) { if (confirmRep(t.dataset.rep)) return; return; }
+    if (t.dataset.kind) { draft.cap = $("#pcap").value; draft.kind = t.dataset.kind; return render(); }
+    if (t.dataset.pteam) { draft.cap = $("#pcap").value; draft.team = t.dataset.pteam; return render(); }
     if (t.dataset.quote !== undefined) { S.quote = QUOTES[+t.dataset.quote]; return back(); }
     if (t.dataset.goal !== undefined) { const g = S.goals[+t.dataset.goal]; g.on = !g.on; return render(); }
     if (t.dataset.q !== undefined) { t.closest(".rv").querySelector("textarea").value = t.dataset.q; return; }
@@ -365,6 +443,10 @@
       s.status = "reviewed"; s.by = "Coach Lydia"; s.note = box.querySelector("textarea").value.trim(); s.seen = false; toast("Reviewed ✓ " + ATHLETE.first + " will see it"); return render(); }
     switch (t.id) {
       case "loginBtn": case "demoBtn": S.hist = []; return go("home", false);
+      case "cmSend": { const v = $("#cmIn").value.trim(); if (!v) return; S.feed.find(x => x.id === S.post).cm.push([ATHLETE.first + " " + ATHLETE.last, v, "now"]); return render(); }
+      case "doPost": { draft.cap = $("#pcap").value.trim(); if (!draft.url) return toast("Add a photo or clip first"); if (!draft.kind) return toast("Pick what it is");
+        S.feed.unshift({ id:"f" + Date.now(), who:ATHLETE.first + " " + ATHLETE.last, team:draft.team, kind:draft.kind, cap:draft.cap, url:draft.url, video:draft.video, ago:"now", rx:{}, mine:{}, cm:[] });
+        S.feedTeam = "all"; draft = null; S.hist = []; S.route = "feed"; render(); window.scrollTo(0, 0); return toast("Posted to " + S.feed[0].team + " 💗"); }
       case "saveQ": { const v = $("#ownQ").value.trim(); if (v) { S.quote = [v, ""]; back(); } return; }
       case "addGoal": { const v = $("#newGoal").value.trim(); if (v) { S.goals.push({ t:v, on:false }); render(); } return; }
       case "startWo": return startWorkout();
@@ -428,16 +510,26 @@
       const o = $("#out"); o.src = outURL; o.classList.remove("hidden");
       $("#rt").textContent = "Nice work, " + ATHLETE.first + "! 🎉";
       $("#ri").textContent = `${fmt(worked)} workout → ${Math.round(imgs.length / fps)} second timelapse`;
-      $("#submit").classList.remove("hidden"); $("#redo").classList.remove("hidden");
+      $("#submit").classList.remove("hidden"); $("#shareRow").classList.remove("hidden"); $("#redo").classList.remove("hidden");
     } catch (e) { if (S.route !== "result") return; $("#rt").textContent = "Something went wrong"; $("#ri").textContent = String(e.message || e); $("#redo").classList.remove("hidden"); }
   }
   function submitWorkout() {
-    const w = W.find(x => x.id === S.wo);
+    const w = W.find(x => x.id === S.wo); const share = $("#shareFeed") && $("#shareFeed").checked;
+    if (share) S.feed.unshift({ id:"f" + Date.now(), who:ATHLETE.first + " " + ATHLETE.last, team:w.team || ATHLETE.teams[0], kind:"Timelapse", cap:w.title + " done ✅", url:outURL, video:true, ago:"now", rx:{}, mine:{}, cm:[] });
+    const n1 = S.subs.length + 1;
+    if ([1,5,10,20].includes(n1)) S.feed.unshift({ id:"m" + Date.now(), ms:true, who:ATHLETE.first, team:ATHLETE.teams[0], txt:n1 === 1 ? ATHLETE.first + " did their first at-home workout" : ATHLETE.first + " completed " + n1 + " workouts this month", e:n1 >= 20 ? "🏆" : "🎉", ago:"now", rx:{}, mine:{}, cm:[] });
     S.subs.push({ id:"s" + Date.now(), wid:w.id, title:w.title, url:outURL, status:"waiting", when:new Date().toLocaleString("en-AU", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) });
     outURL = null; frames = []; S.hist = []; S.route = "home"; render(); window.scrollTo(0, 0);
     toast("Sent to your coach ✓  " + S.subs.length + "/" + CHAL.goal + " for January");
   }
 
+  function confirmRep(id) { const p = S.feed.find(x => x.id === id); const mine = p.who === ATHLETE.first + " " + ATHLETE.last;
+    if (!confirm(mine ? "Delete your post?" : "Report this post to a coach? It will be hidden until a coach checks it.")) return true;
+    S.feed = S.feed.filter(x => x !== p); render(); toast(mine ? "Post deleted" : "Reported. A coach will check it 💗"); return true; }
+  document.addEventListener("change", e => { if (e.target.id !== "pfile" || !e.target.files[0]) return; const f = e.target.files[0]; const url = URL.createObjectURL(f);
+    if (f.type.startsWith("video")) { const v = document.createElement("video"); v.preload = "metadata"; v.src = url;
+      v.onloadedmetadata = () => { if (v.duration > 10.5) { toast("Clips can be up to 10 seconds"); return; } draft.cap = $("#pcap").value; draft.url = url; draft.video = true; render(); }; }
+    else { draft.cap = $("#pcap").value; draft.url = url; draft.video = false; render(); } });
   render();
 })();
 </script>
