@@ -92,7 +92,7 @@
   const W = 64, H = 48; const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { willReadFrequently:true });
   let prev = null, hist = [], cool = 0, armed = 0, lastS = 0;
   // zone in DISPLAY coords (0..1). Video is mirrored, so raw x = 1 - display x.
-  const Z = () => side === "right" ? { x:.70, y:.06, w:.26 } : { x:.04, y:.06, w:.26 };
+  const Z = () => side === "right" ? { x:.66, y:.05, w:.30 } : { x:.04, y:.05, w:.30 };
   function placeZone() { const box = $("#box"), z = Z(), bw = box.clientWidth, bh = box.clientHeight;
     const d = z.w * bw; Object.assign($("#zone").style, { left:z.x * bw + "px", top:z.y * bh + "px", width:d + "px", height:d + "px" }); }
   function sizeBox() { const v = $("#v"), cam = $(".cam"); if (!v.videoWidth) return;
@@ -107,7 +107,7 @@
     const z = Z(); const bw = $("#box").clientWidth, bh = $("#box").clientHeight; const zh = z.w * bw / bh;
     // raw (unmirrored) zone rect
     const rx0 = Math.floor((1 - z.x - z.w) * W), rx1 = Math.ceil((1 - z.x) * W), ry0 = Math.floor(z.y * H), ry1 = Math.ceil((z.y + zh) * H);
-    const thr = 34 - sens * 2.4; let zc = 0, zn = 0, bc = 0, bn = 0;
+    const thr = 30 - sens * 2.6; let zc = 0, zn = 0, bc = 0, bn = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = y * W + x; const m = Math.abs(g[j] - prev[j]) > thr;
       if (x >= rx0 && x < rx1 && y >= ry0 && y < ry1) { zn++; if (m) zc++; }
       else if (x > W * .25 && x < W * .75 && y > H * .3) { bn++; if (m) bc++; } }
@@ -122,7 +122,7 @@
   // ---- flow ----
   function show() { const [n, timed] = EX[i]; $("#exn").textContent = `Exercise ${i + 1} of ${EX.length}`; $("#exb").textContent = n;
     $("#hint").textContent = timed ? "Hold it! Moves on by itself" : "Wave in the circle when you're done"; $("#zone").style.visibility = timed ? "hidden" : "visible";
-    t0 = performance.now(); hist = []; armed = t0 + 2500; prev = null; }
+    t0 = performance.now(); hist = []; cool = 0; armed = t0 + 2500; prev = null; }
   function next(how) { const s = (performance.now() - t0) / 1000; log.push([EX[i][0], s, how]); beep(); flash();
     i++; if (i >= EX.length) return finish(); show(); }
   function loop() {
@@ -135,11 +135,10 @@
       const m = motion();
       if (m) { $("#mz").style.width = Math.min(60, m.z * 120) + "px"; $("#mb").style.width = Math.min(60, m.b * 120) + "px";
         // a "wave" frame = lots of movement in the circle, more than the body is moving
-        const hit = m.z > .12 && m.z > m.b * 1.6;
-        hist.push(hit ? 1 : 0); if (hist.length > 10) hist.shift();
-        const score = hist.reduce((a, b) => a + b, 0) / 10;
-        const z = $("#zone"); z.style.setProperty("--p", Math.round(Math.min(1, score / .6) * 100) + "%"); z.classList.toggle("hit", hit);
-        if (now > armed && hist.length >= 10 && score >= .6) next("wave"); }
+        const hit = m.z > .05 && m.z > m.b * 1.15;
+        cool = Math.max(0, Math.min(1, cool + (hit ? .22 : -.07)));
+        const z = $("#zone"); z.style.setProperty("--p", Math.round(cool * 100) + "%"); z.classList.toggle("hit", hit);
+        if (now > armed && cool >= 1) { cool = 0; next("wave"); } }
     }
     raf = requestAnimationFrame(loop);
   }
