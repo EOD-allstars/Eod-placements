@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EOD · Wave test</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#E0338A; --ink:#151215; --mut:#7C6F78; --bg:#F4F0F3; --blush:#FCE7F1; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:Montserrat, system-ui, sans-serif; }
+  .wrap { max-width:520px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+  h1 { font-size:22px; margin:6px 0 4px; } .sub { color:var(--mut); font-size:14px; line-height:1.4; }
+  .card { background:#fff; border-radius:20px; padding:14px 16px; margin-top:12px; box-shadow:0 2px 10px rgba(40,10,30,.06); }
+  .btn { display:block; width:100%; border:0; border-radius:999px; padding:15px; font:800 15px Montserrat; cursor:pointer; margin-top:12px; background:linear-gradient(180deg,#FF6FB0,#E0338A); color:#fff; box-shadow:0 8px 20px rgba(224,51,138,.3); }
+  .btn.line { background:#fff; color:var(--ink); box-shadow:none; border:1.5px solid #E3D6DE; }
+  .row { display:flex; gap:8px; align-items:center; justify-content:space-between; font-size:14px; font-weight:600; margin:8px 0; }
+  .seg { display:flex; background:var(--bg); border-radius:999px; padding:3px; } .seg button { border:0; background:none; padding:7px 14px; border-radius:999px; font:700 13px Montserrat; cursor:pointer; color:var(--mut); }
+  .seg button.on { background:#fff; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  input[type=range] { width:150px; accent-color:#E0338A; }
+  /* workout screen */
+  #ws { position:fixed; inset:0; background:#0B0A0C; color:#fff; display:none; flex-direction:column; }
+  #ws.on { display:flex; }
+  .ex { padding:calc(14px + env(safe-area-inset-top)) 18px 10px; text-align:center; }
+  .ex small { color:#F6B6D6; font-weight:800; font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+  .ex b { display:block; font-size:34px; font-weight:900; letter-spacing:-.01em; margin-top:4px; }
+  .ex .t { font-size:15px; font-weight:700; color:#ddd; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .cam { position:relative; flex:1; min-height:0; display:grid; place-items:center; }
+  .box { position:relative; max-width:100%; max-height:100%; }
+  video { display:block; width:100%; height:100%; transform:scaleX(-1); border-radius:16px; }
+  .zone { position:absolute; border-radius:50%; border:3px dashed #FF6FB0; display:grid; place-items:center; transition:transform .15s; }
+  .zone .fill { position:absolute; inset:0; border-radius:50%; background:conic-gradient(#FF6FB0 var(--p,0%), rgba(255,111,176,.18) 0); opacity:.85; }
+  .zone span { position:relative; font-size:30px; }
+  .zone.hit { transform:scale(1.15); border-style:solid; }
+  .hint { position:absolute; left:0; right:0; bottom:10px; text-align:center; font-weight:800; font-size:14px; text-shadow:0 1px 6px #000; }
+  .meter { display:flex; gap:10px; justify-content:center; font-size:11px; color:#aaa; padding:6px 0 0; font-weight:600; }
+  .meter i { display:inline-block; height:6px; background:#FF6FB0; border-radius:3px; vertical-align:middle; margin-left:4px; }
+  .bot { display:flex; gap:8px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .bot button { flex:1; border:0; border-radius:999px; padding:13px; font:800 14px Montserrat; cursor:pointer; }
+  .bot .nx { background:#fff; color:var(--ink); } .bot .st { background:rgba(255,255,255,.14); color:#fff; }
+  .flash { position:fixed; inset:0; background:#FF6FB0; opacity:0; pointer-events:none; transition:opacity .4s; }
+  .flash.on { opacity:.45; transition:none; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td { padding:8px 0; border-bottom:1px solid #F1E8EE; } td:last-child { text-align:right; font-weight:700; }
+  .tag { font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:var(--blush); color:var(--pink); margin-left:6px; }
+  .err { color:#B3261E; font-weight:700; font-size:14px; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="setup">
+  <h1>👋 Wave to move on</h1>
+  <div class="sub">Test page. Prop your phone up so you're in the picture. When you finish an exercise, wave your hand inside the pink circle and the next one starts.</div>
+  <div class="card">
+    <div class="row">Circle side <div class="seg" id="side"><button data-s="left">Left</button><button data-s="right" class="on">Right</button></div></div>
+    <div class="row">Sensitivity <input type="range" id="sens" min="1" max="10" value="5"></div>
+    <div class="row">Time limit per exercise <div class="seg" id="cap"><button data-c="45">45s</button><button data-c="60" class="on">60s</button><button data-c="90">90s</button></div></div>
+    <div class="row">Show motion meter <input type="checkbox" id="dbg" style="width:20px;height:20px;accent-color:#E0338A"></div>
+  </div>
+  <div class="card"><b style="font-size:14px">Demo workout</b>
+    <div class="sub" style="margin-top:6px">20 push ups · 15 squats · 30 second plank (moves on by itself) · 10 tuck jumps · 20 sit ups</div></div>
+  <button class="btn" id="go">Start test workout</button>
+  <div class="err" id="err"></div>
+  <div class="card hidden" id="res" style="display:none"></div>
+</div>
+
+<div id="ws">
+  <div class="ex"><small id="exn">Exercise 1 of 5</small><b id="exb">20 push ups</b><div class="t" id="ext">0:00</div></div>
+  <div class="cam"><div class="box" id="box"><video id="v" playsinline muted autoplay></video><div class="zone" id="zone"><div class="fill"></div><span>👋</span></div>
+    <div class="hint" id="hint">Wave in the circle when you're done</div></div></div>
+  <div class="meter" id="meter" style="display:none"><span>Circle <i id="mz" style="width:0"></i></span><span>Body <i id="mb" style="width:0"></i></span></div>
+  <div class="bot"><button class="st" id="stop">End</button><button class="nx" id="next">Next ›</button></div>
+</div>
+<div class="flash" id="flash"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const EX = [["20 push ups", 0], ["15 squats", 0], ["30 second plank", 30], ["10 tuck jumps", 0], ["20 sit ups", 0]];
+  let side = "right", cap = 60, sens = 5, stream, i = 0, t0 = 0, raf, log = [], wake, actx;
+  // ---- settings ----
+  $("#side").onclick = e => { const b = e.target.closest("button"); if (!b) return; side = b.dataset.s; $("#side").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  $("#cap").onclick = e => { const b = e.target.closest("button"); if (!b) return; cap = +b.dataset.c; $("#cap").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  $("#sens").oninput = e => sens = +e.target.value;
+
+  // ---- motion detection ----
+  const W = 64, H = 48; const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { willReadFrequently:true });
+  let prev = null, hist = [], cool = 0, armed = 0, lastS = 0;
+  // zone in DISPLAY coords (0..1). Video is mirrored, so raw x = 1 - display x.
+  const Z = () => side === "right" ? { x:.70, y:.06, w:.26 } : { x:.04, y:.06, w:.26 };
+  function placeZone() { const box = $("#box"), z = Z(), bw = box.clientWidth, bh = box.clientHeight;
+    const d = z.w * bw; Object.assign($("#zone").style, { left:z.x * bw + "px", top:z.y * bh + "px", width:d + "px", height:d + "px" }); }
+  function sizeBox() { const v = $("#v"), cam = $(".cam"); if (!v.videoWidth) return;
+    const ar = v.videoWidth / v.videoHeight, cw = cam.clientWidth - 24, ch = cam.clientHeight - 8;
+    let w = cw, h = cw / ar; if (h > ch) { h = ch; w = ch * ar; }
+    $("#box").style.width = w + "px"; $("#box").style.height = h + "px"; placeZone(); }
+  function motion() {
+    const v = $("#v"); if (v.readyState < 2) return null;
+    cx.drawImage(v, 0, 0, W, H); const d = cx.getImageData(0, 0, W, H).data;
+    const g = new Uint8Array(W * H); for (let k = 0, j = 0; k < d.length; k += 4, j++) g[j] = (d[k] * 3 + d[k + 1] * 6 + d[k + 2]) / 10;
+    if (!prev) { prev = g; return null; }
+    const z = Z(); const bw = $("#box").clientWidth, bh = $("#box").clientHeight; const zh = z.w * bw / bh;
+    // raw (unmirrored) zone rect
+    const rx0 = Math.floor((1 - z.x - z.w) * W), rx1 = Math.ceil((1 - z.x) * W), ry0 = Math.floor(z.y * H), ry1 = Math.ceil((z.y + zh) * H);
+    const thr = 34 - sens * 2.4; let zc = 0, zn = 0, bc = 0, bn = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = y * W + x; const m = Math.abs(g[j] - prev[j]) > thr;
+      if (x >= rx0 && x < rx1 && y >= ry0 && y < ry1) { zn++; if (m) zc++; }
+      else if (x > W * .25 && x < W * .75 && y > H * .3) { bn++; if (m) bc++; } }
+    prev = g; return { z:zc / zn, b:bc / bn };
+  }
+  // ---- feedback ----
+  function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .35); o.start(); o.stop(actx.currentTime + .36); } catch (e) {} }
+  function flash() { const f = $("#flash"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 60); if (navigator.vibrate) navigator.vibrate(120); }
+  const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+  // ---- flow ----
+  function show() { const [n, timed] = EX[i]; $("#exn").textContent = `Exercise ${i + 1} of ${EX.length}`; $("#exb").textContent = n;
+    $("#hint").textContent = timed ? "Hold it! Moves on by itself" : "Wave in the circle when you're done"; $("#zone").style.visibility = timed ? "hidden" : "visible";
+    t0 = performance.now(); hist = []; armed = t0 + 2500; prev = null; }
+  function next(how) { const s = (performance.now() - t0) / 1000; log.push([EX[i][0], s, how]); beep(); flash();
+    i++; if (i >= EX.length) return finish(); show(); }
+  function loop() {
+    const now = performance.now(), el = (now - t0) / 1000, [, timed] = EX[i];
+    $("#ext").textContent = timed ? fmt(Math.max(0, timed - el)) + " left" : fmt(el) + (el > cap - 10 ? `  ·  moving on in ${Math.ceil(cap - el)}` : "");
+    if (timed && el >= timed) next("timer");
+    else if (!timed && el >= cap) next("time limit");
+    else if (!timed && now - lastS >= 100) { lastS = now;
+      const m = motion();
+      if (m) { $("#mz").style.width = Math.min(60, m.z * 120) + "px"; $("#mb").style.width = Math.min(60, m.b * 120) + "px";
+        // a "wave" frame = lots of movement in the circle, more than the body is moving
+        const hit = m.z > .12 && m.z > m.b * 1.6;
+        hist.push(hit ? 1 : 0); if (hist.length > 10) hist.shift();
+        const score = hist.reduce((a, b) => a + b, 0) / 10;
+        const z = $("#zone"); z.style.setProperty("--p", Math.round(Math.min(1, score / .6) * 100) + "%"); z.classList.toggle("hit", hit);
+        if (now > armed && hist.length >= 10 && score >= .6) next("wave"); }
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  function finish() { cancelAnimationFrame(raf); stop();
+    const r = $("#res"); r.style.display = "block";
+    r.innerHTML = `<b style="font-size:15px">Your times</b><table>${log.map(l => `<tr><td>${l[0]}<span class="tag">${l[2]}</span></td><td>${fmt(l[1])}</td></tr>`).join("")}</table>
+      <div class="sub" style="margin-top:8px">Total ${fmt(log.reduce((a, l) => a + l[1], 0))}</div>`; }
+  function stop() { $("#ws").classList.remove("on"); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; if (wake) wake.release().catch(() => {}); wake = null; }
+  $("#go").onclick = async () => { $("#err").textContent = ""; $("#res").style.display = "none";
+    try { beep(); stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user", width:{ ideal:640 }, height:{ ideal:480 } }, audio:false });
+    } catch (e) { $("#err").textContent = "Camera blocked: " + (e.message || e.name) + ". Open this page in Safari and allow the camera."; return; }
+    const v = $("#v"); v.srcObject = stream; await v.play().catch(() => {});
+    $("#ws").classList.add("on"); $("#meter").style.display = $("#dbg").checked ? "flex" : "none";
+    try { wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+    i = 0; log = []; show(); const wait = () => v.videoWidth ? sizeBox() : setTimeout(wait, 50); wait(); loop(); };
+  $("#next").onclick = () => next("tapped");
+  $("#stop").onclick = () => { cancelAnimationFrame(raf); if (log.length) finish(); else stop(); };
+  addEventListener("resize", sizeBox);
+})();
+</script>
+</body>
+</html>
