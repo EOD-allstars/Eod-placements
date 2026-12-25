@@ -8,21 +8,39 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>EOD Athlete Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
   :root { --pink:#E0338A; --pink2:#FF5FA8; --blush:#FCE7F1; --blush2:#FFF4F9; --ink:#141215; --mut:#7A6F78; --bg:#F4F0F3; --card:#FFFFFF; --line:#EFE6EC; --ok:#1F9D55; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; background:var(--bg); color:var(--ink); font-family:Montserrat, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
   button { font:inherit; color:inherit; }
   .app { max-width:480px; margin:0 auto; min-height:100dvh; background:var(--bg); position:relative; padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
-  /* top bar */
-  .top { position:sticky; top:0; z-index:5; background:#0B0A0C; color:#fff; padding:calc(10px + env(safe-area-inset-top)) 14px 16px; display:grid; grid-template-columns:44px 1fr 44px; align-items:center; border-radius:0 0 22px 22px; }
-  .top .ib { width:40px; height:40px; border:0; background:transparent; display:grid; place-items:center; cursor:pointer; color:#fff; }
-  .top .ib svg { width:22px; height:22px; }
+  /* top bar: light and simple */
+  .top { position:sticky; top:0; z-index:5; background:rgba(244,240,243,.92); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); padding:calc(8px + env(safe-area-inset-top)) 12px 8px; display:grid; grid-template-columns:44px 1fr 44px; align-items:center; }
+  .top .ib { width:40px; height:40px; border:0; background:#fff; border-radius:50%; display:grid; place-items:center; cursor:pointer; color:var(--ink); box-shadow:0 2px 8px rgba(40,10,30,.08); }
+  .top .ib svg { width:20px; height:20px; }
+  .top .mark { width:40px; height:40px; object-fit:contain; }
+  .top .tt { text-align:center; font-weight:800; font-size:15px; letter-spacing:.02em; }
   .logo { text-align:center; line-height:.9; }
-  .logo b { display:block; font-family:"Archivo Black", Montserrat, sans-serif; font-size:26px; letter-spacing:-.02em; transform:skewX(-8deg); }
+  .logo b { display:block; font-family:Montserrat, sans-serif; font-weight:900; font-size:26px; letter-spacing:-.02em; transform:skewX(-8deg); }
   .logo span { display:block; font-weight:800; font-style:italic; font-size:13px; letter-spacing:.06em; margin-top:2px; }
-  .dot { position:absolute; width:8px; height:8px; border-radius:50%; background:var(--pink2); transform:translate(9px,-9px); }
+  .quote { position:relative; padding:16px 34px 6px; text-align:center; }
+  .quote q { display:block; quotes:none; font-family:Yellowtail, cursive; font-size:30px; line-height:1.1; color:var(--ink); }
+  .quote small { display:block; margin-top:8px; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--pink); }
+  .quote .qbtn { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:28px; height:28px; border:0; border-radius:50%; background:#fff; color:var(--pink); display:grid; place-items:center; cursor:pointer; box-shadow:0 2px 6px rgba(40,10,30,.1); padding:0; }
+  .quote .qbtn svg { width:13px; height:13px; }
+  .qlist .q { display:block; width:100%; text-align:left; border:2px solid transparent; background:#fff; border-radius:16px; padding:14px 16px; margin-bottom:8px; cursor:pointer; font-family:Yellowtail, cursive; font-size:22px; line-height:1.2; color:var(--ink); }
+  .qlist .q.on { border-color:var(--pink); }
+  .qlist .q small { display:block; font:700 11px Montserrat; color:var(--mut); margin-top:4px; letter-spacing:.06em; text-transform:uppercase; }
+  .qown textarea { width:100%; min-height:80px; border:1.5px solid #E8DDE4; border-radius:14px; padding:12px; font:500 15px Montserrat; resize:none; box-sizing:border-box; }
+  /* profile */
+  .prof { padding:18px 16px; display:flex; gap:14px; align-items:center; }
+  .av { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,#FF6FB0,#E0338A); color:#fff; display:grid; place-items:center; font-family:Montserrat, sans-serif; font-weight:900; font-size:28px; flex:none; box-shadow:0 6px 16px rgba(224,51,138,.3); }
+  .prof b { font-size:22px; display:block; letter-spacing:-.01em; }
+  .tchips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .tchips span { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; background:var(--blush2); color:var(--pink); border-radius:999px; padding:4px 9px 4px 4px; }
+  .tchips img { width:18px; height:18px; object-fit:contain; border-radius:50%; background:#0B0A0C; }
+  .tlist .row img { width:42px; height:42px; object-fit:contain; border-radius:12px; background:#0B0A0C; padding:3px; flex:none; }
   main { padding:16px 16px 10px; }
   h1 { font-size:22px; margin:6px 2px 2px; letter-spacing:-.01em; }
   .sub { color:var(--mut); font-size:13.5px; margin:2px 2px 14px; }
@@ -32,7 +50,7 @@
   .team { display:flex; gap:14px; align-items:center; padding:12px; }
   .team .ph { width:84px; height:84px; border-radius:14px; background:linear-gradient(135deg,#2B1222,#0B0A0C); display:grid; place-items:center; overflow:hidden; flex:none; }
   .team .ph img { width:92%; height:92%; object-fit:contain; }
-  .team .ph i { font-style:normal; font-family:"Archivo Black"; color:var(--pink2); font-size:26px; }
+  .team .ph i { font-style:normal; font-family:Montserrat, sans-serif; font-weight:900; color:var(--pink2); font-size:26px; }
   .team b { font-size:21px; display:block; letter-spacing:-.01em; }
   .team small { color:var(--mut); font-size:14px; }
   .chips { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 12px; scrollbar-width:none; }
@@ -101,8 +119,8 @@
   .stage { position:relative; border-radius:20px; overflow:hidden; background:#0B0A0C; aspect-ratio:3/4; }
   .stage video.wv { width:100%; height:100%; object-fit:contain; }
   .demo { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#fff; padding:20px; background:radial-gradient(120% 80% at 50% 0%,#3B1430,#0B0A0C 70%); }
-  .demo .mv { font-family:"Archivo Black"; font-size:34px; line-height:1.05; }
-  .demo .tm { font-family:"Archivo Black"; font-size:86px; color:var(--pink2); line-height:1; margin-top:6px; }
+  .demo .mv { font-family:Montserrat, sans-serif; font-weight:900; font-size:34px; line-height:1.05; }
+  .demo .tm { font-family:Montserrat, sans-serif; font-weight:900; font-size:86px; color:var(--pink2); line-height:1; margin-top:6px; }
   .demo .nx { opacity:.7; font-size:14px; margin-top:10px; }
   .self { position:absolute; right:10px; bottom:10px; width:30%; aspect-ratio:3/4; object-fit:cover; border-radius:12px; border:2px solid var(--pink2); transform:scaleX(-1); background:#222; }
   .recb { position:absolute; left:10px; top:10px; display:flex; gap:6px; align-items:center; background:rgba(0,0,0,.55); color:#fff; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:800; }
@@ -118,7 +136,7 @@
   /* stats */
   .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
   .stat { background:#fff; border-radius:16px; padding:14px 10px; text-align:center; box-shadow:0 4px 14px rgba(40,10,30,.05); }
-  .stat b { display:block; font-family:"Archivo Black"; font-size:26px; color:var(--pink); }
+  .stat b { display:block; font-family:Montserrat, sans-serif; font-weight:900; font-size:26px; color:var(--pink); }
   .stat small { font-size:11.5px; color:var(--mut); font-weight:700; }
   .sub-item { display:flex; gap:12px; align-items:flex-start; padding:12px; background:#fff; border-radius:16px; margin-bottom:10px; box-shadow:0 4px 14px rgba(40,10,30,.05); }
   .sub-item video { width:76px; height:100px; object-fit:cover; border-radius:10px; background:#000; flex:none; }
@@ -149,7 +167,7 @@
   <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button data-go="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Progress</button>
   <button data-go="resources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Resources</button>
-  <button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+  <button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -172,20 +190,24 @@
   const LOGOS = { "Lady Lynx":"lady-lynx.webp", "Youth Intermediate":"youth-intermediate.webp", "Platinum Krew":"platinum-krew.webp", "Pink Poison":"pink-poison.webp", "Claw Katz":"claw-katz.webp" };
   const ATHLETE = { first:"Mia", last:"Demo", teams:["Lady Lynx","Youth Intermediate","Platinum Krew"] };
   const CATS = {
-    program:{ name:"Team Program", icon:"cal" }, skill:{ name:"Skill Development", icon:"bars" },
+    skill:{ name:"Skill Development", icon:"bars" },
     cond:{ name:"Conditioning", icon:"dumb" }, flex:{ name:"Flexibility", icon:"flex" }
   };
   const W = [
     { id:"jump1", cat:"skill", focus:"jump", title:"Jump development", mins:8, lvl:"All levels", desc:"Toe touch and pike prep. Focus on a fast whip and pointed toes.", moves:[["Warm up: star jumps",40],["Rest",15],["Seated toe-touch lifts",40],["Rest",15],["Jump drill: hit & hold",45],["Rest",15],["Tuck jumps",40],["Cool down stretch",30]] },
     { id:"core1", cat:"cond", focus:"core", title:"Core stability", mins:10, lvl:"All levels", desc:"Hollow body strength for stunts and tumbling.", moves:[["Hollow hold",30],["Rest",15],["Dead bugs",40],["Rest",15],["Plank",40],["Rest",15],["Side plank (L)",30],["Side plank (R)",30],["Hollow rocks",30]] },
     { id:"flex1", cat:"flex", focus:"flex", title:"Flexibility", mins:8, lvl:"All levels", desc:"Active flexibility for jumps and kicks.", moves:[["Hip circles",30],["Lunge stretch (L)",40],["Lunge stretch (R)",40],["Splits (L)",45],["Splits (R)",45],["Middle splits",45],["Bridge",30]] },
-    { id:"mind1", cat:"program", focus:"mind", title:"Performance mindset", mins:5, lvl:"All levels", desc:"Visualise your routine and set a goal for the week.", moves:[["Breathe in for 4, out for 6",60],["Visualise your routine",120],["Pick one goal for this week",60],["Say your team motto",30]] },
-    { id:"prog1", cat:"program", title:"Week 1: Lady Lynx team program", mins:15, lvl:"Lady Lynx", desc:"This week: jumps, core and a stamina finisher.", moves:[["Warm up",60],["Jump series x3",90],["Rest",30],["Core circuit",120],["Rest",30],["Stamina finisher: 30s on, 15s off",180],["Stretch",60]] },
+    { id:"mind1", cat:"skill", focus:"mind", title:"Performance mindset", mins:5, lvl:"All levels", desc:"Visualise your routine and set a goal for the week.", moves:[["Breathe in for 4, out for 6",60],["Visualise your routine",120],["Pick one goal for this week",60],["Say your team motto",30]] },
+    { id:"prog1", cat:"cond", title:"Week 1: Lady Lynx team program", mins:15, lvl:"Lady Lynx", desc:"This week: jumps, core and a stamina finisher.", moves:[["Warm up",60],["Jump series x3",90],["Rest",30],["Core circuit",120],["Rest",30],["Stamina finisher: 30s on, 15s off",180],["Stretch",60]] },
     { id:"cond2", cat:"cond", title:"Stamina builder", mins:12, lvl:"Youth & up", desc:"Full-out routine stamina at home.", moves:[["High knees",40],["Rest",20],["Jump squats",40],["Rest",20],["Mountain climbers",40],["Rest",20],["Burpees",40],["Rest",20],["Star jumps",40]] },
     { id:"skill2", cat:"skill", title:"Motion technique", mins:6, lvl:"All levels", desc:"Sharp, tight motions for cheer.", moves:[["High V / Low V",45],["T / Broken T",45],["Daggers & Buckets",45],["Punch / Diagonal",45],["8-count motion sequence",60]] },
     { id:"flex2", cat:"flex", title:"Back flexibility", mins:7, lvl:"All levels", desc:"Safe back flexibility for bridges and walkovers.", moves:[["Cat / cow",40],["Cobra",40],["Rest",15],["Bridge holds",60],["Child's pose",40],["Bridge holds",60]] }
   ];
   const FOCUS = ["jump1","core1","flex1","mind1"];
+  ATHLETE.teams.forEach((t, k) => {
+    W.push({ id:"tp" + k + "a", cat:"team", team:t, title:"Week 1 program", mins:15, lvl:t, desc:t + ": this week's at-home program set by your coaches.", moves:[["Warm up",60],["Jump series x3",90],["Rest",30],["Core circuit",120],["Rest",30],["Stamina finisher",180],["Stretch",60]] });
+    W.push({ id:"tp" + k + "b", cat:"team", team:t, title:"Week 2 program", mins:12, lvl:t, desc:t + ": routine stamina and clean technique.", moves:[["Warm up",60],["Motions 8-counts",90],["Rest",30],["Full-out stamina 30/15",180],["Stretch",60]] });
+  });
   const RES = [
     { t:"Mindset", s:"Nerves, confidence and comp-day routines", i:"brain" },
     { t:"Recovery", s:"Sleep, stretching and looking after injuries", i:"heart" },
@@ -199,6 +221,21 @@
       { t:"Improve my jump technique", on:false }, { t:"Develop a stronger hollow hold", on:false },
       { t:"Improve my active flexibility", on:false }, { t:"Complete my monthly reflection", on:false } ],
     coach:false, hist:[] };
+  const QUOTES = [
+    ["Work like it matters to you.", ""],
+    ["Get good at doing hard things.", ""],
+    ["Stay with it long enough to see how good you can get.", ""],
+    ["Give yourself a reason to be proud.", ""],
+    ["See what happens when you give it everything you've got.", ""],
+    ["Be serious about getting better. Have fun getting there.", ""],
+    ["Back yourself enough to go all in.", ""],
+    ["Do the reps nobody sees.", ""],
+    ["Show up on the days you don't feel like it.", ""],
+    ["Discipline over motivation.", ""],
+    ["The work works.", ""],
+    ["Do the boring stuff really well.", ""],
+  ];
+  S.quote = QUOTES[0];
   const CHAL = { k:"January challenge", t:"20 workouts in 31 days", goal:20 };
 
   const $ = s => document.querySelector(s);
@@ -208,10 +245,9 @@
   const doneIds = () => new Set(S.subs.map(x => x.wid));
   const logo = t => LOGOS[t] ? `<img src="${LOGOS[t]}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${t.split(' ').map(w=>w[0]).join('')}'}))">` : `<i>${t.split(" ").map(w => w[0]).join("")}</i>`;
 
-  function top(back) {
-    return `<div class="top"><button class="ib" ${back ? 'data-back' : 'style="visibility:hidden"'} aria-label="Back">${svg("back", 2.4)}</button>
-      <div class="logo"><b>EOD</b><span>ATHLETE HUB</span></div>
-      <button class="ib" data-go="progress" aria-label="Notifications" style="position:relative">${svg("bell")}${S.subs.some(x => x.status === "reviewed" && !x.seen) ? '<span class="dot"></span>' : ''}</button></div>`;
+  function top(back, title) {
+    return `<div class="top">${back ? `<button class="ib" data-back aria-label="Back">${svg("back", 2.4)}</button>` : `<img class="mark" src="eod-logo.png" alt="EOD">`}
+      <div class="tt">${title || "Athlete Hub"}</div><span></span></div>`;
   }
   function go(r, push = true) { if (push && S.route !== r) S.hist.push(S.route); S.route = r; render(); window.scrollTo(0, 0); }
   function back() { S.route = S.hist.pop() || "home"; render(); window.scrollTo(0, 0); }
@@ -230,68 +266,73 @@
   V.home = () => {
     const done = doneIds(); const n = S.subs.length;
     return top(false) + `<main>
-      <h1>Welcome, ${ATHLETE.first}!</h1><div class="sub">Your team's development focus this month</div>
-      ${ATHLETE.teams.length > 1 ? `<div class="chips">${ATHLETE.teams.map(t => `<button class="chip ${t === S.team ? 'on' : ''}" data-team="${t}">${t}</button>`).join("")}</div>` : ""}
-      <div class="card team"><div class="ph">${logo(S.team)}</div><div><b>${S.team}</b><small>Team Hub</small></div></div>
-      <div class="menu">
-        ${Object.entries(CATS).map(([k, c]) => { const ws = W.filter(w => w.cat === k); const left = ws.filter(w => !done.has(w.id)).length;
-          return `<button class="row" data-cat="${k}"><span class="ic">${svg(c.icon)}</span><b>${c.name}</b>${left ? `<span class="cnt">${left} new</span>` : ''}<span class="chev">${svg("chev", 2.4)}</span></button>`; }).join("")}
+      <div class="card prof"><div class="av">${ATHLETE.first[0]}</div><div style="min-width:0"><b>${ATHLETE.first} ${ATHLETE.last}</b>
+        <div class="tchips">${ATHLETE.teams.map(t => `<span>${LOGOS[t] ? `<img src="${LOGOS[t]}" alt="">` : ""}${t}</span>`).join("")}</div></div></div>
+      <div class="quote"><q>${S.quote[0]}</q>${S.quote[1] ? `<small>${S.quote[1]}</small>` : ""}<button class="qbtn" data-go2="quote" aria-label="Change quote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
+      <div class="stats" style="margin-top:10px"><div class="stat"><b>${n}</b><small>Workouts</small></div><div class="stat"><b>${n ? 1 : 0}</b><small>Week streak</small></div><div class="stat"><b>${n}/${CHAL.goal}</b><small>Challenge</small></div></div>
+      <div class="menu" style="margin-top:14px">
+        <button class="row" data-go2="teams"><span class="ic">${svg("cal")}</span><b>Team Programs</b><span class="chev">${svg("chev", 2.4)}</span></button>
+        ${Object.entries(CATS).map(([k, c]) => `<button class="row" data-cat="${k}"><span class="ic">${svg(c.icon)}</span><b>${c.name}</b><span class="chev">${svg("chev", 2.4)}</span></button>`).join("")}
         <button class="row" data-go="resources"><span class="ic">${svg("layers")}</span><b>Resources</b><span class="chev">${svg("chev", 2.4)}</span></button>
       </div>
-      <h3>This month's focus</h3>
-      <div class="tiles">${FOCUS.map(id => { const w = W.find(x => x.id === id); const d = done.has(id);
-        return `<button class="tile ${d ? 'done' : ''}" data-wo="${id}"><span class="ic">${svg(d ? "check" : ({jump:"jump",core:"core",flex:"flex",mind:"brain"})[w.focus], 2.2)}</span><b>${w.title}</b><small>${d ? "Done ✓" : w.mins + " minutes · Optional"}</small></button>`; }).join("")}</div>
-      <h3>Monthly challenge</h3>
-      <div class="chal"><div class="k">${CHAL.k}</div><b>${CHAL.t}</b><p>Every workout you submit counts. Finish to earn your January badge.</p>
-        <div class="bar"><i style="width:${Math.min(100, n / CHAL.goal * 100)}%"></i></div><div class="meta"><span>${n} of ${CHAL.goal} done</span><span>${S.team}: 18 athletes taking part</span></div></div>
-      <h3>My personal goals</h3>
+      <h3>My goals</h3>
       <div class="card goals">${S.goals.map((g, i) => `<div class="goal ${g.on ? 'on' : ''}" data-goal="${i}"><span class="box">${g.on ? svg("check", 3) : ""}</span><span>${g.t}</span></div>`).join("")}
         <div class="add"><input id="newGoal" placeholder="Add a goal"><button id="addGoal">Add</button></div></div>
+      <h3>Monthly challenge</h3>
+      <div class="chal"><div class="k">${CHAL.k}</div><b>${CHAL.t}</b><p>Every workout you submit counts.</p>
+        <div class="bar"><i style="width:${Math.min(100, n / CHAL.goal * 100)}%"></i></div><div class="meta"><span>${n} of ${CHAL.goal} done</span><span>${Math.max(0, CHAL.goal - n)} to go</span></div></div>
     </main>`;
   };
-
-  V.cat = () => { const c = CATS[S.cat]; const done = doneIds(); const ws = W.filter(w => w.cat === S.cat);
-    return top(true) + `<main><h1>${c.name}</h1><div class="sub">${S.team} · follow along and film your timelapse</div>
+  V.quote = () => { const own = QUOTES.some(q => q[0] === S.quote[0]) ? "" : S.quote[0];
+    return top(true, "My quote") + `<main><h1>My quote</h1><div class="sub">This shows on your home page</div>
+      <h3>Write your own</h3><div class="card qown" style="padding:12px"><textarea id="ownQ" maxlength="120" placeholder="Type your own quote">${own}</textarea>
+      <button class="btn pink" id="saveQ" style="margin-top:10px">Use my quote</button></div>
+      <h3>Or pick one</h3><div class="qlist">${QUOTES.map((q, i) => `<button class="q ${S.quote[0] === q[0] ? 'on' : ''}" data-quote="${i}">${q[0]}</button>`).join("")}</div></main>`; };
+  V.teams = () => top(true, "Team Programs") + `<main><h1>Team Programs</h1><div class="sub">Programs set by your coaches for each of your teams</div>
+      <div class="menu tlist">${ATHLETE.teams.map(t => { const ws = W.filter(w => w.team === t);
+        return `<button class="row" data-tp="${t}">${LOGOS[t] ? `<img src="${LOGOS[t]}" alt="">` : `<span class="ic">${svg("cal")}</span>`}<span style="flex:1"><b style="display:block">${t}</b><small style="color:var(--mut);font-size:12.5px">${ws.length} programs</small></span><span class="chev">${svg("chev", 2.4)}</span></button>`; }).join("")}</div></main>`;
+  V.cat = () => { const isT = S.cat === "team"; const c = isT ? { name:S.team, icon:"cal" } : CATS[S.cat]; const ws = W.filter(w => isT ? w.team === S.team : w.cat === S.cat);
+    return top(true, isT ? "Team Program" : c.name) + `<main><h1>${c.name}</h1><div class="sub">${isT ? "Team program" : "For all athletes"} · follow along and film your timelapse</div>
       ${ws.map(w => { const s = S.subs.find(x => x.wid === w.id);
         return `<button class="wo" data-wo="${w.id}"><span class="th">${svg(c.icon)}</span><span style="flex:1"><b>${w.title}</b><small>${w.mins} min · ${w.lvl}</small><br>
           ${s ? (s.status === "reviewed" ? '<span class="tag ok">Coach reviewed ✓</span>' : '<span class="tag wait">Waiting for coach</span>') : '<span class="tag">Optional</span>'}</span><span class="chev">${svg("chev", 2.4)}</span></button>`; }).join("")}
     </main>`; };
 
   V.wo = () => { const w = W.find(x => x.id === S.wo); const tot = w.moves.reduce((a, m) => a + m[1], 0);
-    return top(true) + `<main><div class="hero"><span class="tag">${w.mins} min · ${w.lvl}</span><h2 style="margin-top:8px">${w.title}</h2><div class="sub" style="margin:0">${w.desc}</div>
+    return top(true, "Workout") + `<main><div class="hero"><span class="tag">${w.mins} min · ${w.lvl}</span><h2 style="margin-top:8px">${w.title}</h2><div class="sub" style="margin:0">${w.desc}</div>
       <ul class="moves">${w.moves.map(m => `<li>${m[0]}<span>${m[1] >= 60 ? fmt(m[1]) : m[1] + "s"}</span></li>`).join("")}</ul></div>
       <button class="btn pink" id="startWo">${svg("play")} Start &amp; film timelapse</button>
       <p class="note">Prop your phone up facing you. The workout plays on screen and the front camera films a timelapse (${fmt(tot)}). When it ends you can submit it to your coach.</p>
     </main>`; };
 
-  V.play = () => top(false) + `<main><div class="stage"><div class="demo"><div class="mv" id="mv">Get ready</div><div class="tm" id="tm">3</div><div class="nx" id="nx"></div></div>
+  V.play = () => top(false, "Recording") + `<main><div class="stage"><div class="demo"><div class="mv" id="mv">Get ready</div><div class="tm" id="tm">3</div><div class="nx" id="nx"></div></div>
       <video class="self" id="self" playsinline muted autoplay></video><div class="recb"><i></i> Recording</div></div>
       <div class="bar lt"><i id="pg" style="width:0"></i></div><div class="prow"><span id="el">0:00</span><span id="fr">0 photos</span><span id="tt"></span></div>
       <button class="btn line" id="finish">Finish</button><button class="btn line" id="cancel" style="margin-top:8px">Cancel</button></main>`;
 
-  V.result = () => top(false) + `<main><h1 id="rt">Making your timelapse…</h1><div class="bar lt" style="margin:10px 0 14px"><i id="mk" style="width:0"></i></div>
+  V.result = () => top(false, "Your timelapse") + `<main><h1 id="rt">Making your timelapse…</h1><div class="bar lt" style="margin:10px 0 14px"><i id="mk" style="width:0"></i></div>
       <video class="out hidden" id="out" controls playsinline></video><p class="note" id="ri"></p>
       <button class="btn pink hidden" id="submit">Submit to my coach</button><button class="btn line hidden" id="redo">Redo</button></main>`;
 
   V.progress = () => { const n = S.subs.length; S.subs.forEach(x => { if (x.status === "reviewed") x.seen = true; });
     const streak = n ? 1 : 0;
-    return top(false) + `<main><h1>My progress</h1><div class="sub">${ATHLETE.first} · ${ATHLETE.teams.join(", ")}</div>
+    return top(false, "Progress") + `<main><h1>My progress</h1><div class="sub">${ATHLETE.first} · ${ATHLETE.teams.join(", ")}</div>
       <div class="stats"><div class="stat"><b>${n}</b><small>Workouts</small></div><div class="stat"><b>${streak}</b><small>Week streak</small></div><div class="stat"><b>${S.goals.filter(g => g.on).length}/${S.goals.length}</b><small>Goals</small></div></div>
       <h3>${CHAL.k}</h3><div class="card" style="padding:14px"><b style="font-size:15px">${CHAL.t}</b><div class="bar lt"><i style="width:${Math.min(100, n / CHAL.goal * 100)}%"></i></div><div class="prow"><span>${n} of ${CHAL.goal}</span><span>${Math.max(0, CHAL.goal - n)} to go</span></div></div>
       <h3>My submissions</h3>${S.subs.length ? S.subs.slice().reverse().map(x => `<div class="sub-item"><video src="${x.url}" muted playsinline></video><div style="flex:1"><b>${x.title}</b><small>${x.when}</small><br>
         ${x.status === "reviewed" ? `<span class="tag ok">Reviewed by ${x.by} ✓</span>${x.note ? `<div class="fb">💬 ${x.note}</div>` : ""}` : '<span class="tag wait">Waiting for coach</span>'}</div></div>`).join("") : '<div class="empty">No workouts yet. Pick one from your Team Hub to get started!</div>'}
     </main>`; };
 
-  V.resources = () => top(false) + `<main><h1>Resources</h1><div class="sub">Mindset, recovery, nutrition and more</div>
+  V.resources = () => top(S.hist.length > 0, "Resources") + `<main><h1>Resources</h1><div class="sub">Mindset, recovery, nutrition and more</div>
       <div class="menu">${RES.map(r => `<button class="row" data-res="${r.t}"><span class="ic">${svg(r.i)}</span><span style="flex:1"><b style="display:block">${r.t}</b><small style="color:var(--mut);font-size:12.5px">${r.s}</small></span><span class="chev">${svg("chev", 2.4)}</span></button>`).join("")}</div></main>`;
 
-  V.profile = () => top(false) + `<main><h1>${ATHLETE.first} ${ATHLETE.last}</h1><div class="sub">Athlete profile</div>
+  V.profile = () => top(false, "More") + `<main><h1>${ATHLETE.first} ${ATHLETE.last}</h1><div class="sub">Athlete profile</div>
       <div class="card" style="padding:6px 14px">${ATHLETE.teams.map(t => `<div class="goal" style="cursor:default"><span class="ic" style="width:36px;height:36px">${svg("star")}</span><span>${t}</span></div>`).join("")}</div>
       <h3>Staff</h3><button class="row" id="coachBtn"><span class="ic">${svg("check", 2.4)}</span><span style="flex:1"><b style="display:block">Coach view (demo)</b><small style="color:var(--mut);font-size:12.5px">See how coaches review timelapses</small></span><span class="chev">${svg("chev", 2.4)}</span></button>
       <button class="btn line" id="logout">Log out</button></main>`;
 
   V.coach = () => { const q = S.subs.filter(x => x.status !== "reviewed");
-    return top(true) + `<main><span class="coach-tag">Coach view</span><h1 style="margin-top:8px">To review</h1><div class="sub">Lady Lynx · ${q.length} waiting</div>
+    return top(true, "Coach view") + `<main><span class="coach-tag">Coach view</span><h1 style="margin-top:8px">To review</h1><div class="sub">Lady Lynx · ${q.length} waiting</div>
       ${q.length ? q.map(x => `<div class="rv" data-sid="${x.id}"><b>${ATHLETE.first} ${ATHLETE.last}</b> · <small style="color:var(--mut)">${x.title} · ${x.when}</small>
         <video src="${x.url}" controls playsinline></video><textarea rows="2" placeholder="Quick note for ${ATHLETE.first} (optional)"></textarea>
         <div class="two"><button class="btn line" data-q="Great work! 💗">💗 Great work</button><button class="btn pink" data-ok>✓ Mark reviewed</button></div></div>`).join("")
@@ -313,14 +354,18 @@
     if (t.dataset.go) { S.hist = []; return go(t.dataset.go, false); }
     if (t.dataset.team) { S.team = t.dataset.team; return render(); }
     if (t.dataset.cat) { S.cat = t.dataset.cat; return go("cat"); }
+    if (t.dataset.go2) return go(t.dataset.go2);
+    if (t.dataset.tp) { S.cat = "team"; S.team = t.dataset.tp; return go("cat"); }
     if (t.dataset.wo) { S.wo = t.dataset.wo; return go("wo"); }
     if (t.dataset.res) return toast(t.dataset.res + ": coming soon");
+    if (t.dataset.quote !== undefined) { S.quote = QUOTES[+t.dataset.quote]; return back(); }
     if (t.dataset.goal !== undefined) { const g = S.goals[+t.dataset.goal]; g.on = !g.on; return render(); }
     if (t.dataset.q !== undefined) { t.closest(".rv").querySelector("textarea").value = t.dataset.q; return; }
     if (t.matches("[data-ok]")) { const box = t.closest(".rv"); const s = S.subs.find(x => x.id === box.dataset.sid);
       s.status = "reviewed"; s.by = "Coach Lydia"; s.note = box.querySelector("textarea").value.trim(); s.seen = false; toast("Reviewed ✓ " + ATHLETE.first + " will see it"); return render(); }
     switch (t.id) {
       case "loginBtn": case "demoBtn": S.hist = []; return go("home", false);
+      case "saveQ": { const v = $("#ownQ").value.trim(); if (v) { S.quote = [v, ""]; back(); } return; }
       case "addGoal": { const v = $("#newGoal").value.trim(); if (v) { S.goals.push({ t:v, on:false }); render(); } return; }
       case "startWo": return startWorkout();
       case "finish": return finishWorkout();
@@ -372,7 +417,7 @@
       rec.ondataavailable = e => e.data && e.data.size && ch.push(e.data); const done = new Promise(r => rec.onstop = r);
       const date = new Date().toLocaleDateString("en-AU", { day:"numeric", month:"short" });
       const draw = (im, i) => { x.drawImage(im, 0, 0, Wd, H); const g = x.createLinearGradient(0, H - 130, 0, H); g.addColorStop(0, "rgba(11,10,12,0)"); g.addColorStop(1, "rgba(11,10,12,.85)"); x.fillStyle = g; x.fillRect(0, H - 130, Wd, 130);
-        x.fillStyle = "#FF5FA8"; x.font = "26px 'Archivo Black', sans-serif"; x.fillText("EOD ATHLETE HUB", 22, H - 64);
+        x.fillStyle = "#FF5FA8"; x.font = "900 26px Montserrat, sans-serif"; x.fillText("EOD ATHLETE HUB", 22, H - 64);
         x.fillStyle = "#fff"; x.font = "700 18px Montserrat, sans-serif"; x.fillText(`${ATHLETE.first} · ${w.title} · ${date}`, 22, H - 34);
         x.font = "800 18px Montserrat, sans-serif"; const tt = fmt(worked * (i + 1) / imgs.length); x.fillText(tt, Wd - 22 - x.measureText(tt).width, H - 34); };
       draw(imgs[0], 0); rec.start(250);
