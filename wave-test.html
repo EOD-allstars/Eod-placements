@@ -23,8 +23,8 @@
   #ws.on { display:flex; }
   .ex { padding:calc(14px + env(safe-area-inset-top)) 18px 10px; text-align:center; }
   .ex small { color:#F6B6D6; font-weight:800; font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
-  .ex b { display:block; font-size:34px; font-weight:900; letter-spacing:-.01em; margin-top:4px; }
-  .ex .t { font-size:15px; font-weight:700; color:#ddd; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .ex b { display:block; font-size:50px; line-height:1.02; font-weight:900; letter-spacing:-.01em; margin-top:4px; }
+  .ex .t { font-size:20px; font-weight:700; color:#ddd; margin-top:4px; font-variant-numeric:tabular-nums; }
   .cam { position:relative; flex:1; min-height:0; display:grid; place-items:center; }
   .box { position:relative; max-width:100%; max-height:100%; }
   video { display:block; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); border-radius:16px; }
@@ -40,11 +40,23 @@
   .bot .nx { background:#fff; color:var(--ink); } .bot .st { background:rgba(255,255,255,.14); color:#fff; }
   @media (orientation:landscape) and (max-height:600px) {
     #ws.on { display:grid; grid-template-columns:34% 1fr; grid-template-rows:1fr auto auto; padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
-    #ws .ex { grid-column:1; grid-row:1; align-self:center; } #ws .ex b { font-size:28px; }
+    #ws .ex { grid-column:1; grid-row:1; align-self:center; } #ws .ex b { font-size:44px; }
     #ws .meter { grid-column:1; grid-row:2; } #ws .bot { grid-column:1; grid-row:3; flex-direction:column; }
     #ws .cam { grid-column:2; grid-row:1 / 4; padding:10px 0; }
     #ws .hint { font-size:12px; }
   }
+  .zone { opacity:1; transition:transform .15s, opacity .4s; } .zone.off { opacity:0; transform:scale(.6); pointer-events:none; }
+  .zone.burst { animation:burst .55s ease-out forwards; } @keyframes burst { 0% { transform:scale(1); opacity:1; } 60% { transform:scale(1.7); opacity:.9; } 100% { transform:scale(2.2); opacity:0; } }
+  .spark { position:absolute; width:10px; height:10px; border-radius:50%; background:#FF6FB0; pointer-events:none; animation:spark .7s ease-out forwards; }
+  @keyframes spark { to { transform:translate(var(--dx), var(--dy)) scale(.3); opacity:0; } }
+  .ov { position:fixed; inset:0; z-index:9; display:none; place-items:center; text-align:center; background:rgba(11,10,12,.88); color:#fff; padding:20px; }
+  .ov.on { display:grid; animation:fadein .25s; } @keyframes fadein { from { opacity:0; } }
+  .ov .big { font-size:76px; line-height:1; } .ov h2 { font-size:38px; font-weight:900; margin:10px 0 4px; } .ov p { margin:0; color:#F6B6D6; font-weight:700; font-size:18px; }
+  .ov .k { font-size:13px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#F6B6D6; }
+  .ov .nx { font-size:44px; font-weight:900; margin:8px 0 18px; line-height:1.05; }
+  .ov .cd { width:110px; height:110px; margin:0 auto; border-radius:50%; background:linear-gradient(180deg,#FF6FB0,#E0338A); display:grid; place-items:center; font-size:56px; font-weight:900; animation:pop .9s ease-out infinite; }
+  @keyframes pop { 0% { transform:scale(1.25); } 30% { transform:scale(1); } }
+  .upnext { margin-top:6px; font-size:13px; color:#aaa; font-weight:700; }
   .flash { position:fixed; inset:0; background:#FF6FB0; opacity:0; pointer-events:none; transition:opacity .4s; }
   .flash.on { opacity:.45; transition:none; }
   table { width:100%; border-collapse:collapse; font-size:14px; } td { padding:8px 0; border-bottom:1px solid #F1E8EE; } td:last-child { text-align:right; font-weight:700; }
@@ -60,6 +72,7 @@
     <div class="row">Circle side <div class="seg" id="side"><button data-s="left">Left</button><button data-s="right" class="on">Right</button></div></div>
     <div class="row">Sensitivity <input type="range" id="sens" min="1" max="10" value="5"></div>
     <div class="row">Time limit per exercise <div class="seg" id="cap"><button data-c="45">45s</button><button data-c="60" class="on">60s</button><button data-c="90">90s</button></div></div>
+    <div class="row">Say the next exercise out loud <input type="checkbox" id="voice" checked style="width:20px;height:20px;accent-color:#E0338A"></div>
     <div class="row">Show motion meter <input type="checkbox" id="dbg" style="width:20px;height:20px;accent-color:#E0338A"></div>
   </div>
   <div class="card"><b style="font-size:14px">Demo workout</b>
@@ -70,13 +83,14 @@
 </div>
 
 <div id="ws">
-  <div class="ex"><small id="exn">Exercise 1 of 5</small><b id="exb">20 push ups</b><div class="t" id="ext">0:00</div></div>
+  <div class="ex"><small id="exn">Exercise 1 of 5</small><b id="exb">20 push ups</b><div class="t" id="ext">0:00</div><div class="upnext" id="upn"></div></div>
   <div class="cam"><div class="box" id="box"><video id="v" playsinline muted autoplay></video><div class="zone" id="zone"><div class="fill"></div><span>👋</span></div>
     <div class="hint" id="hint">Wave in the circle when you're done</div></div></div>
   <div class="meter" id="meter" style="display:none"><span>Circle <i id="mz" style="width:0"></i></span><span>Body <i id="mb" style="width:0"></i></span></div>
   <div class="bot"><button class="st" id="stop">End</button><button class="nx" id="next">Next ›</button></div>
 </div>
 <div class="flash" id="flash"></div>
+<div class="ov" id="ov"></div>
 
 <script>
 (() => {
@@ -114,31 +128,58 @@
     prev = g; return { z:zc / zn, b:bc / bn };
   }
   // ---- feedback ----
+  function tone(f, at, dur, vol, type) { const o = actx.createOscillator(), g = actx.createGain(); o.type = type || "sine"; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + dur); o.start(at); o.stop(at + dur + .02); }
+  function chime() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const t = actx.currentTime; tone(784, t, .25, .3); tone(988, t + .12, .25, .3); tone(1319, t + .24, .45, .3, "triangle"); } catch (e) {} }
+  function tick(hi) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); tone(hi ? 1175 : 660, actx.currentTime, hi ? .5 : .18, .35, hi ? "triangle" : "sine"); } catch (e) {} }
+  function say(t) { try { if (!window.speechSynthesis || !$("#voice").checked) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.02; u.lang = "en-AU"; speechSynthesis.speak(u); } catch (e) {} }
+  function burst() { const z = $("#zone"), box = $("#box"); const r = z.getBoundingClientRect(), b = box.getBoundingClientRect(); const cx0 = r.left - b.left + r.width / 2, cy0 = r.top - b.top + r.height / 2;
+    for (let k = 0; k < 14; k++) { const sp = document.createElement("i"); sp.className = "spark"; const a = k / 14 * Math.PI * 2, d = 60 + Math.random() * 50;
+      sp.style.left = cx0 - 5 + "px"; sp.style.top = cy0 - 5 + "px"; sp.style.setProperty("--dx", Math.cos(a) * d + "px"); sp.style.setProperty("--dy", Math.sin(a) * d + "px"); sp.style.background = k % 2 ? "#FF6FB0" : "#fff"; box.appendChild(sp); setTimeout(() => sp.remove(), 800); }
+    z.classList.add("burst"); }
   function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
     o.frequency.value = 880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .35); o.start(); o.stop(actx.currentTime + .36); } catch (e) {} }
   function flash() { const f = $("#flash"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 60); if (navigator.vibrate) navigator.vibrate(120); }
   const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
   // ---- flow ----
+  let busy = false;
+  const ZONE_DELAY = 5000;
   function show() { const [n, timed] = EX[i]; $("#exn").textContent = `Exercise ${i + 1} of ${EX.length}`; $("#exb").textContent = n;
-    $("#hint").textContent = timed ? "Hold it! Moves on by itself" : "Wave in the circle when you're done"; $("#zone").style.visibility = timed ? "hidden" : "visible";
-    t0 = performance.now(); hist = []; cool = 0; armed = t0 + 2500; prev = null; }
-  function next(how) { const s = (performance.now() - t0) / 1000; log.push([EX[i][0], s, how]); beep(); flash();
-    i++; if (i >= EX.length) return finish(); show(); }
+    $("#upn").textContent = EX[i + 1] ? "Next up: " + EX[i + 1][0] : "Last one!";
+    $("#hint").textContent = timed ? "Hold it! Moves on by itself" : "Wave in the circle when you're done";
+    const z = $("#zone"); z.classList.remove("burst", "hit"); z.classList.add("off"); z.style.setProperty("--p", "0%");
+    t0 = performance.now(); hist = []; cool = 0; armed = t0 + ZONE_DELAY; prev = null; busy = false; }
+  // countdown screen before each exercise: "Next up" + 3-2-1
+  function intro(first) { busy = true; const ov = $("#ov"); const [n] = EX[i];
+    ov.innerHTML = `<div><div class="k">${first ? "First up" : "Next up"} · ${i + 1} of ${EX.length}</div><div class="nx">${n}</div><div class="cd" id="cd">3</div></div>`; ov.classList.add("on");
+    say((first ? "First up. " : "Next up. ") + n); let c = 3; tick(false);
+    const iv = setInterval(() => { c--; if (c > 0) { $("#cd").textContent = c; tick(false); } else { clearInterval(iv); tick(true); ov.classList.remove("on"); show(); } }, 1000); }
+  function next(how) { if (busy) return; busy = true; const s = (performance.now() - t0) / 1000; log.push([EX[i][0], s, how]);
+    if (how === "wave") burst(); chime(); flash();
+    const ov = $("#ov"); i++;
+    setTimeout(() => {
+      ov.innerHTML = `<div><div class="big">🎉</div><h2>Done!</h2><p>${EX[i - 1][0]} · ${fmt(s)}</p></div>`; ov.classList.add("on");
+      setTimeout(() => { if (i >= EX.length) { ov.innerHTML = `<div><div class="big">🏆</div><h2>Workout done!</h2><p>Great work</p></div>`; say("Workout done. Great work!"); setTimeout(() => { ov.classList.remove("on"); finish(); }, 1800); }
+        else intro(false); }, 1400);
+    }, how === "wave" ? 450 : 0);
+  }
   function loop() {
+    if (busy || i >= EX.length) { raf = requestAnimationFrame(loop); return; }
     const now = performance.now(), el = (now - t0) / 1000, [, timed] = EX[i];
     const v = $("#v"); if (v.videoWidth && v.videoWidth / v.videoHeight !== sizeBox.ar) sizeBox();
     $("#ext").textContent = timed ? fmt(Math.max(0, timed - el)) + " left" : fmt(el) + (el > cap - 10 ? `  ·  moving on in ${Math.ceil(cap - el)}` : "");
-    if (timed && el >= timed) next("timer");
-    else if (!timed && el >= cap) next("time limit");
-    else if (!timed && now - lastS >= 100) { lastS = now;
+    if (timed && el >= timed) { next("timer"); raf = requestAnimationFrame(loop); return; }
+    if (!timed && el >= cap) { next("time limit"); raf = requestAnimationFrame(loop); return; }
+    else if (!timed && now >= armed) $("#zone").classList.remove("off");
+    if (!timed && now >= armed && now - lastS >= 100) { lastS = now;
       const m = motion();
       if (m) { $("#mz").style.width = Math.min(60, m.z * 120) + "px"; $("#mb").style.width = Math.min(60, m.b * 120) + "px";
         // a "wave" frame = lots of movement in the circle, more than the body is moving
         const hit = m.z > .05 && m.z > m.b * 1.15;
         cool = Math.max(0, Math.min(1, cool + (hit ? .22 : -.07)));
         const z = $("#zone"); z.style.setProperty("--p", Math.round(cool * 100) + "%"); z.classList.toggle("hit", hit);
-        if (now > armed && cool >= 1) { cool = 0; next("wave"); } }
+        if (cool >= 1) { cool = 0; next("wave"); } }
     }
     raf = requestAnimationFrame(loop);
   }
@@ -153,9 +194,9 @@
     const v = $("#v"); v.srcObject = stream; await v.play().catch(() => {});
     $("#ws").classList.add("on"); $("#meter").style.display = $("#dbg").checked ? "flex" : "none";
     try { wake = await navigator.wakeLock.request("screen"); } catch (e) {}
-    i = 0; log = []; show(); const wait = () => v.videoWidth ? sizeBox() : setTimeout(wait, 50); wait(); loop(); };
+    i = 0; log = []; show(); intro(true); const wait = () => v.videoWidth ? sizeBox() : setTimeout(wait, 50); wait(); loop(); };
   $("#next").onclick = () => next("tapped");
-  $("#stop").onclick = () => { cancelAnimationFrame(raf); if (log.length) finish(); else stop(); };
+  $("#stop").onclick = () => { cancelAnimationFrame(raf); $("#ov").classList.remove("on"); busy = true; if (log.length) finish(); else stop(); };
   addEventListener("resize", sizeBox); $("#v").addEventListener("resize", sizeBox);
 })();
 </script>
