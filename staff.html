@@ -64,6 +64,9 @@ input::placeholder, textarea::placeholder { color: rgba(236,233,239,.35); }
 .tabs { display: flex; gap: 6px; padding: 5px; background: rgba(255,255,255,.06); border-radius: 999px; margin-bottom: 18px; overflow-x: auto; }
 .tab { font: 800 14px var(--display); padding: 10px 18px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { background: var(--chrome); color: var(--ink); }
+.subtabs { margin-top: -8px; background: rgba(255,79,168,.08); }
+.subtabs .tab { font-size: 13px; padding: 8px 14px; }
+.subtabs .tab[aria-selected="true"] { background: var(--pink); color: var(--ink); }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .stat { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
@@ -122,6 +125,9 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
 .rq .mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
 .rq .mrow .code { flex: 1; }
 .rq .acts { display: flex; gap: 6px; align-items: flex-start; }
+.pick { background: rgba(255,79,168,.07); border: 1px solid rgba(255,79,168,.3); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.pick .mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.pick .mrow .code { flex: 1; }
 .fchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fchip { font: 800 13px var(--display); padding: 8px 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.25); background: transparent; color: var(--chrome); cursor: pointer; }
 .fchip[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: var(--ink); }
@@ -207,69 +213,50 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
 
   <div id="app" hidden>
     <div class="tabs" role="tablist" aria-label="Staff sections">
-      <button class="tab" role="tab" id="t-athletes" aria-controls="tab-athletes" aria-selected="true" type="button">Athletes &amp; codes</button>
-      <button class="tab" role="tab" id="t-new" aria-controls="tab-new" aria-selected="false" type="button">New athletes</button>
-      <button class="tab" role="tab" id="t-add" aria-controls="tab-add" aria-selected="false" type="button">Add athletes</button>
-      <button class="tab" role="tab" id="t-teams" aria-controls="tab-teams" aria-selected="false" type="button">Teams</button>
-      <button class="tab" role="tab" id="t-cards" aria-controls="tab-cards" aria-selected="false" type="button">Code cards</button>
-      <button class="tab" role="tab" id="t-info" aria-controls="tab-info" aria-selected="false" type="button">Team info</button>
-      <button class="tab" role="tab" id="t-settings" aria-controls="tab-settings" aria-selected="false" type="button">The Pink Reveal</button>
+      <button class="tab" role="tab" id="t-athletes" aria-controls="tab-athletes" aria-selected="true" type="button">Home</button>
       <button class="tab" role="tab" id="t-requests" aria-controls="tab-requests" aria-selected="false" type="button">Code requests<b class="cnt" id="rqCnt" hidden></b></button>
-      <button class="tab" role="tab" id="t-follow" aria-controls="tab-follow" aria-selected="false" type="button">Follow up</button>
       <button class="tab" role="tab" id="t-help" aria-controls="tab-help" aria-selected="false" type="button">Need help<b class="cnt" id="hpCnt" hidden></b></button>
+      <button class="tab" role="tab" id="t-setup" aria-selected="false" type="button">Setup</button>
+    </div>
+    <div class="tabs subtabs" id="setupNav" role="tablist" aria-label="Setup sections" hidden>
+      <button class="tab" role="tab" id="s-add" aria-controls="tab-add" type="button">Add athletes</button>
+      <button class="tab" role="tab" id="s-teams" aria-controls="tab-teams" type="button">Team placements</button>
+      <button class="tab" role="tab" id="s-info" aria-controls="tab-info" type="button">Team info</button>
+      <button class="tab" role="tab" id="s-settings" aria-controls="tab-settings" type="button">Reveal settings</button>
+      <button class="tab" role="tab" id="s-cards" aria-controls="tab-cards" type="button">Code cards</button>
     </div>
 
-    <!-- athletes -->
+    <!-- home: athletes, codes and follow up -->
     <section class="panel" id="tab-athletes" role="tabpanel" aria-labelledby="t-athletes">
       <div class="stats">
         <div class="stat"><b id="sTotal">0</b><span>Athletes</span></div>
         <div class="stat"><b id="sCoded">0</b><span>With a code</span></div>
-        <div class="stat"><b id="sNoCode">0</b><span>Need a code</span></div>
         <div class="stat"><b id="sPlaced">0</b><span>Placed on a team</span></div>
         <div class="stat"><b id="sAccepted">0</b><span>Accepted</span></div>
       </div>
-      <div class="row">
-        <button class="btn" id="genBtn" type="button" disabled>Generate codes</button>
+      <div class="row" id="genRow" hidden>
+        <button class="btn" id="genBtn" type="button">Generate codes</button>
         <p class="msg" id="genMsg" aria-live="polite"></p>
       </div>
+      <div class="fchips" id="fuChips"></div>
       <div class="row">
-        <input type="search" id="search" placeholder="Search name, athlete ID or code" aria-label="Search athletes" style="flex: 1 1 260px">
-        <button class="btn ghost" id="exportBtn" type="button">Download list (CSV)</button>
-        <span class="confirm" id="wipeWrap"><button class="btn danger" id="wipeBtn" type="button">Remove all athletes</button></span>
+        <input type="search" id="search" placeholder="Search name, athlete ID, code or parent" aria-label="Search athletes" style="flex: 1 1 260px">
+        <button class="btn ghost" id="fuCopy" type="button">Copy emails</button>
+        <button class="btn ghost" id="fuCsv" type="button">Download list (CSV)</button>
       </div>
+      <p class="msg" id="fuMsg" aria-live="polite"></p>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>Athlete</th><th>ID</th><th>Code</th><th>Teams</th><th>Status</th><th>Parent</th><th></th></tr></thead>
-          <tbody id="rows"><tr><td colspan="7" class="sub">Loading…</td></tr></tbody>
+          <thead><tr><th>Athlete</th><th>Code</th><th>Teams</th><th>Status</th><th>Parent</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="6" class="sub">Loading…</td></tr></tbody>
         </table>
       </div>
     </section>
 
-    <!-- new athletes -->
-    <section class="panel" id="tab-new" role="tabpanel" aria-labelledby="t-new" hidden>
-      <h2>New athletes</h2>
-      <p class="help">Athletes trying out for the first time. Upload them from the tryout hub (Directors hub, then <b>Pink Reveal: new tryout athletes</b>) in the Add athletes tab, then give them codes and print their cards here.</p>
-      <div class="stats">
-        <div class="stat"><b id="nTotal">0</b><span>New athletes</span></div>
-        <div class="stat"><b id="nCoded">0</b><span>With a code</span></div>
-        <div class="stat"><b id="nNoCode">0</b><span>Need a code</span></div>
-      </div>
-      <div class="row">
-        <button class="btn" id="nGen" type="button" disabled>Generate codes</button>
-        <button class="btn ghost" id="nPrint" type="button">Print new athletes' cards (Avery)</button>
-        <p class="msg" id="nMsg" aria-live="polite"></p>
-      </div>
-      <input type="search" id="nSearch" placeholder="Search name, athlete ID or code" aria-label="Search new athletes">
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Athlete</th><th>ID</th><th>Code</th><th>Parent</th><th></th></tr></thead>
-          <tbody id="nRows"><tr><td colspan="5" class="sub">Loading…</td></tr></tbody>
-        </table>
-      </div>
-    </section>
+    
 
     <!-- add athletes -->
-    <section class="panel" id="tab-add" role="tabpanel" aria-labelledby="t-add" hidden>
+    <section class="panel" id="tab-add" role="tabpanel" aria-labelledby="s-add" hidden>
       <h2>Upload athletes from a spreadsheet</h2>
       <p class="help">Export a CSV with these columns: <b>Athlete ID, First name, Last name, Parent name, Parent email, Parent phone</b>, plus an optional <b>Athlete type</b> column (New or Current). The tryout hub's Pink Reveal exports include it. Use the same athlete IDs as the tryout hub. Uploading again updates details and never changes a code.</p>
       <div class="row">
@@ -300,10 +287,16 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
         <label class="check" for="oNew"><input type="checkbox" id="oNew" checked> New athlete (trying out for the first time)</label>
         <div class="row"><button class="btn" type="submit">Add and give a code</button><p class="msg" id="oneMsg" aria-live="polite"></p></div>
       </form>
+
+      <div class="sec">
+        <h2>Start again</h2>
+        <p class="help">Removes every athlete, code and placement. Only for a fresh season.</p>
+        <div class="row"><span class="confirm" id="wipeWrap"><button class="btn danger" id="wipeBtn" type="button">Remove all athletes</button></span><p class="msg" id="wipeMsg" aria-live="polite"></p></div>
+      </div>
     </section>
 
     <!-- teams -->
-    <section class="panel" id="tab-teams" role="tabpanel" aria-labelledby="t-teams" hidden>
+    <section class="panel" id="tab-teams" role="tabpanel" aria-labelledby="s-teams" hidden>
       <h2>Upload team placements</h2>
       <p class="help">Upload a CSV with <b>Athlete ID</b> and <b>Team 1, Team 2, Team 3</b> columns. Names are optional. Athletes need to be in the athlete list with a code first. Team names must match the site's team list. Placements stay locked until the The Pink Reveal time. Uploading again updates teams and keeps every code and every family's response.</p>
       <div class="row">
@@ -322,7 +315,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
     </section>
 
     <!-- cards -->
-    <section class="panel" id="tab-cards" role="tabpanel" aria-labelledby="t-cards" hidden>
+    <section class="panel" id="tab-cards" role="tabpanel" aria-labelledby="s-cards" hidden>
       <h2>Code cards</h2>
       <p class="help">8 cards per A4 page. Each QR code opens the site with that athlete's code filled in. In the print window, choose "Save as PDF" or print straight away.</p>
       <div class="row">
@@ -339,7 +332,12 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
     <!-- code requests -->
     <section class="panel" id="tab-requests" role="tabpanel" aria-labelledby="t-requests" hidden>
       <h2>Code requests</h2>
-      <p class="help">Families who asked for their code on the reveal page. Check the name and date of birth match, then tap <b>Email code</b>. Your email app opens with the code and a message ready to send. Delete requests once they're done, so dates of birth aren't kept.</p>
+      <p class="help">Families who asked for their code on the reveal page. Check the name and date of birth match, then email or text the code. Delete requests once they're done, so dates of birth aren't kept.</p>
+      <div class="pick">
+        <h3>Send a code to any athlete</h3>
+        <input type="search" id="pkSearch" placeholder="Type an athlete or parent name" aria-label="Find an athlete to send a code to">
+        <div class="stack" id="pkList" style="gap:6px"></div>
+      </div>
       <div class="row"><button class="btn ghost" id="rqReload" type="button">Refresh</button><button class="btn danger" id="rqClear" type="button">Delete all emailed</button><p class="msg" id="rqMsg" aria-live="polite"></p></div>
       <div class="stack" id="rqList" style="gap:10px"></div>
     </section>
@@ -347,27 +345,16 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
     <!-- need help messages -->
     <section class="panel" id="tab-help" role="tabpanel" aria-labelledby="t-help" hidden>
       <h2>Need help messages</h2>
-      <p class="help">Messages families sent from <b>Need help?</b> on their placements page. "Didn't receive a placement" ones are listed first. Tap <b>Reply</b> to answer by email, then <b>Mark done</b>.</p>
+      <p class="help">Families who tapped <b>I'd like a chat</b> are at the top, then messages sent from <b>Need help?</b> on their placements page. "Didn't receive a placement" ones are listed first. Tap <b>Reply</b> to answer by email, then <b>Mark done</b>.</p>
       <div class="row"><button class="btn ghost" id="hpReload" type="button">Refresh</button><button class="btn danger" id="hpClear" type="button">Delete all done</button><p class="msg" id="hpMsg" aria-live="polite"></p></div>
+      <div class="stack" id="chatBox" style="gap:10px"></div>
       <div class="stack" id="hpList" style="gap:10px"></div>
     </section>
 
-    <!-- follow up -->
-    <section class="panel" id="tab-follow" role="tabpanel" aria-labelledby="t-follow" hidden>
-      <h2>Follow up</h2>
-      <p class="help">Athletes with published placements, by where they're up to. Copy the emails or download the list to chase families up.</p>
-      <div class="fchips" id="fuChips"></div>
-      <div class="row"><button class="btn ghost" id="fuCopy" type="button">Copy emails</button><button class="btn ghost" id="fuCsv" type="button">Download list (CSV)</button><button class="btn ghost" id="fuSms" type="button">Download for ClickSend</button><button class="btn ghost" id="allSms" type="button">ClickSend list: everyone with a code</button><p class="msg" id="fuMsg" aria-live="polite"></p></div>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Athlete</th><th>Teams</th><th>Status</th><th>Parent</th><th>Email</th><th>Phone</th></tr></thead>
-          <tbody id="fuRows"></tbody>
-        </table>
-      </div>
-    </section>
+    
 
     <!-- settings -->
-    <section class="panel" id="tab-info" role="tabpanel" aria-labelledby="t-info" hidden>
+    <section class="panel" id="tab-info" role="tabpanel" aria-labelledby="s-info" hidden>
       <form id="infoForm" novalidate style="display:flex;flex-direction:column;gap:14px">
         <h2>Team info</h2>
         <p class="help">Check each logo matches its team. The text under the logo shows on the reveal straight after the logo lands, and on the family's team card, e.g. <b>Junior Level 2</b>. Leave it empty to show nothing.</p>
@@ -376,7 +363,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       </form>
     </section>
 
-    <section class="panel" id="tab-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
+    <section class="panel" id="tab-settings" role="tabpanel" aria-labelledby="s-settings" hidden>
       <h2>The Pink Reveal</h2>
       <p class="help">Placements stay locked until the reveal time, checked against Google's clock, not anyone's phone. Families see "Countdown will begin soon" until the countdown starts. The start time is kept hidden in the database, so nobody can find it early, even by looking at the page code.</p>
       <form id="setForm" class="stack" novalidate>
@@ -466,7 +453,7 @@ async function loadAll() {
   const c = await getDoc(doc(db, "settings", "countdown"));
   if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
   oldRelease = s.exists() && !!s.data().releaseAt;
-  renderAthletes(); renderNew(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow();
+  renderAthletes(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow();
   loadRequests(); loadHelp();
   loadEntries();
 }
@@ -531,63 +518,62 @@ onAuthStateChanged(auth, async user => {
 });
 
 // ---------- tabs ----------
-const TABS = ["athletes", "new", "add", "teams", "cards", "info", "settings", "requests", "follow", "help"];
-function openTab(t) { TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("tab-" + u).hidden = u !== t; }); }
+const TABS = ["athletes", "requests", "help", "setup"], SUBS = ["add", "teams", "info", "settings", "cards"];
+let setupSub = "add";
+function openTab(t) {
+  TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); if (u !== "setup") $("tab-" + u).hidden = u !== t; });
+  $("setupNav").hidden = t !== "setup";
+  SUBS.forEach(u => { $("s-" + u).setAttribute("aria-selected", String(u === setupSub)); $("tab-" + u).hidden = !(t === "setup" && u === setupSub); });
+}
 TABS.forEach(t => $("t-" + t).addEventListener("click", () => openTab(t)));
+SUBS.forEach(u => $("s-" + u).addEventListener("click", () => { setupSub = u; openTab("setup"); }));
 
 // ---------- athletes list ----------
-function renderAthletes() {
-  const coded = roster.filter(a => a.code).length;
-  $("sTotal").textContent = roster.length; $("sCoded").textContent = coded; $("sNoCode").textContent = roster.length - coded;
-  $("sPlaced").textContent = roster.filter(a => a.code && placements.has(a.code)).length;
-  $("sAccepted").textContent = roster.filter(a => a.code && (placements.get(a.code) || {}).status === "accepted").length;
-  $("genBtn").disabled = roster.length === coded;
-  $("genBtn").textContent = roster.length === coded ? "Everyone has a code" : `Generate ${roster.length - coded} code${roster.length - coded === 1 ? "" : "s"}`;
+function homeList() {
   const q = $("search").value.trim().toLowerCase();
-  const list = roster.filter(a => {
+  return roster.filter(a => {
+    if (!fuMatch(a)) return false;
     if (!q) return true;
     const hay = [fullName(a), a.id, a.code || "", (a.code || "").replace(/-/g, ""), a.parentName || "", a.parentEmail || ""].join(" ").toLowerCase();
     return hay.includes(q) || hay.includes(q.replace(/[\s-]/g, ""));
   });
+}
+function statusChip(pl) {
+  const ch = document.createElement("span");
+  if (!pl) { ch.className = "chip none"; ch.textContent = "No teams yet"; }
+  else if (pl.status === "accepted") { ch.className = "chip ok"; ch.textContent = pl.enrolChoice === "later" ? "Accepted · enrol later" : "Accepted"; }
+  else if (pl.status === "chat") { ch.className = "chip chat"; ch.textContent = "Wants a chat"; }
+  else if (pl.openedAt) { ch.className = "chip upd"; ch.textContent = "Opened"; }
+  else { ch.className = "chip upd"; ch.textContent = "Not opened"; }
+  return ch;
+}
+function renderAthletes() {
+  const coded = roster.filter(a => a.code).length;
+  $("sTotal").textContent = roster.length; $("sCoded").textContent = coded;
+  $("sPlaced").textContent = roster.filter(a => a.code && placements.has(a.code)).length;
+  $("sAccepted").textContent = roster.filter(a => a.code && (placements.get(a.code) || {}).status === "accepted").length;
+  $("genRow").hidden = roster.length === coded && !$("genMsg").textContent;
+  $("genBtn").disabled = roster.length === coded;
+  $("genBtn").textContent = roster.length === coded ? "Everyone has a code" : `Generate ${roster.length - coded} code${roster.length - coded === 1 ? "" : "s"}`;
+  const list = homeList();
   const tb = $("rows"); tb.replaceChildren();
-  if (!list.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.className = "sub"; td.textContent = roster.length ? "No athletes match that search." : "No athletes yet. Add them in the Add athletes tab."; return; }
+  if (!list.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = "sub"; td.textContent = roster.length ? "No athletes here." : "No athletes yet. Add them in Setup, then Add athletes."; return; }
   list.forEach(a => {
     const tr = tb.insertRow();
-    const n = tr.insertCell(); n.textContent = fullName(a);
-    const i = tr.insertCell(); i.textContent = a.id; i.className = "sub"; i.style.whiteSpace = "nowrap";
+    const n = tr.insertCell(); n.textContent = fullName(a); const idl = document.createElement("div"); idl.className = "sub"; idl.textContent = a.id; n.append(idl);
     const c = tr.insertCell();
     if (a.code) { c.textContent = a.code; c.className = "code"; } else { const s = document.createElement("span"); s.className = "chip none"; s.textContent = "No code yet"; c.append(s); }
     const pl = a.code ? placements.get(a.code) : null;
     const tm = tr.insertCell(); tm.textContent = pl && pl.teams ? teamsText(pl, ", ") : ""; if (!pl) tm.className = "sub";
-    const stc = tr.insertCell(); const ch = document.createElement("span");
-    if (!pl) { ch.className = "chip none"; ch.textContent = "No teams yet"; }
-    else if (pl.status === "accepted") { ch.className = "chip ok"; ch.textContent = pl.enrolChoice === "later" ? "Accepted · enrol later" : "Accepted"; }
-    else if (pl.status === "chat") { ch.className = "chip chat"; ch.textContent = "Wants a chat"; }
-    else if (pl.openedAt) { ch.className = "chip upd"; ch.textContent = "Opened"; }
-    else { ch.className = "chip upd"; ch.textContent = "Not opened"; }
-    stc.append(ch);
+    const stc = tr.insertCell(); stc.append(statusChip(pl));
     if (pl && pl.secondInterest) { const k = document.createElement("span"); k.className = "chip two"; k.style.marginLeft = "6px"; k.textContent = "Wants 2nd cheer team"; stc.append(k); }
     const en = a.code ? ENTRIES.get(a.code) : 0;
     if (en) { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "6px"; k.title = "Times this code was typed in on the reveal page"; k.textContent = `🔑 Entered ${en}×`; stc.append(k); }
-    const p = tr.insertCell(); p.append(a.parentName || ""); if (a.parentEmail) { const s = document.createElement("div"); s.className = "sub"; s.textContent = a.parentEmail; p.append(s); }
+    const p = tr.insertCell(); p.append(a.parentName || "");
+    [a.parentEmail, a.parentPhone].filter(Boolean).forEach(v => { const s = document.createElement("div"); s.className = "sub"; s.textContent = v; p.append(s); });
     const act = tr.insertCell(); act.style.textAlign = "right"; act.style.whiteSpace = "nowrap";
-    if (pl) act.append(secondButton(a, pl), " ");
-    if (a.code) act.append(resetButton(a));
-    act.append(" ", removeButton(a));
+    act.append(removeButton(a));
   });
-}
-// lets this family see "Express interest in a second cheer team" on their summary
-function secondButton(a, pl) {
-  const b = document.createElement("button"); b.type = "button";
-  const set = () => { b.className = "btn small " + (pl.secondOk ? "" : "ghost"); b.textContent = pl.secondOk ? "2nd team option ✓" : "Offer 2nd team"; b.title = pl.secondOk ? "This family can express interest in a second cheer team. Tap to turn off." : "Let this family express interest in a second cheer team"; };
-  set();
-  b.addEventListener("click", async () => {
-    b.disabled = true;
-    try { await setDoc(doc(db, "placements", a.code), { secondOk: !pl.secondOk }, { merge: true }); pl.secondOk = !pl.secondOk; set(); renderFollow(); }
-    catch (e) { alert("Couldn't save. Check your internet and try again."); }
-    b.disabled = false;
-  });
-  return b;
 }
 // removes athletes and any placement saved under their codes
 async function removeAthletes(list) {
@@ -613,47 +599,20 @@ function removeButton(a) {
 }
 $("wipeBtn").addEventListener("click", () => {
   const w = $("wipeWrap"), n = roster.length;
-  if (!n) return say("genMsg", "There are no athletes to remove.", "warn");
+  if (!n) return say("wipeMsg", "There are no athletes to remove.", "warn");
   w.replaceChildren();
   const t = document.createElement("span"); t.className = "sub"; t.textContent = `Removes all ${n} athletes, their codes and placements. Old cards stop working.`;
   const yes = document.createElement("button"); yes.className = "btn danger small"; yes.type = "button"; yes.textContent = `Yes, remove all ${n}`;
   const no = document.createElement("button"); no.className = "btn ghost small"; no.type = "button"; no.textContent = "Cancel";
   const reset = () => { const b = document.createElement("button"); b.className = "btn danger"; b.id = "wipeBtn"; b.type = "button"; b.textContent = "Remove all athletes"; w.replaceChildren(b); b.addEventListener("click", () => $("wipeBtn").dispatchEvent(new Event("wipe"))); };
   no.onclick = () => location.reload();
-  yes.onclick = async () => { yes.disabled = true; no.disabled = true; say("genMsg", "Removing…");
-    try { await removeAthletes(roster.slice()); say("genMsg", `Removed ${n} athletes. Upload the new list in Add athletes.`, "ok"); }
-    catch (e) { say("genMsg", "Couldn't remove everyone. Check your internet and try again.", "err"); }
+  yes.onclick = async () => { yes.disabled = true; no.disabled = true; say("wipeMsg", "Removing…");
+    try { await removeAthletes(roster.slice()); say("wipeMsg", `Removed ${n} athletes. Upload the new list in Add athletes.`, "ok"); }
+    catch (e) { say("wipeMsg", "Couldn't remove everyone. Check your internet and try again.", "err"); }
     no.disabled = false; no.textContent = "Done"; yes.remove(); t.remove(); };
   w.append(t, yes, no);
 });
-function resetButton(a) {
-  const wrap = document.createElement("span"); wrap.className = "confirm";
-  const b = document.createElement("button"); b.className = "btn ghost small"; b.type = "button"; b.textContent = "New code";
-  b.onclick = () => {
-    wrap.replaceChildren();
-    const t = document.createElement("span"); t.className = "sub"; t.textContent = "Old code stops working.";
-    const yes = document.createElement("button"); yes.className = "btn danger small"; yes.type = "button"; yes.textContent = "Replace";
-    const no = document.createElement("button"); no.className = "btn ghost small"; no.type = "button"; no.textContent = "Cancel";
-    no.onclick = () => wrap.replaceChildren(b);
-    yes.onclick = async () => {
-      yes.disabled = true;
-      const code = uniqueCode(usedCodes());
-      try {
-        // move their placement (if any) to the new code so the old card stops working
-        const b = writeBatch(db), old = a.code, pl = placements.get(old);
-        b.set(doc(db, "roster", a.id), { code, codeReplacedAt: serverTimestamp() }, { merge: true });
-        if (pl) { b.set(doc(db, "placements", code), pl); b.delete(doc(db, "placements", old)); }
-        await b.commit();
-        if (pl) { placements.set(code, pl); placements.delete(old); }
-        a.code = code; renderAthletes(); renderNew(); renderCards(); say("genMsg", `${fullName(a)} has a new code: ${code}`, "ok");
-      }
-      catch (e) { say("genMsg", "Couldn't save the new code. Try again.", "err"); yes.disabled = false; }
-    };
-    wrap.append(t, yes, no);
-  };
-  wrap.append(b); return wrap;
-}
-$("search").addEventListener("input", renderAthletes);
+
 $("genBtn").addEventListener("click", async () => {
   const need = roster.filter(a => !a.code);
   if (!need.length) return;
@@ -662,50 +621,9 @@ $("genBtn").addEventListener("click", async () => {
   need.forEach(a => { a._new = uniqueCode(used); ops.push([doc(db, "roster", a.id), { code: a._new, codeCreatedAt: serverTimestamp() }]); });
   try { await commitAll(ops); need.forEach(a => { a.code = a._new; delete a._new; }); say("genMsg", `Done. ${need.length} code${need.length === 1 ? "" : "s"} created.`, "ok"); }
   catch (e) { need.forEach(a => delete a._new); say("genMsg", "Couldn't save the codes. Nothing was changed. Try again.", "err"); }
-  renderAthletes(); renderNew(); renderCards();
-});
-$("exportBtn").addEventListener("click", () => {
-  const rows = [["Athlete ID", "First name", "Last name", "Code", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Athlete type"]]
-    .concat(roster.map(a => { const pl = a.code ? placements.get(a.code) : null; return [a.id, a.firstName, a.lastName, a.code || "", pl ? teamsText(pl, " / ") : "", pl ? pl.status || "pending" : "", a.parentName || "", a.parentEmail || "", a.parentPhone || "", a.type === "new" ? "New" : a.type === "current" ? "Current" : ""]; }));
-  download("eod-athlete-codes.csv", rows.map(r => r.map(csvCell).join(",")).join("\n"));
+  renderAthletes(); renderCards();
 });
 
-// ---------- new athletes ----------
-function renderNew() {
-  const all = roster.filter(isNew), coded = all.filter(a => a.code).length;
-  $("nTotal").textContent = all.length; $("nCoded").textContent = coded; $("nNoCode").textContent = all.length - coded;
-  $("nGen").disabled = all.length === coded;
-  $("nGen").textContent = all.length === coded ? (all.length ? "Everyone has a code" : "Generate codes") : `Generate ${all.length - coded} code${all.length - coded === 1 ? "" : "s"}`;
-  const q = $("nSearch").value.trim().toLowerCase();
-  const list = all.filter(a => !q || [fullName(a), a.id, a.code || "", (a.code || "").replace(/-/g, ""), a.parentName || ""].join(" ").toLowerCase().includes(q.replace(/\s+/g, " ")));
-  const tb = $("nRows"); tb.replaceChildren();
-  if (!list.length) { const td = tb.insertRow().insertCell(); td.colSpan = 5; td.className = "sub"; td.textContent = all.length ? "No new athletes match that search." : "No new athletes yet. Upload them in the Add athletes tab with the tryout hub's new tryout athletes export."; return; }
-  list.forEach(a => {
-    const tr = tb.insertRow();
-    tr.insertCell().textContent = fullName(a);
-    const i = tr.insertCell(); i.textContent = a.id; i.className = "sub";
-    const c = tr.insertCell();
-    if (a.code) { c.textContent = a.code; c.className = "code"; } else { const s = document.createElement("span"); s.className = "chip none"; s.textContent = "No code yet"; c.append(s); }
-    const p = tr.insertCell(); p.append(a.parentName || ""); if (a.parentEmail) { const s = document.createElement("div"); s.className = "sub"; s.textContent = a.parentEmail; p.append(s); }
-    const act = tr.insertCell(); act.style.textAlign = "right"; if (a.code) act.append(resetButton(a));
-  });
-}
-$("nSearch").addEventListener("input", renderNew);
-$("nGen").addEventListener("click", async () => {
-  const need = roster.filter(a => isNew(a) && !a.code);
-  if (!need.length) return;
-  $("nGen").disabled = true; say("nMsg", `Generating ${need.length} codes…`);
-  const used = usedCodes(), ops = [];
-  need.forEach(a => { a._new = uniqueCode(used); ops.push([doc(db, "roster", a.id), { code: a._new, codeCreatedAt: serverTimestamp() }]); });
-  try { await commitAll(ops); need.forEach(a => { a.code = a._new; delete a._new; }); say("nMsg", `Done. ${need.length} code${need.length === 1 ? "" : "s"} created.`, "ok"); }
-  catch (e) { need.forEach(a => delete a._new); say("nMsg", "Couldn't save the codes. Nothing was changed. Try again.", "err"); }
-  renderAthletes(); renderNew(); renderCards();
-});
-$("nPrint").addEventListener("click", () => {
-  const list = roster.filter(a => isNew(a) && a.code);
-  if (!list.length) return say("nMsg", "Generate codes first, then print.", "err");
-  averyPrint(list);
-});
 
 // ---------- Avery AV936230 cards from card-template.html ----------
 // Card 85 x 54 mm with 1.5 mm bleed (88 x 57). A4, 2 across x 5 down: left 15 mm, top 13.5 mm, column pitch 95 mm, row pitch 54 mm.
@@ -1161,9 +1079,15 @@ function matchesFor(r) {
   if (exact.length) return { list: exact, exact: true };
   return { list: roster.filter(a => (nm2(a.lastName) === l && nm2(a.firstName)[0] === f[0]) || (nm2(a.firstName) === f && l && nm2(a.lastName).startsWith(l.slice(0, 3)))).slice(0, 4), exact: false };
 }
-function mailFor(r, a) {
-  const body = `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"},\n\nThanks for getting in touch. Here is ${a.firstName || "your athlete"}'s code for The Pink Reveal:\n\n${a.code}\n\nWhen the countdown ends, go to ${SITE.replace(/^https?:\/\//, "").replace(/\/$/, "")} and enter the code.\n\nPlease keep this email somewhere safe.\n\nSee you at the reveal!\nEOD Allstars`;
-  return `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Your EOD Pink Reveal code")}&body=${encodeURIComponent(body)}`;
+// one plain message for email, texts and sharing: hello, the link and the code
+const cap = v => { v = String(v || "").trim(); return v ? v.charAt(0).toUpperCase() + v.slice(1) : ""; };
+const hiFor = to => to.hi ? `Hi ${to.hi}` : "Hi there";
+const codeLink = a => `${SITE}?code=${encodeURIComponent(a.code)}`;
+const codeMsg = (to, a) => `${hiFor(to)}, here is ${a.firstName || "your athlete"}'s link and code for The Pink Reveal.\n\nCode: ${a.code}\nLink: ${codeLink(a)}\n\nEOD Allstars`;
+const reqTo = r => ({ hi: r.first ? cap(r.first) + "'s family" : "", email: r.email || "", phone: r.phone || "" });
+const parentTo = a => ({ hi: cap(String(a.parentName || "").trim().split(/\s+/)[0]), email: a.parentEmail || "", phone: a.parentPhone || "" });
+function mailFor(to, a) {
+  return `mailto:${encodeURIComponent(to.email)}?subject=${encodeURIComponent("Your EOD Pink Reveal code")}&body=${encodeURIComponent(codeMsg(to, a))}`;
 }
 // ---------- shareable code card (PNG with QR) ----------
 const CARD_CACHE = new Map();
@@ -1221,9 +1145,9 @@ function cardFile(a) {
   })();
   CARD_CACHE.set(a.code, p); return p;
 }
-async function shareCard(r, a, btn) {
+async function shareCard(to, a, btn) {
   const f = await cardFile(a);
-  const text = `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"}, here is ${a.firstName || "your athlete"}'s card for The Pink Reveal. Their code is on the card.\n\nWhen the countdown ends, scan the QR code on the card or tap this link and their code fills in for them:\n${SITE}?code=${encodeURIComponent(a.code)}\n\nPlease do not reply to this message.\nEOD Allstars`;
+  const text = codeMsg(to, a);
   if (navigator.canShare && navigator.canShare({ files: [f] })) {
     try { await navigator.share({ files: [f], text, title: "Your EOD Pink Reveal code" }); return true; }
     catch (e) { if (e && e.name === "AbortError") return false; }
@@ -1233,9 +1157,9 @@ async function shareCard(r, a, btn) {
 }
 // ---------- text from Lydia's own phone, with the card picture ----------
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const phoneText = (r, a) => `Hi ${r.first ? r.first.charAt(0).toUpperCase() + r.first.slice(1) + "'s family" : "there"}, here is ${a.firstName || "your athlete"}'s card for The Pink Reveal. Their code is on the card.\n\nWhen the countdown ends, scan the QR code on the card or tap this link and their code fills in for them:\n${SITE}?code=${encodeURIComponent(a.code)}\n\nPlease do not reply to this message.\nEOD Allstars`;
-const phoneHref = (ph, r, a) => `sms:${ph}${IS_IOS ? "&" : "?"}body=${encodeURIComponent(phoneText(r, a))}`;
-async function textFromPhone(ph, r, a) {
+const phoneText = (to, a) => codeMsg(to, a);
+const phoneHref = (ph, to, a) => `sms:${ph}${IS_IOS ? "&" : "?"}body=${encodeURIComponent(phoneText(to, a))}`;
+async function textFromPhone(ph, to, a) {
   let copied = false;
   try {
     if (navigator.clipboard && window.ClipboardItem) {
@@ -1245,20 +1169,56 @@ async function textFromPhone(ph, r, a) {
   } catch (e) {}
   if (!copied) { say("rqMsg", "Couldn't copy the picture on this device, so use Share card instead.", "err"); return false; }
   say("rqMsg", "Card picture copied. In Messages, tap the message box, then Paste to add it, and send.", "ok");
-  location.href = phoneHref(ph, r, a);
+  location.href = phoneHref(ph, to, a);
   return true;
 }
-// ---------- texts through ClickSend Email-to-SMS ----------
-const SMS_DOMAIN = "sms.clicksend.com";
-const SITE_SHORT = SITE.replace(/^https?:\/\//, "").replace(/\/$/, "");
+// Australian mobile, or ""
 function mobileOf(v) {
   let d = String(v || "").replace(/[^0-9+]/g, "");
   if (d.startsWith("+61")) d = "0" + d.slice(3); else if (d.startsWith("61") && d.length === 11) d = "0" + d.slice(2);
   return /^04\d{8}$/.test(d) ? d : "";
 }
-// the link opens the reveal page with their code already filled in
-const smsText = a => `EOD Allstars: ${a.firstName || "Your athlete"}'s Pink Reveal code is ${a.code}. When the countdown ends, tap ${SITE}?code=${encodeURIComponent(a.code)} No replies please`;
-const smsHref = (phone, a) => `mailto:${phone}@${SMS_DOMAIN}?body=${encodeURIComponent(smsText(a))}`;
+// Text from my phone, Email code, Share card and Copy message, for one athlete
+function sendButtons(to, a, onSent) {
+  const out = [], done = (ms) => { if (onSent) setTimeout(onSent, ms); };
+  cardFile(a);
+  const ph = mobileOf(to.phone) || mobileOf(a.parentPhone);
+  if (ph) {
+    const tp = document.createElement("button"); tp.type = "button"; tp.className = "btn small"; tp.textContent = "Text from my phone";
+    tp.title = `Copies the card picture and opens Messages to ${ph}. Paste the picture in and send.`;
+    tp.addEventListener("click", async () => { const ok = await textFromPhone(ph, to, a); if (ok) done(800); });
+    out.push(tp);
+  }
+  const email = to.email || a.parentEmail;
+  if (email) {
+    const em = document.createElement("a"); em.className = "btn small" + (ph ? " ghost" : ""); em.textContent = "Email code"; em.href = mailFor({ ...to, email }, a); em.style.textDecoration = "none";
+    em.addEventListener("click", () => done(400));
+    out.push(em);
+  }
+  const sh = document.createElement("button"); sh.type = "button"; sh.className = "btn small ghost"; sh.textContent = "Share card";
+  sh.title = "Make the code card picture and send it by Mail, Messages or anything else";
+  sh.addEventListener("click", async () => { sh.disabled = true; const ok = await shareCard(to, a, sh); sh.disabled = false; if (ok) done(0); });
+  const cm = document.createElement("button"); cm.type = "button"; cm.className = "btn small ghost"; cm.textContent = "Copy message";
+  cm.addEventListener("click", async () => { try { await navigator.clipboard.writeText(codeMsg(to, a)); cm.textContent = "Copied ✓"; } catch (e) { cm.textContent = "Couldn't copy"; } });
+  out.push(sh, cm);
+  return out;
+}
+// ---------- send a code to any athlete ----------
+function renderPick() {
+  const q = nm2($("pkSearch").value), box = $("pkList"); box.replaceChildren();
+  if (q.length < 2) return;
+  const hits = roster.filter(a => a.code && nm2([fullName(a), a.parentName || "", a.id].join(" ")).includes(q)).slice(0, 8);
+  if (!hits.length) { const p = document.createElement("p"); p.className = "sub"; p.textContent = "No athlete with a code matches that."; box.append(p); return; }
+  hits.forEach(a => {
+    const row = document.createElement("div"); row.className = "mrow";
+    const nm = document.createElement("b"); nm.textContent = fullName(a);
+    const cd = document.createElement("span"); cd.className = "code"; cd.textContent = a.code;
+    const pe = document.createElement("span"); pe.className = "sub"; pe.textContent = [a.parentName, a.parentEmail, mobileOf(a.parentPhone)].filter(Boolean).join(" · ") || "No parent details on file";
+    row.append(nm, cd, pe, ...sendButtons(parentTo(a), a, null));
+    box.append(row);
+  });
+}
+$("pkSearch").addEventListener("input", renderPick);
 function renderRequests() {
   const open = requests.filter(r => r.status !== "sent").length, cnt = $("rqCnt");
   cnt.hidden = !open; cnt.textContent = open;
@@ -1280,7 +1240,7 @@ function renderRequests() {
     acts.append(del);
     const mt = document.createElement("div"); mt.className = "mt";
     const m = matchesFor(r);
-    if (!m.list.length) { const p = document.createElement("p"); p.className = "sub bad-text"; p.textContent = "No athlete with this name. Search the Athletes & codes list, or check with the family."; mt.append(p); }
+    if (!m.list.length) { const p = document.createElement("p"); p.className = "sub bad-text"; p.textContent = "No athlete with this name. Use Send a code to any athlete above, or check with the family."; mt.append(p); }
     else {
       if (!m.exact) { const p = document.createElement("p"); p.className = "sub"; p.style.color = "var(--warn)"; p.textContent = "No exact name match. Closest athletes:"; mt.append(p); }
       m.list.forEach(a => {
@@ -1290,28 +1250,7 @@ function renderRequests() {
         const pe = document.createElement("span"); pe.className = "sub"; pe.textContent = a.parentEmail ? `On file: ${a.parentEmail}` : "No email on file";
         if (a.parentEmail && nm2(a.parentEmail) === nm2(r.email)) pe.innerHTML = '<span class="chip ok">Email matches our records</span>';
         row.append(nm, cd, pe);
-        if (a.code) {
-          const em = document.createElement("a"); em.className = "btn small"; em.textContent = "Email code"; em.href = mailFor(r, a); em.style.textDecoration = "none";
-          em.addEventListener("click", () => { setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 400); });
-          cardFile(a);
-          const sh = document.createElement("button"); sh.type = "button"; sh.className = "btn small ghost"; sh.textContent = "Share card";
-          sh.title = "Make a code card with a QR code and send it by Mail, Messages or anything else";
-          sh.addEventListener("click", async () => { sh.disabled = true; const ok = await shareCard(r, a, sh); sh.disabled = false; if (ok) { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} } });
-          const ce = document.createElement("button"); ce.type = "button"; ce.className = "btn small ghost"; ce.textContent = "Copy email";
-          ce.addEventListener("click", async () => { try { await navigator.clipboard.writeText(r.email); ce.textContent = "Copied ✓"; } catch (e) { ce.textContent = r.email; } });
-          const ph = mobileOf(r.phone) || mobileOf(a.parentPhone);
-          if (ph) {
-            const tx = document.createElement("a"); tx.className = "btn small"; tx.style.textDecoration = "none"; tx.textContent = "Text code";
-            tx.title = `Opens Mail addressed to ${ph}@${SMS_DOMAIN}. Send it from lydia@evolutionofdance.net and ClickSend texts it.`;
-            tx.href = smsHref(ph, a);
-            tx.addEventListener("click", () => { setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 400); });
-            const tp = document.createElement("button"); tp.type = "button"; tp.className = "btn small"; tp.textContent = "Text from my phone";
-            tp.title = `Copies the card picture and opens Messages to ${ph}. Paste the picture in and send from your own number.`;
-            tp.addEventListener("click", async () => { const ok = await textFromPhone(ph, r, a); if (ok) setTimeout(async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }, 800); });
-            row.append(tp, tx);
-          }
-          row.append(em, sh, ce);
-        }
+        if (a.code) row.append(...sendButtons(reqTo(r), a, async () => { try { await updateDoc(doc(db, "requests", r.id), { status: "sent", sentAt: serverTimestamp(), athleteId: a.id }); r.status = "sent"; renderRequests(); } catch (e) {} }));
         mt.append(row);
       });
     }
@@ -1351,8 +1290,40 @@ async function loadHelp() {
 const STAFF_NAMES = { "lydia.mears@outlook.com": "Lydia", "lydia@evolutionofdance.net": "Lydia", "info@evolutionofdance.net": "Alissa" };
 const meName = () => { const e = ((auth.currentUser && auth.currentUser.email) || "").toLowerCase(); return STAFF_NAMES[e] || e || "Staff"; };
 const whenShort = ts => ts && ts.toDate ? ts.toDate().toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+// families who tapped "I'd like a chat" on their placements
+function renderChats() {
+  const box = $("chatBox"); box.replaceChildren();
+  const list = roster.filter(a => a.code && (placements.get(a.code) || {}).status === "chat")
+    .sort((x, y) => (!!placements.get(x.code).chatDone - !!placements.get(y.code).chatDone));
+  if (!list.length) return 0;
+  const h = document.createElement("h3"); h.textContent = "Wants a chat"; h.style.margin = "4px 0 0"; box.append(h);
+  list.forEach(a => {
+    const pl = placements.get(a.code);
+    const c = document.createElement("div"); c.className = "rq" + (pl.chatDone ? " sent" : "");
+    const info = document.createElement("div");
+    const t = document.createElement("h3"); t.textContent = fullName(a);
+    const k = document.createElement("span"); k.className = "chip " + (pl.chatDone ? "ok" : "chat"); k.style.marginLeft = "8px"; k.textContent = pl.chatDone ? "Chatted" + (pl.chatBy ? " · " + pl.chatBy : "") : "Wants a chat"; t.append(k);
+    const tm = document.createElement("p"); tm.className = "sub"; tm.textContent = teamsText(pl, ", ");
+    const pe = document.createElement("p"); pe.className = "sub"; pe.textContent = [a.parentName, a.parentEmail, a.parentPhone].filter(Boolean).join(" · ");
+    info.append(t, tm, pe);
+    const acts = document.createElement("div"); acts.className = "acts";
+    const ph = mobileOf(a.parentPhone);
+    if (ph) { const cl = document.createElement("a"); cl.className = "btn small"; cl.textContent = "Call"; cl.href = "tel:" + ph; cl.style.textDecoration = "none"; acts.append(cl); }
+    if (a.parentEmail) { const rp = document.createElement("a"); rp.className = "btn small ghost"; rp.textContent = "Email"; rp.style.textDecoration = "none"; rp.href = `mailto:${encodeURIComponent(a.parentEmail)}?subject=${encodeURIComponent("EOD Allstars: " + fullName(a) + "'s placement")}`; acts.append(rp); }
+    const dn = document.createElement("button"); dn.type = "button"; dn.className = "btn small ghost"; dn.textContent = pl.chatDone ? "Not done" : "Mark done";
+    dn.addEventListener("click", async () => {
+      const v = !pl.chatDone; dn.disabled = true;
+      try { await setDoc(doc(db, "placements", a.code), v ? { chatDone: true, chatBy: meName() } : { chatDone: deleteField(), chatBy: deleteField() }, { merge: true }); if (v) { pl.chatDone = true; pl.chatBy = meName(); } else { delete pl.chatDone; delete pl.chatBy; } renderHelp(); }
+      catch (e) { alert("Couldn't save. Try again."); dn.disabled = false; }
+    });
+    acts.append(dn); c.append(info, acts); box.append(c);
+  });
+  const h2 = document.createElement("h3"); h2.textContent = "Messages"; h2.style.margin = "8px 0 0"; box.append(h2);
+  return list.filter(a => !placements.get(a.code).chatDone).length;
+}
 function renderHelp() {
-  const open = helps.filter(h => h.status !== "done").length, cnt = $("hpCnt");
+  const chats = renderChats();
+  const open = helps.filter(h => h.status !== "done").length + chats, cnt = $("hpCnt");
   cnt.hidden = !open; cnt.textContent = open;
   const box = $("hpList"); box.replaceChildren();
   if (!helps.length) { const p = document.createElement("p"); p.className = "sub"; p.textContent = "No messages."; box.append(p); return; }
@@ -1403,69 +1374,46 @@ $("hpClear").addEventListener("click", async () => {
   catch (e) { say("hpMsg", "Couldn't delete. Try again.", "err"); }
 });
 
-// ---------- follow up ----------
+// ---------- follow up filters on the home list ----------
 const FU = [
+  ["all", "All athletes", null],
   ["notopen", "Not opened", p => !p.openedAt && p.status !== "accepted" && p.status !== "chat"],
   ["opened", "Opened, no answer", p => p.openedAt && (!p.status || p.status === "pending")],
-  ["chat", "Wants a chat", p => p.status === "chat"],
   ["accepted", "Accepted & enrolling", p => p.status === "accepted" && p.enrolChoice !== "later"],
   ["later", "Accepted, enrol later", p => p.status === "accepted" && p.enrolChoice === "later"],
-  ["second", "2nd cheer team interest", p => !!p.secondInterest]
+  ["second", "2nd cheer team interest", p => !!p.secondInterest],
+  ["nocode", "No code yet", null]
 ];
-let fuSel = "notopen";
-function fuList() {
-  const f = FU.find(x => x[0] === fuSel)[2];
-  return roster.filter(a => a.code && placements.has(a.code) && f(placements.get(a.code)));
+let fuSel = "all";
+function fuTest(k, a) {
+  if (k === "all") return true;
+  if (k === "nocode") return !a.code;
+  const f = FU.find(x => x[0] === k)[2];
+  return !!(a.code && placements.has(a.code) && f(placements.get(a.code)));
 }
+const fuMatch = a => fuTest(fuSel, a);
 function renderFollow() {
   const ch = $("fuChips"); ch.replaceChildren();
-  FU.forEach(([k, n, f]) => {
+  FU.forEach(([k, n]) => {
+    const c = roster.filter(a => fuTest(k, a)).length;
+    if (k === "nocode" && !c) return;
     const b = document.createElement("button"); b.type = "button"; b.className = "fchip"; b.setAttribute("aria-pressed", String(k === fuSel));
-    const c = roster.filter(a => a.code && placements.has(a.code) && f(placements.get(a.code))).length;
     const cb = document.createElement("b"); cb.textContent = c; b.append(n, cb);
     b.addEventListener("click", () => { fuSel = k; renderFollow(); }); ch.append(b);
   });
-  const tb = $("fuRows"); tb.replaceChildren(); const list = fuList();
-  if (!list.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 6; td.className = "sub"; td.textContent = placements.size ? "No one here." : "No placements published yet."; return; }
-  list.forEach(a => {
-    const p = placements.get(a.code), tr = tb.insertRow();
-    tr.insertCell().textContent = fullName(a);
-    const t = tr.insertCell(); t.textContent = teamsText(p, ", "); t.className = "sub";
-    tr.insertCell().textContent = p.status === "accepted" ? (p.enrolChoice === "later" ? "Accepted, enrol later" : "Accepted") : p.status === "chat" ? "Wants a chat" : p.openedAt ? "Opened" : "Not opened";
-    tr.insertCell().textContent = a.parentName || "";
-    tr.insertCell().textContent = a.parentEmail || "";
-    tr.insertCell().textContent = a.parentPhone || "";
-  });
+  renderAthletes();
 }
+$("search").addEventListener("input", renderAthletes);
 $("fuCopy").addEventListener("click", async () => {
-  const em = [...new Set(fuList().map(a => (a.parentEmail || "").trim()).filter(Boolean))];
+  const em = [...new Set(homeList().map(a => (a.parentEmail || "").trim()).filter(Boolean))];
   if (!em.length) return say("fuMsg", "No emails in this list.", "warn");
   try { await navigator.clipboard.writeText(em.join(", ")); say("fuMsg", `Copied ${em.length} email${em.length === 1 ? "" : "s"}. Paste them into the BCC line.`, "ok"); }
   catch (e) { say("fuMsg", "Couldn't copy on this device. Use Download list instead.", "err"); }
 });
-// ClickSend upload: map Phone, First name (parent), Custom 1 (athlete), Custom 2 (code)
-function clicksendCsv(list, file) {
-  const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
-  const ok = [], missing = [];
-  list.forEach(a => { const ph = mobileOf(a.parentPhone); if (ph && a.code) ok.push(a); else missing.push(a); });
-  const rows = [["Phone", "First name", "Athlete", "Code"]].concat(ok.map(a => [mobileOf(a.parentPhone), String(a.parentName || "").trim().split(/\s+/)[0] || "there", a.firstName, a.code]));
-  download(file, rows.map(r => r.map(q).join(",")).join("\n") + "\n");
-  if (missing.length) download(file.replace(".csv", "-no-mobile.csv"), [["Athlete ID", "Athlete", "Parent", "Parent email", "Phone on file"]].concat(missing.map(a => [a.id, fullName(a), a.parentName, a.parentEmail, a.parentPhone])).map(r => r.map(q).join(",")).join("\n") + "\n");
-  return { ok: ok.length, missing: missing.length };
-}
-$("fuSms").addEventListener("click", () => {
-  const r = clicksendCsv(fuList(), `eod-clicksend-${fuSel}.csv`);
-  say("fuMsg", `${r.ok} with a mobile.${r.missing ? ` ${r.missing} without a valid mobile are in a second file.` : ""}`, r.ok ? "ok" : "warn");
-});
-$("allSms").addEventListener("click", () => {
-  const r = clicksendCsv(roster.filter(a => a.code), "eod-clicksend-all-codes.csv");
-  say("fuMsg", `${r.ok} with a mobile.${r.missing ? ` ${r.missing} without a valid mobile are in a second file.` : ""}`, r.ok ? "ok" : "warn");
-});
 $("fuCsv").addEventListener("click", () => {
-  const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
-  const name = FU.find(x => x[0] === fuSel)[1];
-  const rows = [["Athlete ID", "First name", "Last name", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Code"]].concat(fuList().map(a => { const p = placements.get(a.code); return [a.id, a.firstName, a.lastName, teamsText(p, " / "), name, a.parentName, a.parentEmail, a.parentPhone, a.code]; }));
-  download(`eod-follow-up-${fuSel}.csv`, rows.map(r => r.map(q).join(",")).join("\n") + "\n");
+  const rows = [["Athlete ID", "First name", "Last name", "Code", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Athlete type"]]
+    .concat(homeList().map(a => { const pl = a.code ? placements.get(a.code) : null; return [a.id, a.firstName, a.lastName, a.code || "", pl ? teamsText(pl, " / ") : "", pl ? (pl.status === "chat" ? "wants a chat" : pl.status || (pl.openedAt ? "opened" : "not opened")) : "", a.parentName || "", a.parentEmail || "", a.parentPhone || "", a.type === "new" ? "New" : a.type === "current" ? "Current" : ""]; }));
+  download(`eod-athletes-${fuSel}.csv`, rows.map(r => r.map(csvCell).join(",")).join("\n"));
 });
 </script>
 </body>
