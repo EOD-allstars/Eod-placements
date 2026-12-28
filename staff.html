@@ -110,6 +110,9 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
 .chip.ok { background: rgba(127,216,166,.15); color: var(--good); }
 .chip.chat { background: rgba(247,168,211,.16); color: var(--pink-soft); }
 .chip.two { background: rgba(255,79,168,.2); color: #FFFFFF; }
+.chip.gone { background: rgba(255,255,255,.12); color: #FFFFFF; }
+tr.gone td { opacity: .55; }
+tr.gone td:last-child { opacity: 1; }
 .tab b.cnt { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--pink); color: var(--ink); font-size: 11px; }
 .sec { border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
 .tigrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
@@ -559,7 +562,7 @@ function renderAthletes() {
   const coded = roster.filter(a => a.code).length;
   $("sTotal").textContent = roster.length; $("sCoded").textContent = coded;
   $("sPlaced").textContent = roster.filter(a => a.code && placements.has(a.code)).length;
-  $("sAccepted").textContent = roster.filter(a => a.code && (placements.get(a.code) || {}).status === "accepted").length;
+  $("sAccepted").textContent = roster.filter(a => a.code && (placements.get(a.code) || {}).status === "accepted" && !(placements.get(a.code) || {}).leaving).length;
   $("genRow").hidden = roster.length === coded && !$("genMsg").textContent;
   $("genBtn").disabled = roster.length === coded;
   $("genBtn").textContent = roster.length === coded ? "Everyone has a code" : `Generate ${roster.length - coded} code${roster.length - coded === 1 ? "" : "s"}`;
@@ -573,13 +576,16 @@ function renderAthletes() {
     if (a.code) { c.textContent = a.code; c.className = "code"; } else { const s = document.createElement("span"); s.className = "chip none"; s.textContent = "No code yet"; c.append(s); }
     const pl = a.code ? placements.get(a.code) : null;
     const tm = tr.insertCell(); tm.textContent = pl && pl.teams ? teamsText(pl, ", ") : ""; if (!pl) tm.className = "sub";
+    if (pl && pl.leaving) tr.className = "gone";
     const stc = tr.insertCell(); stc.append(statusChip(pl));
+    if (pl && pl.leaving) { const k = document.createElement("span"); k.className = "chip gone"; k.style.marginLeft = "6px"; k.textContent = "Not continuing"; stc.append(k); }
     if (pl && pl.secondInterest) { const k = document.createElement("span"); k.className = "chip two"; k.style.marginLeft = "6px"; k.textContent = "Wants 2nd cheer team"; stc.append(k); }
     const en = a.code ? ENTRIES.get(a.code) : 0;
     if (en) { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "6px"; k.title = "Times this code was typed in on the reveal page"; k.textContent = `🔑 Entered ${en}×`; stc.append(k); }
     const p = tr.insertCell(); p.append(a.parentName || "");
     [a.parentEmail, a.parentPhone].filter(Boolean).forEach(v => { const s = document.createElement("div"); s.className = "sub"; s.textContent = v; p.append(s); });
     const act = tr.insertCell(); act.style.textAlign = "right"; act.style.whiteSpace = "nowrap";
+    if (pl) act.append(leavingButton(a, pl), " ");
     act.append(removeButton(a));
   });
 }
@@ -591,6 +597,19 @@ async function removeAthletes(list) {
     await b.commit();
   }
   await loadAll();
+}
+function leavingButton(a, pl) {
+  const b = document.createElement("button"); b.className = "btn ghost small"; b.type = "button";
+  b.textContent = pl.leaving ? "Back on team" : "Not continuing";
+  b.title = pl.leaving ? "Count them in team lists again" : "Keeps their code and reveal, but takes them out of team lists and counts";
+  b.onclick = async () => {
+    const v = !pl.leaving; b.disabled = true;
+    try { await setDoc(doc(db, "placements", a.code), v ? { leaving: true, leavingBy: meName() } : { leaving: deleteField(), leavingBy: deleteField() }, { merge: true });
+      if (v) { pl.leaving = true; pl.leavingBy = meName(); } else { delete pl.leaving; delete pl.leavingBy; }
+      say("genMsg", v ? `${fullName(a)} marked not continuing. Their reveal still works.` : `${fullName(a)} is back in team lists.`, "ok"); renderFollow();
+    } catch (e) { say("genMsg", "Couldn't save. Try again.", "err"); b.disabled = false; }
+  };
+  return b;
 }
 function removeButton(a) {
   const wrap = document.createElement("span"); wrap.className = "confirm";
@@ -1013,7 +1032,7 @@ function renderFamily() {
   teamNames().forEach((t, i) => {
     const row = document.createElement("label"); row.className = "trrow"; row.style.cssText = "font:800 13px var(--display);letter-spacing:normal;text-transform:none;flex-direction:row";
     const nm = document.createElement("span"); nm.textContent = t;
-    const n = [...placements.values()].filter(p => (p.teams || []).includes(t)).length;
+    const n = [...placements.values()].filter(p => !p.leaving && (p.teams || []).includes(t)).length;
     const sm = document.createElement("small"); sm.textContent = n ? `${n} placed` : (CFG.teams[t] ? (CFG.teams[t].discipline === "dance" ? "Dance" : "Cheer") : "Not in team list"); nm.append(sm);
     const inp = document.createElement("input"); inp.type = "text"; inp.dataset.team = t; inp.value = (settings.training || {})[t] || ""; inp.placeholder = "e.g. Mon 4:30–6pm, Thu 5–6:30pm";
     row.append(nm, inp); g.append(row);
@@ -1051,7 +1070,7 @@ function renderInfo() {
     const pv = document.createElement("p"); pv.className = "tiprev"; wrap.append(pv); box.append(wrap);
     const body = document.createElement("div"); body.className = "tibody";
     const h = document.createElement("div"); const b = document.createElement("b"); b.textContent = t;
-    const n = [...placements.values()].filter(p => (p.teams || []).includes(t)).length;
+    const n = [...placements.values()].filter(p => !p.leaving && (p.teams || []).includes(t)).length;
     const sm = document.createElement("small"); sm.textContent = (c.discipline === "dance" ? "Dance" : c.discipline ? "Cheer" : "Not in team list") + (n ? ` · ${n} placed` : "") + (c.logo ? "" : " · no logo"); h.append(b, sm);
     const inp = document.createElement("input"); inp.type = "text"; inp.dataset.team = t; inp.maxLength = 40; inp.placeholder = "Text under logo, e.g. Junior Level 2";
     inp.value = (settings.division || {})[t] || ""; pv.textContent = inp.value;
@@ -1301,7 +1320,7 @@ const whenShort = ts => ts && ts.toDate ? ts.toDate().toLocaleString("en-AU", { 
 // families who tapped "I'd like a chat" on their placements
 function renderChats() {
   const box = $("chatBox"); box.replaceChildren();
-  const list = roster.filter(a => a.code && (placements.get(a.code) || {}).status === "chat")
+  const list = roster.filter(a => a.code && (placements.get(a.code) || {}).status === "chat" && !(placements.get(a.code) || {}).leaving)
     .sort((x, y) => (!!placements.get(x.code).chatDone - !!placements.get(y.code).chatDone));
   if (!list.length) return 0;
   const h = document.createElement("h3"); h.textContent = "Wants a chat"; h.style.margin = "4px 0 0"; box.append(h);
@@ -1390,6 +1409,7 @@ const FU = [
   ["accepted", "Accepted & enrolling", p => p.status === "accepted" && p.enrolChoice !== "later"],
   ["later", "Accepted, enrol later", p => p.status === "accepted" && p.enrolChoice === "later"],
   ["second", "2nd cheer team interest", p => !!p.secondInterest],
+  ["leaving", "Not continuing", p => !!p.leaving],
   ["nocode", "No code yet", null]
 ];
 let fuSel = "all";
@@ -1397,14 +1417,17 @@ function fuTest(k, a) {
   if (k === "all") return true;
   if (k === "nocode") return !a.code;
   const f = FU.find(x => x[0] === k)[2];
-  return !!(a.code && placements.has(a.code) && f(placements.get(a.code)));
+  const pl = a.code ? placements.get(a.code) : null;
+  if (!pl) return false;
+  if (k !== "leaving" && pl.leaving) return false;
+  return !!f(pl);
 }
 const fuMatch = a => fuTest(fuSel, a);
 function renderFollow() {
   const ch = $("fuChips"); ch.replaceChildren();
   FU.forEach(([k, n]) => {
     const c = roster.filter(a => fuTest(k, a)).length;
-    if (k === "nocode" && !c) return;
+    if ((k === "nocode" || k === "leaving") && !c) return;
     const b = document.createElement("button"); b.type = "button"; b.className = "fchip"; b.setAttribute("aria-pressed", String(k === fuSel));
     const cb = document.createElement("b"); cb.textContent = c; b.append(n, cb);
     b.addEventListener("click", () => { fuSel = k; renderFollow(); }); ch.append(b);
@@ -1420,7 +1443,7 @@ $("fuCopy").addEventListener("click", async () => {
 });
 $("fuCsv").addEventListener("click", () => {
   const rows = [["Athlete ID", "First name", "Last name", "Code", "Teams", "Status", "Parent name", "Parent email", "Parent phone", "Athlete type"]]
-    .concat(homeList().map(a => { const pl = a.code ? placements.get(a.code) : null; return [a.id, a.firstName, a.lastName, a.code || "", pl ? teamsText(pl, " / ") : "", pl ? (pl.status === "chat" ? "wants a chat" : pl.status || (pl.openedAt ? "opened" : "not opened")) : "", a.parentName || "", a.parentEmail || "", a.parentPhone || "", a.type === "new" ? "New" : a.type === "current" ? "Current" : ""]; }));
+    .concat(homeList().map(a => { const pl = a.code ? placements.get(a.code) : null; return [a.id, a.firstName, a.lastName, a.code || "", pl ? teamsText(pl, " / ") : "", pl ? (pl.leaving ? "not continuing" : pl.status === "chat" ? "wants a chat" : pl.status || (pl.openedAt ? "opened" : "not opened")) : "", a.parentName || "", a.parentEmail || "", a.parentPhone || "", a.type === "new" ? "New" : a.type === "current" ? "Current" : ""]; }));
   download(`eod-athletes-${fuSel}.csv`, rows.map(r => r.map(csvCell).join(",")).join("\n"));
 });
 </script>
