@@ -38,7 +38,7 @@ h2 { margin: 0 0 6px; font-weight: 800; font-size: 20px; }
 h3 { margin: 0 0 8px; font-weight: 800; font-size: 16px; }
 p { margin: 0; }
 .help { color: var(--muted); font-size: 14px; max-width: 70ch; }
-.who { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; font-size: 13px; color: var(--muted); }
 
 .btn { font: 800 14px var(--display); border-radius: 999px; padding: 11px 20px; cursor: pointer; border: 2px solid var(--pink); background: var(--pink); color: var(--ink); white-space: nowrap; }
 .btn.ghost { background: transparent; color: var(--chrome); border-color: rgba(255,255,255,.35); }
@@ -196,7 +196,7 @@ label.check input { width: 20px; height: 20px; accent-color: var(--pink); }
       <p class="eyebrow">2027 Team Reveals</p>
       <h1>Placements Staff</h1>
     </div>
-    <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn ghost small" id="signOut" type="button">Sign out</button></div>
+    <div class="who" id="who" hidden><a class="btn small" href="https://claude.ai/artifact/7Lf1C4uT2PYJmTc732nBvd" target="_blank" rel="noopener" style="text-decoration:none">✨ Ask EOD Assistant</a><span id="whoEmail"></span><button class="btn ghost small" id="signOut" type="button">Sign out</button></div>
   </header>
   <a class="visits" id="visits" href="https://eod-reveal.goatcounter.com" target="_blank" rel="noopener" hidden>👀 <b id="vTotal">–</b> visits to the reveal page · <span id="vToday">–</span> today · 🔑 <b id="vCodes">–</b> codes entered by <b id="vFam">–</b> families</a>
 
