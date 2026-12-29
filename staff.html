@@ -723,7 +723,10 @@ function renderChase() {
     sel.addEventListener("change", async () => { const v = sel.value;
       try { await setDoc(doc(db, "placements", a.code), { followStatus: v || deleteField(), followStatusBy: meName() }, { merge: true }); pl.followStatus = v; row.dataset.fs = v; say("chMsg", `${fullName(a)}: ${v ? sel.selectedOptions[0].textContent : "status cleared"}.`, "ok"); }
       catch (e) { sel.value = pl.followStatus || ""; say("chMsg", "Couldn't save the status. Try again.", "err"); } });
-    bt.append(b1, b2, sel);
+    const b3 = document.createElement("button"); b3.type = "button"; b3.className = "btn ghost small"; b3.textContent = "🔗 Copy link";
+    b3.onclick = async () => { try { await navigator.clipboard.writeText(acceptLink(a)); b3.textContent = "Copied ✓"; say("chMsg", `${fullName(a)}'s link copied. It opens straight to their accept page.`, "ok"); }
+      catch (e) { say("chMsg", acceptLink(a), ""); } setTimeout(() => { b3.textContent = "🔗 Copy link"; }, 1800); };
+    bt.append(b1, b2, b3, sel);
     const nt = document.createElement("div"); nt.className = "chnote";
     const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Notes"; inp.value = pl.followNote || ""; inp.setAttribute("aria-label", "Notes for " + fullName(a));
     inp.addEventListener("change", async () => { const v = inp.value.trim();
@@ -1344,6 +1347,7 @@ function matchesFor(r) {
 const cap = v => { v = String(v || "").trim(); return v ? v.charAt(0).toUpperCase() + v.slice(1) : ""; };
 const hiFor = to => to.hi ? `Hi ${to.hi}` : "Hi there";
 const codeLink = a => `${SITE}?code=${encodeURIComponent(a.code)}`;
+const acceptLink = a => `${codeLink(a)}&go=accept`;
 const codeMsg = (to, a) => `${hiFor(to)}, here is ${a.firstName || "your athlete"}'s link and code for The Pink Reveal.\n\nCode: ${a.code}\nLink: ${codeLink(a)}\n\nEOD Allstars`;
 const reqTo = r => ({ hi: r.first ? cap(r.first) + "'s family" : "", email: r.email || "", phone: r.phone || "" });
 const parentTo = a => ({ hi: cap(String(a.parentName || "").trim().split(/\s+/)[0]), email: a.parentEmail || "", phone: a.parentPhone || "" });
