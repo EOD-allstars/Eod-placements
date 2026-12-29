@@ -132,6 +132,15 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 .code .btn { flex: 0 0 auto; }
 .code-msg { margin: 0; min-height: 1.3em; font-size: 13px; font-weight: 600; color: var(--muted); text-align: left; }
 .code-msg.err { color: #FF8FC5; }
+.saved { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 8px; text-align: center; }
+.saved-hi { margin: 0; font-family: var(--wide); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--pink-soft); }
+.saved-name { margin: 0; max-width: 100%; overflow-wrap: anywhere; font-weight: 900; font-size: clamp(24px, 7vw, 38px); line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; color: #FFFFFF; text-shadow: 0 0 22px rgba(255,79,168,.55); }
+.saved-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.saved-list button { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.28); background: rgba(0,0,0,.55); color: #FFFFFF; font: 700 14px var(--display); cursor: pointer; }
+.saved-list button[aria-pressed="true"] { border-color: var(--pink); background: rgba(255,79,168,.24); }
+.saved-list button:focus-visible { outline: 3px solid var(--pink-soft); outline-offset: 2px; }
+.code .remember { display: flex; align-items: center; gap: 10px; min-height: 36px; font: 600 13px var(--display); letter-spacing: 0; text-transform: none; color: var(--chrome); cursor: pointer; }
+.code .remember input { flex: none; width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var(--pink); }
 .code.shake { animation: hit .45s ease-out; }
 @media (max-width: 480px) { .code .btn { flex: 1 1 100%; } .count i { display: none; } }
 #gate { gap: 14px; min-width: 0; }
@@ -765,12 +774,18 @@ button:disabled { opacity: .6; cursor: default; }
     <p class="soon" id="soon" hidden>Countdown will begin soon</p>
     <p class="gate-date" id="gateDate">&nbsp;</p>
     <form class="code" id="codeForm" autocomplete="off" novalidate>
+      <div class="saved" id="saved" hidden>
+        <p class="saved-hi">Welcome back</p>
+        <p class="saved-name" id="savedName" aria-live="polite"></p>
+        <div class="saved-list" id="savedList" role="group" aria-label="Choose an athlete" hidden></div>
+      </div>
       <label for="athleteCode">Athlete code</label>
       <div class="code-row">
         <input id="athleteCode" name="athleteCode" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="PINK-XXXX-XXXX" aria-describedby="codeMsg">
         <button class="btn" id="enter" type="submit">Enter reveal</button>
       </div>
       <p class="code-msg" id="codeMsg" aria-live="polite">Your code is on the card you received at tryouts.</p>
+      <label class="remember"><input type="checkbox" id="remember" checked> Remember me on this device</label>
     </form>
     <button class="linkish req-open" id="reqOpen" type="button">Don't have your code? Request it here</button>
   </section>
@@ -1707,6 +1722,34 @@ const S = (() => {
   // a link with ?code= (from a staff reminder) opens straight to that athlete once the reveal time has loaded
   if (preset) { let tries = 0; const auto = setInterval(() => { tries++; if (SET.releaseAt || tries > 40) { clearInterval(auto); if (SET.releaseAt) $("codeForm").requestSubmit(); } }, 300); }
 
+  // ---------- remembered athletes (kept on this device only, most recent first) ----------
+  const SAVED_KEY = "eod-reveal-athletes";
+  function readSaved() {
+    try { const a = JSON.parse(localStorage.getItem(SAVED_KEY)); return Array.isArray(a) ? a.filter(x => x && typeof x.code === "string" && typeof x.name === "string" && x.code && x.name).slice(0, 8) : []; }
+    catch (_) { return []; }
+  }
+  let saved = readSaved();
+  function writeSaved(list) { saved = list.slice(0, 8); try { localStorage.setItem(SAVED_KEY, JSON.stringify(saved)); } catch (_) {} }
+  function showSaved() {
+    const code = normCode($("athleteCode").value.trim()), me = saved.find(x => x.code === code), many = saved.length > 1;
+    $("saved").hidden = !me && !many;
+    $("savedName").textContent = me ? me.name : "Who's next?";
+    $("savedList").hidden = !many;
+    $("savedList").replaceChildren(...(many ? saved : []).map(x => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = x.name; b.setAttribute("aria-pressed", String(x.code === code));
+      b.addEventListener("click", () => {
+        $("athleteCode").value = x.code; $("remember").checked = true; $("codeMsg").classList.remove("err"); showSaved();
+        const again = [...$("savedList").children].find(k => k.textContent === x.name); if (again) again.focus();
+      });
+      return b;
+    }));
+    if (!$("codeMsg").classList.contains("err")) $("codeMsg").textContent = me ? "Your code is saved. Just press Enter reveal." : "Your code is on the card you received at tryouts.";
+  }
+  if (!preset && saved.length) $("athleteCode").value = saved[0].code;
+  showSaved();
+  $("athleteCode").addEventListener("input", () => { $("codeMsg").classList.remove("err"); showSaved(); });
+
   function codeError(text) {
     const msg = $("codeMsg"), form = $("codeForm");
     msg.textContent = text; msg.classList.add("err");
@@ -1728,12 +1771,15 @@ const S = (() => {
     catch (err) { btn.disabled = false; return codeError("We couldn't connect. Check your internet and try again."); }
     btn.disabled = false;
     if (p && p.locked) return codeError(lockedMsg());
-    if (!p) return codeError("That code doesn't match an athlete. Check your card and try again.");
+    if (!p) { if (saved.some(x => x.code === code)) { writeSaved(saved.filter(x => x.code !== code)); showSaved(); } return codeError("That code doesn't match an athlete. Check your card and try again."); }
     if (!Array.isArray(p.teams) || !p.teams.length) return codeError("Your placement isn't ready yet. Please contact the gym.");
     P = p;
     const st = Array.isArray(P.styles) ? P.styles : [];
     P.styleOf = {};
     P.teams = P.teams.map((t, i) => { const n = window.EOD_TEAM ? window.EOD_TEAM(t) : t; if (st[i]) P.styleOf[n] = String(st[i]); return n; });
+    const fullName = `${P.firstName || ""} ${P.lastName || ""}`.trim(), others = saved.filter(x => x.code !== code);
+    writeSaved($("remember").checked && fullName ? [{ code, name: fullName }, ...others] : others);
+    showSaved();
     msg.textContent = "Code accepted.";
     $("athleteCode").blur();
     $("startName").textContent = `${P.firstName || ""} ${P.lastName || ""}`.trim();
