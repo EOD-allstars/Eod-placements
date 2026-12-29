@@ -85,6 +85,32 @@ input::placeholder, textarea::placeholder { color: rgba(236,233,239,.35); }
 .msg.ok { color: var(--good); } .msg.err { color: var(--bad); } .msg.warn { color: var(--warn); }
 
 .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.lg { display: inline-flex; align-items: center; gap: 6px; } .lg b { color: var(--chrome); }
+.lg i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid rgba(255,255,255,.25); }
+.lg i.enrolled { background: #FF6FB5; } .lg i.accepted { background: #D5D5DA; } .lg i.not { background: #000; }
+.tsheet { background: #000; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: #ECE9EF; font: 13px/1.3 Arial, Helvetica, sans-serif; }
+.sgrid { max-height: 75vh; overflow-y: auto; }
+.sgt { position: sticky; top: 0; z-index: 4; background: #000; padding: 10px 12px 6px; font: 700 12px Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #FF6FB5; border-bottom: 1px solid #2A2830; }
+.sgw { overflow-x: auto; margin-bottom: 14px; }
+.sgrid table { border-collapse: collapse; width: auto; min-width: 100%; }
+.sgrid th, .sgrid td { font: 400 13px/1.3 Arial, Helvetica, sans-serif; letter-spacing: normal; text-transform: none; vertical-align: middle; border: 1px solid #26242B; padding: 4px 8px; white-space: nowrap; height: 26px; text-align: left; font-weight: 400; }
+.sgrid th { background: #0E0D11; color: #8C858B; }
+.sgrid thead tr:first-child th { height: 22px; text-align: center; font-size: 11px; }
+.sgrid thead tr:nth-child(2) th { background: #000; color: #ECE9EF; border-bottom: 2px solid #3A3640; vertical-align: top; }
+.sgrid .hd b { display: block; font-size: 13px; font-weight: 700; } .sgrid .hd span { font-size: 11px; color: #8C858B; }
+.sgrid .hd i { font-style: normal; font-weight: 700; padding: 0 4px; border-radius: 3px; margin-right: 2px; }
+.sgrid .hd i.enrolled { background: #FF6FB5; color: #3d0a24; } .sgrid .hd i.accepted { background: #D5D5DA; color: #17161A; } .sgrid .hd i.not { background: #000; color: #fff; border: 1px solid #55505A; }
+.sgrid .rn { position: sticky; left: 0; background: #0E0D11; color: #6E676D; text-align: center; width: 40px; min-width: 40px; font-size: 11px; z-index: 1; }
+.sgrid thead .rn { z-index: 3; }
+.sgrid td { min-width: 150px; background: #000; } .sgrid td small { font-size: 10px; opacity: .7; }
+.sgrid td.enrolled { background: #FF6FB5; color: #2a0617; } .sgrid td.accepted { background: linear-gradient(180deg,#ECECF0,#C9C9CF); color: #17161A; } .sgrid td.not { background: #000; color: #F1F1F1; }
+.sgrid td[data-id] { cursor: pointer; } .sgrid td.dim { opacity: .15; }
+.stabs { display: flex; background: #0E0D11; border-top: 1px solid #2A2830; padding-left: 40px; }
+.stabs button { border: 0; background: none; padding: 10px 18px; font: 600 13px Arial, sans-serif; color: #8C858B; cursor: pointer; }
+.stabs button.on { background: #000; color: #FF6FB5; box-shadow: inset 0 3px 0 #FF6FB5; }
+.shpop { position: fixed; z-index: 30; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.5); max-width: 280px; }
+.shpop span { color: var(--muted); font-size: 13px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; font: 400 10px var(--wide); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,.3); white-space: nowrap; }
 td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: middle; }
@@ -225,6 +251,7 @@ tr.gone td:last-child { opacity: 1; }
   <div id="app" hidden>
     <div class="tabs" role="tablist" aria-label="Staff sections">
       <button class="tab" role="tab" id="t-athletes" aria-controls="tab-athletes" aria-selected="true" type="button">Home</button>
+      <button class="tab" role="tab" id="t-sheet" aria-controls="tab-sheet" aria-selected="false" type="button">Teams</button>
       <button class="tab" role="tab" id="t-requests" aria-controls="tab-requests" aria-selected="false" type="button">Code requests<b class="cnt" id="rqCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-help" aria-controls="tab-help" aria-selected="false" type="button">Need help<b class="cnt" id="hpCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-setup" aria-selected="false" type="button">Setup</button>
@@ -236,6 +263,18 @@ tr.gone td:last-child { opacity: 1; }
       <button class="tab" role="tab" id="s-settings" aria-controls="tab-settings" type="button">Reveal settings</button>
       <button class="tab" role="tab" id="s-cards" aria-controls="tab-cards" type="button">Code cards</button>
     </div>
+
+    <!-- teams sheet: every team, coloured by enrolled / accepted / not yet -->
+    <section class="panel" id="tab-sheet" role="tabpanel" aria-labelledby="t-sheet" hidden>
+      <div class="row" style="justify-content:space-between">
+        <div class="legend"><span class="lg"><i class="enrolled"></i>Enrolled <b id="shE">0</b></span><span class="lg"><i class="accepted"></i>Accepted <b id="shA">0</b></span><span class="lg"><i class="not"></i>Not accepted <b id="shN">0</b></span></div>
+        <div class="row"><input type="search" id="shQ" placeholder="Find athlete" aria-label="Find athlete" style="width:200px"><button class="btn ghost small" id="shUp" type="button">Upload enrolments</button><input type="file" id="shFile" accept=".csv,text/csv" hidden></div>
+      </div>
+      <p class="help" id="shHelp">Enrolled comes from the 2027 Enrolment form. In Jotform, download the submissions as a CSV and upload it here. Tap a name to mark it enrolled by hand.</p>
+      <p class="msg" id="shMsg" aria-live="polite"></p>
+      <div class="tsheet"><div class="sgrid" id="shGrid"></div><div class="stabs" id="shTabs"><button type="button" data-k="cheer" class="on">Cheer</button><button type="button" data-k="dance">Dance</button></div></div>
+      <div class="shpop" id="shPop" hidden><b id="shPopName"></b><span id="shPopSt"></span><div class="row"><button class="btn small" id="shPopGo" type="button"></button><button class="btn ghost small" id="shPopX" type="button">Close</button></div></div>
+    </section>
 
     <!-- home: athletes, codes and follow up -->
     <section class="panel" id="tab-athletes" role="tabpanel" aria-labelledby="t-athletes">
@@ -464,7 +503,7 @@ async function loadAll() {
   const c = await getDoc(doc(db, "settings", "countdown"));
   if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
   oldRelease = s.exists() && !!s.data().releaseAt;
-  renderAthletes(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow();
+  renderAthletes(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow(); renderSheet();
   loadRequests(); loadHelp();
   loadEntries();
 }
@@ -528,8 +567,97 @@ onAuthStateChanged(auth, async user => {
   loadAll().catch(() => say("genMsg", "Couldn't load athletes. Check your internet and refresh.", "err"));
 });
 
+// ---------- teams sheet ----------
+const CHEER_TEAMS = ["Tiny Diamonds", "Itty Bitty Kittens", "Cheetahz", "Lady Lynx", "Miss Purrrfect", "Pink Couture", "Boujee Katz", "Lil Leopards", "Baby Boss Girls", "Sparkle", "LD", "Pink Panthers", "Claw Katz", "Pink Assassins", "Pink Poison"];
+const TEAM_LABEL = { LD: "Lady Diamonds" };
+const SHEET_GROUPS = {
+  cheer: [["Novice", ["Sparkle", "Lil Leopards", "Baby Boss Girls", "Cheetahz"]],
+          ["Level 1", ["Tiny Diamonds", "Itty Bitty Kittens", "Lady Lynx", "Miss Purrrfect", "Pink Couture", "Boujee Katz", "LD", "Pink Panthers"]],
+          ["Level 2–5", ["Pink Assassins", "Claw Katz", "Pink Poison"]]],
+  dance: [["Novice", ["Sparkle Dance", "Tiny Novice", "Mini Novice", "Youth Novice", "Senior Novice", "Lil Diamond Krew", "The Clique", "Krew Katz"]],
+          ["Intermediate", ["Tiny Intermediate", "Kitten Krew", "Mini Intermediate", "Youth Intermediate", "Platinum Krew", "Junior Intermediate", "Senior Intermediate", "LA Mafia"]],
+          ["Premier", ["Tiny Premier", "Swagg Kitties", "Mini Premier", "Kitty Kat Krew", "Youth Premier", "Lynx Krew", "Junior Premier", "Pink Ladies", "Open Premier", "Notorious"]]]
+};
+const ST_RANK = { enrolled: 0, accepted: 1, not: 2 };
+let sheetKind = "cheer";
+const nameKey = s => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+function sheetStatus(a, pl) { return a.enrolled ? "enrolled" : pl.status === "accepted" ? "accepted" : "not"; }
+function renderSheet() {
+  const teams = new Map(); const tot = { enrolled: 0, accepted: 0, not: 0 };
+  roster.forEach(a => {
+    const pl = a.code ? placements.get(a.code) : null;
+    if (!pl || pl.leaving || !(pl.teams || []).length) return;
+    const st = sheetStatus(a, pl); tot[st]++;
+    pl.teams.forEach((t, i) => { if (!teams.has(t)) teams.set(t, []); teams.get(t).push({ a, st, sty: (pl.styles || [])[i] || "" }); });
+  });
+  $("shE").textContent = tot.enrolled; $("shA").textContent = tot.accepted; $("shN").textContent = tot.not;
+  const known = new Set(Object.values(SHEET_GROUPS).flat().flatMap(g => g[1]));
+  const groups = SHEET_GROUPS[sheetKind].map(([g, ts]) => [g, ts.filter(t => teams.has(t))]);
+  const extra = [...teams.keys()].filter(t => !known.has(t) && (sheetKind === "cheer") === CHEER_TEAMS.includes(t)).sort();
+  if (extra.length) groups.push(["Other", extra]);
+  const L = i => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : "") + String.fromCharCode(65 + i % 26);
+  let out = "";
+  groups.filter(g => g[1].length).forEach(([g, list]) => {
+    const cols = list.map(t => teams.get(t).sort((x, y) => ST_RANK[x.st] - ST_RANK[y.st] || (x.a.lastName || "").localeCompare(y.a.lastName || "")));
+    const n = Math.max(0, ...cols.map(c => c.length));
+    let h = `<div class="sgt">${escHtml(g)}</div><div class="sgw"><table><thead><tr><th class="rn"></th>` + list.map((_, i) => `<th>${L(i)}</th>`).join("") + '</tr><tr><th class="rn">1</th>';
+    list.forEach((t, i) => { const c = cols[i], k = s => c.filter(r => r.st === s).length;
+      h += `<th class="hd"><b>${escHtml(TEAM_LABEL[t] || t)}</b><span><i class="enrolled">${k("enrolled")}</i><i class="accepted">${k("accepted")}</i><i class="not">${k("not")}</i> · ${c.length}</span></th>`; });
+    h += "</tr></thead><tbody>";
+    for (let r = 0; r < n; r++) {
+      h += `<tr><td class="rn">${r + 2}</td>`;
+      cols.forEach(c => { const x = c[r]; h += x ? `<td class="${x.st}" data-id="${escHtml(x.a.id)}">${escHtml(fullName(x.a))}${x.sty && !x.sty.includes("&") ? ` <small>${escHtml(x.sty)}</small>` : ""}</td>` : "<td></td>"; });
+      h += "</tr>";
+    }
+    out += h + "</tbody></table></div>";
+  });
+  $("shGrid").innerHTML = out || '<p style="padding:16px;color:#8C858B">No teams published yet.</p>';
+  sheetFind();
+}
+function sheetFind() { const q = $("shQ").value.trim().toLowerCase(); $("shGrid").querySelectorAll("td[data-id]").forEach(td => td.classList.toggle("dim", !!q && !td.textContent.toLowerCase().includes(q))); }
+$("shQ").addEventListener("input", sheetFind);
+$("shTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; sheetKind = b.dataset.k; $("shTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderSheet(); });
+let popAthlete = null;
+$("shGrid").addEventListener("click", e => {
+  const td = e.target.closest("td[data-id]"); if (!td) return;
+  const a = roster.find(x => x.id === td.dataset.id); if (!a) return; popAthlete = a;
+  const pl = placements.get(a.code) || {};
+  $("shPopName").textContent = fullName(a);
+  $("shPopSt").textContent = a.enrolled ? "Enrolled for 2027" : pl.status === "accepted" ? "Accepted, not enrolled yet" : "Hasn't accepted yet";
+  $("shPopGo").textContent = a.enrolled ? "Mark not enrolled" : "Mark enrolled";
+  const r = td.getBoundingClientRect(), p = $("shPop"); p.hidden = false;
+  p.style.left = Math.min(r.left, innerWidth - p.offsetWidth - 10) + "px"; p.style.top = Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 10) + "px";
+});
+$("shPopX").addEventListener("click", () => { $("shPop").hidden = true; });
+addEventListener("scroll", () => { $("shPop").hidden = true; }, true);
+$("shPopGo").addEventListener("click", async () => {
+  const a = popAthlete; if (!a) return; const v = !a.enrolled; $("shPopGo").disabled = true;
+  try { await setDoc(doc(db, "roster", a.id), v ? { enrolled: true, enrolledBy: meName(), enrolledAt: serverTimestamp() } : { enrolled: deleteField(), enrolledBy: deleteField(), enrolledAt: deleteField() }, { merge: true });
+    a.enrolled = v || undefined; $("shPop").hidden = true; renderSheet(); say("shMsg", `${fullName(a)} marked ${v ? "enrolled" : "not enrolled"}.`, "ok"); }
+  catch (e) { say("shMsg", "Couldn't save. Try again.", "err"); }
+  $("shPopGo").disabled = false;
+});
+$("shUp").addEventListener("click", () => $("shFile").click());
+$("shFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const rows = parseCSV(await f.text()); if (rows.length < 2) { say("shMsg", "That file looks empty.", "err"); return; }
+  const head = rows[0].map(x => x.toLowerCase());
+  const fi = head.findIndex(x => x.includes("athlete") && x.includes("first")), li = head.findIndex(x => x.includes("athlete") && x.includes("last"));
+  const ni = head.findIndex(x => x.includes("athlete") && x.includes("name"));
+  const names = rows.slice(1).map(r => fi >= 0 && li >= 0 ? `${r[fi]} ${r[li]}` : ni >= 0 ? r[ni] : "").map(x => x.trim()).filter(Boolean);
+  if (!names.length) { say("shMsg", "Couldn't find the athlete name column. Upload the 2027 Enrolment form CSV from Jotform.", "err"); return; }
+  const byKey = new Map(roster.map(a => [nameKey(fullName(a)), a]));
+  const miss = new Set(), ops = []; let already = 0; const done = new Set();
+  names.forEach(nm => { const a = byKey.get(nameKey(nm)); if (!a) { miss.add(nm); return; } if (done.has(a.id)) return; done.add(a.id);
+    if (a.enrolled) { already++; return; } ops.push([doc(db, "roster", a.id), { enrolled: true, enrolledBy: "Jotform upload", enrolledAt: serverTimestamp() }]); a.enrolled = true; });
+  say("shMsg", "Saving…");
+  try { await commitAll(ops); renderSheet();
+    say("shMsg", `${ops.length} newly marked enrolled${already ? `, ${already} already were` : ""}.` + (miss.size ? ` ${miss.size} name${miss.size === 1 ? "" : "s"} didn't match anyone: ${[...miss].join(", ")}. Tap them in the sheet to mark by hand.` : ""), miss.size ? "" : "ok"); }
+  catch (err) { say("shMsg", "Couldn't save the enrolments. Try again.", "err"); }
+});
+
 // ---------- tabs ----------
-const TABS = ["athletes", "requests", "help", "setup"], SUBS = ["add", "teams", "info", "settings", "cards"];
+const TABS = ["athletes", "sheet", "requests", "help", "setup"], SUBS = ["add", "teams", "info", "settings", "cards"];
 let setupSub = "add";
 function openTab(t) {
   TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); if (u !== "setup") $("tab-" + u).hidden = u !== t; });
