@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EOD follow along test</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#FF6FB5; --deep:#E0338A; --ink:#141114; --mut:#7C6F78; --bg:#F4F0F3; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:Montserrat, system-ui, sans-serif; }
+  button { font-family:inherit; cursor:pointer; }
+  .wrap { max-width:520px; margin:0 auto; padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+  h1 { font:400 38px/1.05 Anton, Impact, sans-serif; margin:6px 0 6px; } .sub { color:var(--mut); font-size:14px; line-height:1.45; }
+  .card { background:#fff; border-radius:20px; padding:14px 16px; margin-top:12px; box-shadow:0 2px 10px rgba(40,10,30,.06); }
+  .btn { display:block; width:100%; border:0; border-radius:999px; padding:16px; font-weight:800; font-size:16px; margin-top:14px; background:linear-gradient(180deg,#FF8CC3,#E0338A); color:#fff; box-shadow:0 8px 20px rgba(224,51,138,.3); }
+  .row { display:flex; gap:8px; align-items:center; justify-content:space-between; font-size:14px; font-weight:600; margin:8px 0; }
+  .seg { display:flex; background:var(--bg); border-radius:999px; padding:3px; } .seg button { border:0; background:none; padding:7px 14px; border-radius:999px; font-weight:700; font-size:13px; color:var(--mut); }
+  .seg button.on { background:#fff; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  input[type=range] { width:150px; accent-color:var(--deep); }
+  .list li { margin:6px 0; font-size:14px; font-weight:600; } .list small { color:var(--mut); font-weight:600; }
+  .err { color:#B3261E; font-weight:700; font-size:14px; margin-top:10px; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* full screen stages */
+  .stage { position:fixed; inset:0; background:#0B0A0C; color:#fff; display:none; }
+  .stage.on { display:flex; }
+  .top { padding:calc(12px + env(safe-area-inset-top)) 18px 8px; }
+  .top small { color:#F6B6D6; font-weight:800; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+  .top b { display:block; font:400 40px/1.02 Anton, Impact, sans-serif; margin-top:4px; letter-spacing:.3px; }
+
+  /* 1. demo */
+  #demo { flex-direction:column; }
+  #demo .vid { flex:1; min-height:0; position:relative; overflow:hidden; margin:0 12px; }
+  #demo video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .tagw { z-index:2; }
+  .tagw { position:absolute; top:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.6); border-radius:999px; padding:6px 14px; font-weight:800; font-size:13px; letter-spacing:.08em; }
+  .tagw i { color:var(--pink); font-style:normal; }
+  .bar { display:flex; gap:10px; padding:10px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .bar button { flex:1; border:0; border-radius:999px; padding:14px; font-weight:800; font-size:15px; }
+  .bar .a { background:rgba(255,255,255,.14); color:#fff; } .bar .b { background:linear-gradient(180deg,#FF8CC3,#E0338A); color:#fff; }
+
+  /* 2. countdown */
+  #cdn { place-items:center; text-align:center; }
+  #cdn.on { display:grid; }
+  #cdn .k { font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#F6B6D6; font-size:14px; }
+  #cdn h2 { font:400 56px/1 Anton, Impact, sans-serif; margin:10px 0 24px; }
+  #cdn .num { width:150px; height:150px; margin:0 auto; border-radius:50%; background:linear-gradient(180deg,#FF8CC3,#E0338A); display:grid; place-items:center; font:400 86px/1 Anton, Impact, sans-serif; animation:pop 1s ease-out infinite; }
+  #cdn p { color:#ccc; font-weight:700; margin-top:22px; font-size:15px; }
+  @keyframes pop { 0% { transform:scale(1.25); } 30% { transform:scale(1); } }
+
+  /* 3. do it: split screen */
+  #doit { flex-direction:column; }
+  #doit .split { flex:1; min-height:0; display:grid; grid-template-rows:minmax(0,1.15fr) minmax(0,1fr); gap:10px; padding:0 12px 10px; }
+  .cam { position:relative; min-height:0; display:grid; place-items:center; }
+  .box { position:relative; }
+  .box video { display:block; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); border-radius:16px; }
+  .zone { position:absolute; border-radius:50%; border:3px dashed var(--pink); display:grid; place-items:center; transition:transform .15s, opacity .4s; }
+  .zone .fill { position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--pink) var(--p,0%), rgba(255,111,181,.18) 0); opacity:.85; }
+  .zone span { position:relative; font-size:30px; }
+  .zone.hit { transform:scale(1.15); border-style:solid; } .zone.off { opacity:0; transform:scale(.6); }
+  .zone.burst { animation:burst .55s ease-out forwards; } @keyframes burst { 60% { transform:scale(1.7); opacity:.9; } 100% { transform:scale(2.2); opacity:0; } }
+  .spark { position:absolute; width:10px; height:10px; border-radius:50%; pointer-events:none; animation:spark .7s ease-out forwards; }
+  @keyframes spark { to { transform:translate(var(--dx), var(--dy)) scale(.3); opacity:0; } }
+  .hint { position:absolute; left:0; right:0; bottom:10px; text-align:center; font-weight:800; font-size:14px; text-shadow:0 1px 6px #000; }
+  .panel { background:#1C171B; border-radius:18px; padding:12px; display:flex; flex-direction:column; min-height:0; }
+  .snaps { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .snaps img { width:100%; height:100%; object-fit:cover; border-radius:12px; min-height:0; }
+  .todo { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .todo div { display:flex; align-items:center; gap:12px; background:#2A2228; border-radius:14px; padding:10px 14px; font-weight:800; font-size:18px; transition:background .3s; }
+  .todo div i { width:28px; height:28px; border-radius:50%; border:2.5px solid #6B5A66; flex:none; display:grid; place-items:center; font-style:normal; font-size:16px; }
+  .todo div.now { background:#3A2533; outline:2px solid var(--pink); }
+  .todo div.now i { border-color:var(--pink); }
+  .todo div.done { background:rgba(255,111,181,.22); color:#fff; } .todo div.done i { background:var(--pink); border-color:var(--pink); color:#141114; }
+  .todo b { color:var(--pink); font-size:22px; font-weight:900; }
+  .mini { display:flex; gap:8px; padding:0 12px calc(12px + env(safe-area-inset-bottom)); }
+  .mini button { flex:1; border:0; border-radius:999px; padding:12px; font-weight:800; font-size:14px; }
+  .mini .a { background:rgba(255,255,255,.14); color:#fff; } .mini .b { background:#fff; color:var(--ink); }
+  @media (orientation:landscape) {
+    #doit .split { grid-template-rows:none; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+    .top b { font-size:32px; }
+  }
+
+  .ov { position:fixed; inset:0; z-index:9; display:none; place-items:center; text-align:center; background:rgba(11,10,12,.9); color:#fff; padding:20px; }
+  .ov.on { display:grid; animation:fadein .25s; } @keyframes fadein { from { opacity:0; } }
+  .ov .big { font-size:76px; line-height:1; } .ov h2 { font:400 54px/1 Anton, Impact, sans-serif; margin:12px 0 6px; } .ov p { margin:0; color:#F6B6D6; font-weight:700; font-size:18px; }
+  .flash { position:fixed; inset:0; background:var(--pink); opacity:0; pointer-events:none; transition:opacity .4s; z-index:8; }
+  .flash.on { opacity:.45; transition:none; }
+  /* 4. timelapse */
+  #lapse { overflow:auto; }
+  .lapw { margin:auto; width:min(92vw,520px); text-align:center; display:flex; flex-direction:column; gap:14px; padding:calc(20px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom)); }
+  .lapw .k { font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#F6B6D6; font-size:14px; }
+  .lapw h2 { font:400 48px/1 Anton, Impact, sans-serif; margin:0; }
+  .lapw p { margin:0; color:#ccc; font-weight:700; font-size:15px; }
+  .lbar { height:10px; background:#2A2228; border-radius:6px; overflow:hidden; } .lbar i { display:block; height:100%; width:0; background:var(--pink); transition:width .2s; }
+  #lapv { width:100%; max-height:58vh; border-radius:16px; background:#000; display:none; }
+  .lapw .bar { padding:0; } .lapw .bar button:disabled { opacity:.4; }
+  .rec { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.6); border-radius:999px; padding:5px 10px; font-weight:800; font-size:12px; display:none; } .rec.on { display:block; }
+  .rec::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:#ff3b5c; margin-right:6px; animation:blink 1s infinite; } @keyframes blink { 50% { opacity:.2; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="setup">
+  <h1>FOLLOW ALONG <span style="color:var(--deep)">TEST</span></h1>
+  <div class="sub">Watch the demo, then it's your turn. Prop your phone up so you're in the picture. Wave inside the pink circle when you finish each leg. With timelapse on, you get a sped-up video of your workout at the end. It stays on this device.</div>
+  <div class="card">
+    <b style="font-size:14px">Test workout</b>
+    <ol class="list" id="exlist"></ol>
+  </div>
+  <div class="card">
+    <div class="row">Wave circle side <div class="seg" id="side"><button data-s="left">Left</button><button data-s="right" class="on">Right</button></div></div>
+    <div class="row">Wave sensitivity <input type="range" id="sens" min="1" max="10" value="5"></div>
+    <div class="row">Play demo <div class="seg" id="plays"><button data-p="1" class="on">Once</button><button data-p="2">Twice</button></div></div>
+    <div class="row">Timelapse video <div class="seg" id="tl"><button data-t="1" class="on">On</button><button data-t="0">Off</button></div></div>
+  </div>
+  <button class="btn" id="go">Start</button>
+  <div class="err" id="err"></div>
+</div>
+
+<!-- 1. demo -->
+<div class="stage" id="demo">
+  <div class="top"><small id="dn">Exercise 1 of 6 · Watch</small><b id="db">FLAT BACK HINGE</b></div>
+  <div class="vid"><video id="dv" playsinline muted></video><div class="tagw">👀 WATCH <i id="dcount">1 / 1</i></div></div>
+  <div class="bar"><button class="a" id="again">Watch again</button><button class="b" id="ready">I'm ready ›</button></div>
+</div>
+
+<!-- 2. countdown -->
+<div class="stage" id="cdn"><div><div class="k">Your turn</div><h2 id="cdh">FLAT BACK HINGE</h2><div class="num" id="cdnum">5</div><p>Get in the picture</p></div></div>
+
+<!-- 3. do it -->
+<div class="stage" id="doit">
+  <div class="top"><small id="xn">Exercise 1 of 6 · Your turn</small><b id="xb">FLAT BACK HINGE</b></div>
+  <div class="split">
+    <div class="cam"><div class="box" id="box"><video id="v" playsinline muted autoplay></video><div class="zone off" id="zone"><div class="fill"></div><span>👋</span></div><div class="rec" id="rec">REC</div><div class="hint" id="hint">Wave in the circle when you're done</div></div></div>
+    <div class="panel"><div class="snaps" id="snaps"></div><div class="todo" id="todo"></div></div>
+  </div>
+  <div class="mini"><button class="a" id="end">End</button><button class="a" id="redemo">Watch demo</button><button class="b" id="tap">Done ›</button></div>
+</div>
+
+<div class="stage" id="lapse"><div class="lapw">
+  <div class="k">Workout complete</div><h2 id="laph">MAKING YOUR VIDEO</h2><p id="lapmsg">Hang tight…</p>
+  <div class="lbar" id="lbar"><i id="lapbar"></i></div>
+  <video id="lapv" playsinline controls loop muted></video>
+  <div class="bar"><button class="a" id="lapagain">Start again</button><button class="b" id="lapsave" disabled>Save video</button></div>
+</div></div>
+<div class="flash" id="flash"></div>
+<div class="ov" id="ov"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  // name, clip, snapshots, tasks (each task = one wave)
+  const EX = [
+    { n:"Flat back hinge", c:"fa-6017", s:["a","b"], t:[["10×", "hinges"]] },
+    { n:"Pike reach and fold", c:"fa-6018", s:["a","b"], t:[["10×", "reach and fold"]] },
+    { n:"Hamstring stretch on box", c:"fa-6020", s:["a","b"], t:[["10×", "left leg"], ["10×", "right leg"]] },
+    { n:"Box sit to knee hug", c:"fa-6023", s:["a","b"], t:[["10×", "left leg"], ["10×", "right leg"]] },
+    { n:"Standing front leg hold", c:"fa-6025", s:["a","b"], t:[["10×", "left leg"], ["10×", "right leg"]] },
+    { n:"Walking kicks", c:"fa-6031", s:["a","b"], t:[["10×", "each leg"]] }
+  ];
+  $("#exlist").innerHTML = EX.map(e => `<li>${e.n} <small>· ${e.t.map(t => t[0] + " " + t[1]).join(", ")}</small></li>`).join("");
+  let tlOn = true, frames = [], lastCap = 0, capBusy = false, lapBlob = null, lapURL = "";
+  let side = "right", sens = 5, plays = 1, stream, i = 0, task = 0, raf, wake, actx, mode = "";
+  const pick = (id, attr, set) => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; set(b.dataset[attr]); $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  pick("#side", "s", v => side = v); pick("#plays", "p", v => plays = +v); pick("#tl", "t", v => tlOn = v === "1"); $("#sens").oninput = e => sens = +e.target.value;
+  const stage = id => document.querySelectorAll(".stage").forEach(s => s.classList.toggle("on", s.id === id));
+
+  // ---- sound ----
+  const ac = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
+  function tone(f, at, dur, vol, type) { const o = actx.createOscillator(), g = actx.createGain(); o.type = type || "sine"; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + dur); o.start(at); o.stop(at + dur + .02); }
+  const tick = hi => { try { ac(); tone(hi ? 1175 : 660, actx.currentTime, hi ? .5 : .18, .35, hi ? "triangle" : "sine"); } catch (e) {} };
+  const chime = () => { try { ac(); const t = actx.currentTime; tone(784, t, .25, .3); tone(988, t + .12, .25, .3); tone(1319, t + .24, .45, .3, "triangle"); } catch (e) {} };
+  const flash = () => { $("#flash").classList.add("on"); setTimeout(() => $("#flash").classList.remove("on"), 60); if (navigator.vibrate) navigator.vibrate(120); };
+
+  // ---- 1. demo ----
+  let played = 0;
+  function demo() { mode = "demo"; const e = EX[i]; stage("demo");
+    $("#dn").textContent = `Exercise ${i + 1} of ${EX.length} · Watch`; $("#db").textContent = e.n.toUpperCase();
+    const v = $("#dv"); v.src = e.c + ".mp4"; played = 0; $("#dcount").textContent = `1 / ${plays}`; v.currentTime = 0; v.play().catch(() => {}); }
+  $("#dv").addEventListener("ended", () => { if (mode !== "demo") return; played++;
+    if (played < plays) { $("#dcount").textContent = `${played + 1} / ${plays}`; $("#dv").currentTime = 0; $("#dv").play().catch(() => {}); } else countdown(); });
+  $("#again").onclick = () => { played = 0; $("#dcount").textContent = `1 / ${plays}`; $("#dv").currentTime = 0; $("#dv").play().catch(() => {}); };
+  $("#ready").onclick = () => countdown();
+
+  // ---- 2. countdown ----
+  let cdi;
+  function countdown() { mode = "cd"; $("#dv").pause(); stage("cdn"); $("#cdh").textContent = EX[i].n.toUpperCase(); let c = 5; $("#cdnum").textContent = c; tick(false);
+    clearInterval(cdi); cdi = setInterval(() => { c--; if (c > 0) { $("#cdnum").textContent = c; tick(false); } else { clearInterval(cdi); tick(true); doit(); } }, 1000); }
+
+  // ---- 3. do it ----
+  function renderTodo() { const e = EX[i];
+    $("#todo").innerHTML = e.t.map((t, k) => `<div class="${k < task ? "done" : k === task ? "now" : ""}"><i>${k < task ? "✓" : ""}</i><span><b>${t[0]}</b> ${t[1]}</span></div>`).join("");
+    $("#hint").textContent = e.t.length > 1 && task < e.t.length - 1 ? `Wave when your ${e.t[task][1]} is done` : "Wave in the circle when you're done"; }
+  function doit() { mode = "do"; const e = EX[i]; task = 0; stage("doit");
+    $("#xn").textContent = `Exercise ${i + 1} of ${EX.length} · Your turn`; $("#xb").textContent = e.n.toUpperCase();
+    $("#snaps").innerHTML = e.s.map(s => `<img src="${e.c}-${s}.jpg" alt="">`).join("");
+    renderTodo(); arm(); requestAnimationFrame(sizeBox); }
+  function arm() { const z = $("#zone"); z.classList.remove("burst", "hit"); z.classList.add("off"); z.style.setProperty("--p", "0%"); cool = 0; prev = null; armed = performance.now() + 2500; busy = false; }
+  function waved(how) { if (busy || mode !== "do") return; busy = true; if (how === "wave") burst(); chime(); flash();
+    const e = EX[i]; task++;
+    setTimeout(() => { if (task < e.t.length) { renderTodo(); toast("✓", `${e.t[task - 1][1][0].toUpperCase() + e.t[task - 1][1].slice(1)} done!`, `Now ${e.t[task][0]} ${e.t[task][1]}`, 1400, arm); }
+      else { renderTodo(); i++;
+        if (i >= EX.length) toast("🏆", "WORKOUT DONE!", "Great work", 2600, () => { finish(); });
+        else toast("🎉", "NICE!", "Next up: " + EX[i].n, 1600, demo); } }, how === "wave" ? 450 : 0); }
+  function toast(big, h, p, ms, then) { const ov = $("#ov"); ov.innerHTML = `<div><div class="big">${big}</div><h2>${h}</h2><p>${p}</p></div>`; ov.classList.add("on"); setTimeout(() => { ov.classList.remove("on"); then && then(); }, ms); }
+  $("#tap").onclick = () => waved("tap");
+  $("#redemo").onclick = () => demo();
+  $("#end").onclick = () => finish();
+
+  // ---- wave detection (from the wave test) ----
+  const W = 64, H = 48; const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { willReadFrequently:true });
+  let prev = null, cool = 0, armed = 0, lastS = 0, busy = false;
+  const Z = () => side === "right" ? { x:.64, y:.06, w:.32 } : { x:.04, y:.06, w:.32 };
+  function sizeBox() { const v = $("#v"), cam = $(".cam"); if (!v.videoWidth || !cam.clientWidth) return;
+    const ar = v.videoWidth / v.videoHeight, cw = cam.clientWidth, ch = cam.clientHeight;
+    let w = cw, h = cw / ar; if (h > ch) { h = ch; w = ch * ar; } sizeBox.ar = ar;
+    $("#box").style.width = w + "px"; $("#box").style.height = h + "px";
+    const z = Z(), d = z.w * w; Object.assign($("#zone").style, { left:z.x * w + "px", top:z.y * h + "px", width:d + "px", height:d + "px" }); }
+  function motion() { const v = $("#v"); if (v.readyState < 2) return null;
+    cx.drawImage(v, 0, 0, W, H); const d = cx.getImageData(0, 0, W, H).data;
+    const g = new Uint8Array(W * H); for (let k = 0, j = 0; k < d.length; k += 4, j++) g[j] = (d[k] * 3 + d[k + 1] * 6 + d[k + 2]) / 10;
+    if (!prev) { prev = g; return null; }
+    const z = Z(), bw = $("#box").clientWidth, bh = $("#box").clientHeight, zh = z.w * bw / bh;
+    const rx0 = Math.floor((1 - z.x - z.w) * W), rx1 = Math.ceil((1 - z.x) * W), ry0 = Math.floor(z.y * H), ry1 = Math.ceil((z.y + zh) * H);
+    const thr = 30 - sens * 2.6; let zc = 0, zn = 0, bc = 0, bn = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = y * W + x, m = Math.abs(g[j] - prev[j]) > thr;
+      if (x >= rx0 && x < rx1 && y >= ry0 && y < ry1) { zn++; if (m) zc++; } else if (x > W * .25 && x < W * .75 && y > H * .3) { bn++; if (m) bc++; } }
+    prev = g; return { z:zc / zn, b:bc / bn }; }
+  function burst() { const z = $("#zone"), box = $("#box"), r = z.getBoundingClientRect(), b = box.getBoundingClientRect(); const x0 = r.left - b.left + r.width / 2, y0 = r.top - b.top + r.height / 2;
+    for (let k = 0; k < 14; k++) { const sp = document.createElement("i"); sp.className = "spark"; const a = k / 14 * Math.PI * 2, d = 60 + Math.random() * 50;
+      sp.style.left = x0 - 5 + "px"; sp.style.top = y0 - 5 + "px"; sp.style.setProperty("--dx", Math.cos(a) * d + "px"); sp.style.setProperty("--dy", Math.sin(a) * d + "px"); sp.style.background = k % 2 ? "#FF6FB5" : "#fff"; box.appendChild(sp); setTimeout(() => sp.remove(), 800); }
+    z.classList.add("burst"); }
+  // ---- timelapse capture: one frame every 0.5s while the athlete is working ----
+  const CAP_MS = 500, MAX_FRAMES = 2400, FPS = 20; const cap = document.createElement("canvas"), capx = cap.getContext("2d");
+  function capture(now) { const v = $("#v"); if (capBusy || !v.videoWidth || frames.length >= MAX_FRAMES) return; lastCap = now;
+    const sc = Math.min(1, 480 / Math.max(v.videoWidth, v.videoHeight)); const w = Math.round(v.videoWidth * sc / 2) * 2, h = Math.round(v.videoHeight * sc / 2) * 2;
+    if (cap.width !== w || cap.height !== h) { cap.width = w; cap.height = h; }
+    capx.save(); capx.translate(w, 0); capx.scale(-1, 1); capx.drawImage(v, 0, 0, w, h); capx.restore();
+    const e = EX[i], fs = Math.round(h * .055); capx.fillStyle = "rgba(0,0,0,.55)"; capx.fillRect(0, h - fs * 1.9, w, fs * 1.9);
+    capx.fillStyle = "#fff"; capx.font = `800 ${fs}px system-ui, sans-serif`; capx.textBaseline = "middle"; capx.fillText(e.n.toUpperCase(), fs * .6, h - fs * .95);
+    capx.fillStyle = "#FF6FB5"; capx.textAlign = "right"; capx.fillText(`${i + 1}/${EX.length}`, w - fs * .6, h - fs * .95); capx.textAlign = "left";
+    capBusy = true; cap.toBlob(b => { capBusy = false; if (b) frames.push(b); }, "image/jpeg", .72); }
+
+  function loop() {
+    const now = performance.now();
+    if (tlOn && mode === "do" && !busy && now - lastCap >= CAP_MS) capture(now);
+    $("#rec").classList.toggle("on", tlOn && mode === "do");
+    if (mode === "do" && !busy) { const v = $("#v"); if (v.videoWidth && v.videoWidth / v.videoHeight !== sizeBox.ar) sizeBox();
+      if (now >= armed) { $("#zone").classList.remove("off");
+        if (now - lastS >= 100) { lastS = now; const m = motion();
+          if (m) { const hit = m.z > .05 && m.z > m.b * 1.15; cool = Math.max(0, Math.min(1, cool + (hit ? .22 : -.07)));
+            const z = $("#zone"); z.style.setProperty("--p", Math.round(cool * 100) + "%"); z.classList.toggle("hit", hit);
+            if (cool >= 1) { cool = 0; waved("wave"); } } } } }
+    raf = requestAnimationFrame(loop); }
+
+  function finish() { cancelAnimationFrame(raf); clearInterval(cdi); mode = ""; $("#dv").pause(); stage(""); $("#ov").classList.remove("on");
+    if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; if (wake) wake.release().catch(() => {}); wake = null;
+    if (tlOn && frames.length >= 6) makeLapse(); else frames = []; }
+
+  // ---- build the timelapse: play the saved frames back fast and record them ----
+  function pickType() { const t = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+    return window.MediaRecorder ? t.find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) || "" : null; }
+  async function makeLapse() { stage("lapse"); $("#laph").textContent = "MAKING YOUR VIDEO"; $("#lapmsg").textContent = "Hang tight…"; $("#lbar").style.display = ""; $("#lapv").style.display = "none"; $("#lapsave").disabled = true;
+    const type = pickType(); if (type === null) { $("#laph").textContent = "NO VIDEO"; $("#lapmsg").textContent = "This browser can't make videos. Try Safari or Chrome."; frames = []; return; }
+    const first = await createImageBitmap(frames[0]); const c = document.createElement("canvas"); c.width = first.width; c.height = first.height; const x = c.getContext("2d");
+    x.drawImage(first, 0, 0); const st = c.captureStream(FPS); const rec = new MediaRecorder(st, type ? { mimeType:type, videoBitsPerSecond:2500000 } : undefined); const parts = [];
+    rec.ondataavailable = e => e.data && e.data.size && parts.push(e.data);
+    const done = new Promise(r => rec.onstop = r); rec.start(500);
+    const endCard = () => { x.fillStyle = "#0B0A0C"; x.fillRect(0, 0, c.width, c.height); x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillStyle = "#fff"; x.font = `400 ${Math.round(c.height * .13)}px Anton, Impact, sans-serif`; x.fillText("NICE WORK!", c.width / 2, c.height * .42);
+      x.fillStyle = "#FF6FB5"; x.font = `800 ${Math.round(c.height * .05)}px system-ui, sans-serif`; x.fillText(`${EX.length} exercises · ${new Date().toLocaleDateString()}`, c.width / 2, c.height * .58); x.fillText("#THEPINKLIFE", c.width / 2, c.height * .68); x.textAlign = "left"; };
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    for (let k = 0; k < frames.length; k++) { const t0 = performance.now(); try { const bm = await createImageBitmap(frames[k]); x.drawImage(bm, 0, 0, c.width, c.height); bm.close && bm.close(); } catch (e) {}
+      $("#lapbar").style.width = Math.round((k + 1) / frames.length * 100) + "%"; await wait(Math.max(0, 1000 / FPS - (performance.now() - t0))); }
+    endCard(); await wait(2000); rec.stop(); await done;
+    lapBlob = new Blob(parts, { type:(parts[0] && parts[0].type) || type || "video/mp4" }); if (lapURL) URL.revokeObjectURL(lapURL); lapURL = URL.createObjectURL(lapBlob);
+    const secs = Math.round(frames.length * CAP_MS / 1000); frames = [];
+    $("#lbar").style.display = "none"; $("#laph").textContent = "YOUR TIMELAPSE"; $("#lapmsg").textContent = `${Math.floor(secs / 60)} min ${secs % 60} sec of work, sped up 10×`;
+    const lv = $("#lapv"); lv.src = lapURL; lv.style.display = "block"; lv.play().catch(() => {}); $("#lapsave").disabled = false; }
+  $("#lapsave").onclick = async () => { if (!lapBlob) return; const ext = lapBlob.type.includes("webm") ? "webm" : "mp4"; const f = new File([lapBlob], `EOD-follow-along-${new Date().toISOString().slice(0, 10)}.${ext}`, { type:lapBlob.type });
+    if (navigator.canShare && navigator.canShare({ files:[f] })) { try { await navigator.share({ files:[f], title:"My EOD follow along" }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = lapURL; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); };
+  $("#lapagain").onclick = () => { $("#lapv").pause(); stage(""); };
+  $("#go").onclick = async () => { $("#err").textContent = ""; tick(false);
+    try { stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user", width:{ ideal:640 }, height:{ ideal:480 } }, audio:false }); }
+    catch (e) { $("#err").textContent = "Camera blocked: " + (e.message || e.name) + ". Open this page in Safari and allow the camera."; return; }
+    const v = $("#v"); v.srcObject = stream; v.play().catch(() => {});
+    try { wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+    frames = []; lastCap = 0; i = 0; demo(); loop(); };
+  addEventListener("resize", () => requestAnimationFrame(sizeBox)); $("#v").addEventListener("resize", sizeBox);
+})();
+</script>
+</body>
+</html>
