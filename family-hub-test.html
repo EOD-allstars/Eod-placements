@@ -234,6 +234,8 @@ textarea { width:100%; min-height:70px; padding:12px 14px; border-radius:13px; b
     $("#cerr").textContent = ""; fill(); show("hub");
   };
   $("#cin").addEventListener("keydown", e => { if (e.key === "Enter") $("#cgo").click(); });
+  // a link with ?code=... fills the code in and opens the athlete's page straight away
+  try { const q = new URLSearchParams(location.search).get("code"); if (q) { $("#cin").value = q.toUpperCase(); $("#cgo").click(); } } catch (e) {}
 
   function fill() {
     $("#hname").textContent = A.name; $("#hteams").textContent = A.teams.join(" · ");
