@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EOD 2027 family hub test</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/800.css">
+<style>
+:root { --pink:#FF6FB5; --soft:#F6B6D6; --muted:#a69fad; --ink:#08070A; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; height:100%; }
+body { background:#08070A; color:#fff; font-family:Montserrat, system-ui, sans-serif; overflow-x:hidden; }
+body::before { content:""; position:fixed; inset:0; z-index:-1;
+  background:radial-gradient(120% 70% at 50% 0%, rgba(255,111,181,.28), rgba(8,7,10,0) 60%), radial-gradient(90% 60% at 100% 100%, rgba(194,40,122,.22), rgba(8,7,10,0) 60%), #08070A; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; }
+.wrap { max-width:440px; margin:0 auto; padding:calc(22px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom)); min-height:100%; }
+.view { display:none; } .view.on { display:block; animation:fade .3s ease; }
+@keyframes fade { from { opacity:0; transform:translateY(6px); } }
+.eyebrow { font:800 11px Montserrat; letter-spacing:.32em; text-transform:uppercase; color:var(--soft); margin:0; text-align:center; }
+
+/* code page */
+#code { text-align:center; padding-top:8vh; }
+#code img { width:150px; filter:drop-shadow(0 8px 24px rgba(255,111,181,.35)); }
+.title { font:400 54px/.95 Anton, Impact, sans-serif; letter-spacing:.02em; text-transform:uppercase; margin:12px 0 6px;
+  background:linear-gradient(180deg,#FFD3EA 0%,#FF8CC6 45%,#fff 55%,#d8d3dc 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.tag { font:800 15px Montserrat; letter-spacing:.12em; text-transform:uppercase; color:var(--pink); margin:14px 0 30px; }
+.lbl { text-align:left; font:800 11px Montserrat; letter-spacing:.24em; color:#ccc; margin:0 0 8px 4px; }
+.inp { width:100%; padding:17px 20px; border-radius:999px; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.2); color:#fff; font:800 18px Montserrat; letter-spacing:.14em; text-transform:uppercase; outline:none; }
+.inp:focus { border-color:var(--pink); }
+.go { width:100%; margin-top:12px; padding:17px; border-radius:999px; background:linear-gradient(180deg,#FF8CC3,#E0338A); font:800 16px Montserrat; color:#140810; }
+.hint { font:600 12.5px/1.5 Montserrat; color:var(--muted); margin:12px 0 0; }
+.err { color:#ff8aa8; font:700 13px Montserrat; min-height:18px; margin-top:10px; }
+.demo { margin-top:26px; font:600 12px Montserrat; color:var(--muted); }
+.demo b { color:#fff; letter-spacing:.08em; }
+
+/* hub */
+.head { text-align:center; margin:52px 0 14px; }
+.head h1 { font:800 30px/1.1 Montserrat; margin:6px 0 8px; }
+.teams { font:700 10px/1.7 Montserrat; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); margin:0; }
+.replay { position:absolute; top:calc(14px + env(safe-area-inset-top)); right:14px; display:flex; align-items:center; gap:7px; padding:9px 14px; border-radius:999px; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.2); font:800 13px Montserrat; }
+.replay svg { width:16px; height:16px; }
+.silver { position:relative; display:block; width:100%; padding:3px; border-radius:21px; overflow:hidden; margin:6px 0 12px; box-shadow:0 0 26px rgba(255,255,255,.22), 0 14px 30px rgba(0,0,0,.45); }
+.silver::before { content:""; position:absolute; inset:-150% -10%; background:conic-gradient(from 0deg,#8E8A94,#FFFFFF 8%,#8E8A94 16%,#8E8A94 50%,#FFFFFF 58%,#8E8A94 66%,#8E8A94); animation:spin 2.6s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.silver span { position:relative; z-index:1; display:block; padding:15px 10px; border-radius:18px; text-align:center; color:#2A2730;
+  background:linear-gradient(180deg,#FFFFFF 0%,#EDEBF0 22%,#C9C4CE 48%,#A9A4AF 52%,#DCD7E0 76%,#FFFFFF 100%); box-shadow:inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,0,0,.2); }
+.silver b { display:block; font:400 27px/1 Anton, Impact, sans-serif; letter-spacing:.05em; text-transform:uppercase; }
+.silver small { display:block; font:700 12px Montserrat; color:#7a3358; margin-top:5px; }
+.enrolled { text-align:center; margin:4px 0 12px; padding:12px; border-radius:16px; border:1px solid rgba(255,111,181,.4); background:rgba(255,111,181,.1); font:700 13px Montserrat; color:var(--soft); display:none; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tile { position:relative; text-align:left; background:rgba(14,13,17,.72); border:1px solid rgba(255,255,255,.16); border-radius:18px; padding:14px 13px; display:flex; flex-direction:column; gap:6px; backdrop-filter:blur(10px); transition:transform .15s, border-color .2s; }
+.tile:active { transform:scale(.97); } .tile:hover { border-color:rgba(255,111,181,.5); }
+.tile svg { width:30px; height:30px; color:var(--soft); }
+.tile .ar { position:absolute; top:14px; right:14px; color:var(--soft); font:900 18px Montserrat; }
+.tile b { font:400 22px/1.02 Anton, Impact, sans-serif; letter-spacing:.06em; text-transform:uppercase; margin-top:4px; }
+.tile small { font:600 11.5px/1.35 Montserrat; color:var(--muted); }
+.tile em { font:600 10.5px/1.45 Montserrat; font-style:normal; color:var(--soft); margin-top:auto; padding-top:7px; border-top:1px solid rgba(255,255,255,.1); }
+.foot { text-align:center; font:600 12px Montserrat; color:var(--muted); margin-top:16px; } .foot a { color:#fff; }
+
+/* sub pages */
+.back { display:inline-flex; align-items:center; gap:6px; font:800 14px Montserrat; color:var(--soft); margin:6px 0 10px; }
+h2.pt { font:400 36px/1 Anton, Impact, sans-serif; letter-spacing:.05em; text-transform:uppercase; margin:0; }
+.lead { font:600 13px/1.45 Montserrat; color:#bdb6c2; margin:6px 0 14px; }
+.card { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:11px 13px; }
+.day { display:flex; gap:10px; padding:10px 0; border-top:1px solid rgba(255,255,255,.08); } .day:first-child { border-top:0; padding-top:3px; }
+.dk { width:38px; flex:none; font:800 11px Montserrat; letter-spacing:.16em; color:var(--soft); padding-top:3px; }
+.dl { flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
+.cl { display:flex; align-items:center; gap:9px; font:700 13.5px Montserrat; }
+.cl i { width:3px; height:16px; border-radius:2px; background:var(--pink); flex:none; } .cl i.d { background:#C9C4CE; } .cl i.t { background:#F7A8D3; }
+.cl b { width:78px; flex:none; font-weight:800; font-size:12.5px; font-variant-numeric:tabular-nums; }
+.cl span { flex:1; min-width:0; } .cl em { font:700 10px Montserrat; font-style:normal; color:#8f8797; white-space:nowrap; }
+.btns { display:flex; gap:9px; margin-top:12px; }
+.btns button { flex:1; border-radius:999px; padding:14px 8px; font:800 14px Montserrat; }
+.pb { background:linear-gradient(180deg,#FF8CC3,#E0338A); color:#fff; }
+.gb { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18) !important; }
+.fine { font:600 11px/1.5 Montserrat; color:#8f8797; text-align:center; margin-top:10px; }
+.big { text-align:center; padding:16px 0 8px; }
+.big small { font:800 10px Montserrat; letter-spacing:.2em; text-transform:uppercase; color:var(--soft); }
+.big b { display:block; font:400 58px/1 Anton, Impact, sans-serif; letter-spacing:.02em; margin-top:6px; }
+.big span { font:700 12px Montserrat; color:#bdb6c2; }
+.fr { display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:9px 0; border-top:1px solid rgba(255,255,255,.08); font:700 13.5px Montserrat; } .fr:first-child { border-top:0; }
+.fr small { display:block; font:600 11px Montserrat; color:#8f8797; margin-top:2px; } .fr b { font:800 14px Montserrat; white-space:nowrap; }
+.tot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding:13px 15px; border-radius:14px; background:linear-gradient(180deg,#FFFFFF,#DCD7E0); color:#2A2730; font:800 14px Montserrat; }
+.tot b { font:400 27px Anton, Impact, sans-serif; letter-spacing:.03em; }
+.lab { font:800 10.5px Montserrat; letter-spacing:.18em; text-transform:uppercase; color:var(--soft); margin:14px 0 7px; }
+.chips { display:flex; flex-wrap:wrap; gap:7px; }
+.chip { padding:9px 13px; border-radius:999px; border:1px solid rgba(255,255,255,.2) !important; font:700 13px Montserrat; color:#ddd; transition:background .15s; }
+.chip.on { background:var(--pink); border-color:var(--pink) !important; color:#fff; }
+select { width:100%; padding:13px 14px; border-radius:13px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.2); color:#fff; font:700 14px Montserrat; appearance:none; -webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#F6B6D6 50%),linear-gradient(135deg,#F6B6D6 50%,transparent 50%); background-position:calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size:6px 6px; background-repeat:no-repeat; }
+select option { color:#000; }
+textarea { width:100%; min-height:70px; padding:12px 14px; border-radius:13px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.2); color:#fff; font:600 13px Montserrat; resize:vertical; }
+.firm { margin-top:14px; padding:13px 14px; border-radius:14px; background:#fff; color:#2A2730; font:600 12px/1.55 Montserrat; }
+.firm b { display:block; font:400 18px Anton, Impact, sans-serif; letter-spacing:.05em; text-transform:uppercase; color:#C2287A; margin-bottom:4px; }
+.firm label { display:flex; gap:10px; align-items:flex-start; margin-top:10px; font:700 12.5px Montserrat; color:#2A2730; }
+.firm input { width:20px; height:20px; accent-color:#E0338A; flex:none; margin:0; }
+
+/* sheets & overlays */
+.dim { position:fixed; inset:0; z-index:20; background:rgba(5,4,6,.72); backdrop-filter:blur(6px); display:none; align-items:flex-end; justify-content:center; }
+.dim.on { display:flex; animation:fade .2s; }
+.sheet { width:100%; max-width:480px; max-height:92vh; overflow:auto; background:#17141A; border-radius:24px 24px 0 0; border-top:1px solid rgba(255,255,255,.14); padding:12px 18px calc(22px + env(safe-area-inset-bottom)); animation:up .28s ease; }
+@keyframes up { from { transform:translateY(40px); } }
+.grab { width:42px; height:5px; border-radius:3px; background:rgba(255,255,255,.25); margin:0 auto 12px; }
+.sheet h3 { font:400 30px/1 Anton, Impact, sans-serif; letter-spacing:.05em; text-transform:uppercase; margin:0; }
+.opt { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:13px; border-radius:13px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1) !important; margin-top:7px; font:700 14.5px Montserrat; }
+.opt .bx { width:22px; height:22px; border-radius:7px; border:1.6px solid #6B5A66; flex:none; display:grid; place-items:center; font:900 13px Montserrat; color:#141114; }
+.opt.on { border-color:rgba(255,111,181,.6) !important; background:rgba(255,111,181,.1); } .opt.on .bx { background:var(--pink); border-color:var(--pink); }
+.opt.on .bx::after { content:"✓"; }
+.note { margin-top:12px; padding:12px; border-radius:13px; background:rgba(255,255,255,.04); border-left:3px solid var(--pink); font:600 12px/1.5 Montserrat; color:#d4cdd8; } .note b { color:#fff; }
+.done { text-align:center; padding:26px 8px 10px; }
+.done .ring { width:74px; height:74px; margin:0 auto 14px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(180deg,#FF8CC3,#E0338A); font:900 34px Montserrat; }
+.done h3 { margin-bottom:8px; } .done p { font:600 13px/1.5 Montserrat; color:#bdb6c2; margin:0 0 16px; }
+#imgv { text-align:center; } #imgv img { width:100%; border-radius:14px; margin:10px 0 6px; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+.toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#fff; color:#2A2730; padding:12px 18px; border-radius:999px; font:800 13px Montserrat; z-index:40; display:none; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+.toast.on { display:block; animation:fade .2s; }
+.testbar { position:fixed; left:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:30; font:800 10px Montserrat; letter-spacing:.14em; background:rgba(255,255,255,.12); padding:6px 10px; border-radius:999px; color:var(--soft); }
+</style>
+</head>
+<body>
+<div class="testbar">TEST PAGE</div>
+<div class="wrap">
+
+  <!-- code page -->
+  <section class="view on" id="code">
+    <img src="logo.png" alt="EOD Allstars">
+    <p class="eyebrow" style="margin-top:14px">2027 Team reveals</p>
+    <div class="title">The Pink<br>Reveal</div>
+    <div class="tag">Your 2027 season<br>is ready</div>
+    <p class="lbl">ATHLETE CODE</p>
+    <input class="inp" id="cin" placeholder="PINK-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
+    <button class="go" id="cgo">Enter</button>
+    <div class="err" id="cerr"></div>
+    <p class="hint">Your code is on the card you received at tryouts.</p>
+    <p class="demo">Test code: <b>PINK-TEST-2027</b></p>
+  </section>
+
+  <!-- hub -->
+  <section class="view" id="hub">
+    <button class="replay" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay reveal</button>
+    <div class="head"><p class="eyebrow" id="hname">Mia Thompson</p><h1>Your 2027 season</h1><p class="teams" id="hteams"></p></div>
+    <button class="silver" id="enrol"><span><b>2027 Enrolment</b><small>Lock in your spot · due 15 January</small></span></button>
+    <div class="enrolled" id="enrolled">✓ Enrolled for 2027. Thank you!</div>
+    <div class="grid">
+      <button class="tile" data-go="tt"><span class="ar">›</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+        <b>Timetable</b><small>Download your 2027 weekly schedule</small></button>
+      <button class="tile" data-go="fees"><span class="ar">›</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg>
+        <b>Fees</b><small>Your 2027 tuition and payment options</small></button>
+      <button class="tile" data-go="extra"><span class="ar">›</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>
+        <b>Extra classes</b><small>Apply for additional classes</small><em>Ballet · Flyers · Extra tumbling · Extension program · Strength</em></button>
+      <button class="tile" data-go="priv"><span class="ar">›</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+        <b>Private lessons</b><small>Apply for a private lesson</small><em>Tumbling · Strength · Flexibility · Technique · Solos</em></button>
+    </div>
+    <p class="foot">Questions? <a href="#" id="msg">Message the office</a></p>
+  </section>
+
+  <!-- timetable -->
+  <section class="view" id="tt">
+    <button class="back" data-go="hub">‹ Back</button>
+    <h2 class="pt">Timetable</h2><p class="lead"><span class="nm"></span> · 2027 weekly schedule</p>
+    <div class="card" id="ttcard"></div>
+    <div class="btns"><button class="pb" id="ttsave">Save to Photos</button><button class="gb" id="ttpdf">Download PDF</button></div>
+    <p class="fine" id="ttoff"></p>
+  </section>
+
+  <!-- fees -->
+  <section class="view" id="fees">
+    <button class="back" data-go="hub">‹ Back</button>
+    <h2 class="pt">Fees</h2><p class="lead"><span class="nm"></span> · 2027 tuition</p>
+    <div class="card big"><small>Weekly fee</small><b id="fweek"></b><span>per week · 46 training weeks</span></div>
+    <div class="card" style="margin-top:10px" id="flist"></div>
+    <div class="tot"><span>2027 total tuition</span><b id="ftot"></b></div>
+    <div class="btns"><button class="pb" id="fsave">Save to Photos</button><button class="gb" id="fpay">Payment options</button></div>
+    <p class="fine">Optional extras, uniforms and competition fees are not included</p>
+  </section>
+
+  <!-- private lessons -->
+  <section class="view" id="priv">
+    <button class="back" data-go="hub">‹ Back</button>
+    <h2 class="pt">Private lessons</h2><p class="lead">Weekly 30-minute privates for <span class="nm"></span></p>
+    <div class="lab">Lesson type</div><div class="chips" data-k="type" data-multi="0"></div>
+    <div class="lab">Preferred days</div><div class="chips" data-k="days" data-multi="1" data-any="Any"></div>
+    <div class="lab">Preferred times</div><div class="chips" data-k="times" data-multi="1" data-any="Any time"></div>
+    <div class="lab">Coach preference</div><select id="coach"></select>
+    <div class="lab">Anything we should know? (optional)</div><textarea id="pnote" placeholder="e.g. working on back tucks, solo for comp"></textarea>
+    <div class="firm"><b>Please note</b>Private lesson time slots are <u>not guaranteed</u>. EOD allocates all privates based on your preferences, your class schedule, coach availability and floor space. We will confirm your time once it has been allocated.
+      <label><input type="checkbox" id="pok"> I understand my preferred time may not be available</label></div>
+    <div class="err" id="perr"></div>
+    <div class="btns"><button class="pb" id="psend">Submit request</button></div>
+  </section>
+</div>
+
+<!-- extra classes sheet -->
+<div class="dim" id="extraSheet"><div class="sheet" id="extraBody"></div></div>
+<!-- image / message sheets -->
+<div class="dim" id="genSheet"><div class="sheet" id="genBody"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="cv" hidden></canvas>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  // ---- test athlete (the real site fills this from the athlete's code) ----
+  const A = {
+    name:"Mia Thompson",
+    teams:["Pink Assassins","Pink Poison","Senior Intermediate","LA Mafia"],
+    days:[
+      ["MON",[["4:00–5:45","Pink Poison","Cheer 02","c"],["6:15–7:00","Tumbling · Level 3","Cheer 02","t"]]],
+      ["TUE",[["4:00–5:30","Pink Assassins","Cheer 02","c"],["4:45–5:45","Senior Inter Tech","Dance 02","d"],["5:45–6:45","Senior Inter Jazz","Dance 02","d"]]],
+      ["WED",[["4:00–6:00","Pink Assassins","Cheer 02","c"],["7:00–9:00","Pink Poison","Cheer 02","c"]]],
+      ["FRI",[["4:45–5:45","LA Mafia","Dance 01","d"],["5:45–6:45","Senior Inter Lyrical","Dance 01","d"]]]],
+    fees:{ lines:[["Pink Assassins","Cheer","Included"],["Pink Poison","Cheer","Included"],["Senior Intermediate + LA Mafia","Dance","Included"],["Package","2 cheer + 1 dance team","$3,973.20"]], total:3973.20 }
+  };
+  const ALLDAYS = ["MON","TUE","WED","THU","FRI","SAT"], DAYN = { MON:"Monday",TUE:"Tuesday",WED:"Wednesday",THU:"Thursday",FRI:"Friday",SAT:"Saturday" };
+  const money = n => "$" + n.toLocaleString("en-AU", { minimumFractionDigits:2, maximumFractionDigits:2 });
+  let enrolled = false;
+
+  const show = id => { $$(".view").forEach(v => v.classList.toggle("on", v.id === id)); scrollTo(0, 0); };
+  const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2400); };
+  const openSheet = (id) => $("#" + id).classList.add("on");
+  const closeSheet = (id) => $("#" + id).classList.remove("on");
+  $$(".dim").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.classList.remove("on"); }));
+
+  // ---- code page ----
+  $("#cgo").onclick = () => {
+    const v = $("#cin").value.trim().toUpperCase();
+    if (v.replace(/\s/g, "") !== "PINK-TEST-2027") { $("#cerr").textContent = "That code doesn't match. Use PINK-TEST-2027 for this test."; return; }
+    $("#cerr").textContent = ""; fill(); show("hub");
+  };
+  $("#cin").addEventListener("keydown", e => { if (e.key === "Enter") $("#cgo").click(); });
+
+  function fill() {
+    $("#hname").textContent = A.name; $("#hteams").textContent = A.teams.join(" · ");
+    $$(".nm").forEach(n => n.textContent = A.name);
+    $("#ttcard").innerHTML = A.days.map(([d, cls]) => `<div class="day"><div class="dk">${d}</div><div class="dl">` +
+      cls.map(([t, n, r, k]) => `<div class="cl"><i class="${k}"></i><b>${t}</b><span>${n}</span><em>${r}</em></div>`).join("") + `</div></div>`).join("");
+    const off = ALLDAYS.filter(d => !A.days.some(x => x[0] === d)).map(d => DAYN[d]);
+    $("#ttoff").textContent = (off.length ? "No training " + off.join(" or ") + " · " : "") + "times may change";
+    $("#fweek").textContent = money(A.fees.total / 46); $("#ftot").textContent = money(A.fees.total);
+    $("#flist").innerHTML = A.fees.lines.map(([a, b, c]) => `<div class="fr"><span>${a}<small>${b}</small></span><b>${c}</b></div>`).join("");
+  }
+
+  // ---- navigation ----
+  document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (!b) return;
+    const g = b.dataset.go; if (g === "extra") return openExtra(); show(g); });
+  $("#replay").onclick = () => toast("The reveal replays here on the real site");
+  $("#msg").onclick = e => { e.preventDefault(); toast("Opens an email to the office"); };
+  $("#enrol").onclick = () => {
+    gen(`<div class="grab"></div><h3>2027 Enrolment</h3><p class="lead" style="margin-top:8px">On the real site this opens the Jotform enrolment form with ${A.name}'s details filled in. Once the form is submitted, this button disappears.</p>
+      <div class="btns"><button class="pb" id="fakeEnrol">Pretend I've enrolled</button></div>`);
+    $("#fakeEnrol").onclick = () => { enrolled = true; closeSheet("genSheet"); $("#enrol").style.display = "none"; $("#enrolled").style.display = "block"; toast("Enrolment button hidden"); };
+  };
+  function gen(html) { $("#genBody").innerHTML = html; openSheet("genSheet"); }
+
+  // ---- images: draw a clean picture that can be saved to Photos ----
+  function drawCard(kind) {
+    const W = 1080, rows = kind === "tt" ? A.days.reduce((s, d) => s + d[1].length, 0) + A.days.length * .7 : A.fees.lines.length;
+    const H = kind === "tt" ? Math.round(560 + rows * 78 + 230) : 1500;
+    const c = $("#cv"); c.width = W; c.height = H; const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2a0f1f"); g.addColorStop(.35, "#120c11"); g.addColorStop(1, "#08070A"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const rg = x.createRadialGradient(W / 2, 0, 50, W / 2, 0, 900); rg.addColorStop(0, "rgba(255,111,181,.35)"); rg.addColorStop(1, "rgba(255,111,181,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+    const logo = $("#code img"); try { x.drawImage(logo, W / 2 - 110, 60, 220, 220 * logo.naturalHeight / logo.naturalWidth); } catch (e) {}
+    x.textAlign = "center"; x.fillStyle = "#F6B6D6"; x.font = "800 28px Montserrat"; x.fillText(kind === "tt" ? "2027 TRAINING SCHEDULE" : "2027 TUITION", W / 2, 330);
+    x.fillStyle = "#fff"; x.font = "400 92px Anton"; x.fillText(A.name.toUpperCase(), W / 2, 430);
+    x.fillStyle = "#F6B6D6"; x.font = "700 24px Montserrat"; x.fillText(A.teams.join("  ·  ").toUpperCase(), W / 2, 478);
+    x.textAlign = "left"; let y = 560;
+    const round = (X, Y, w, h, r, fill, stroke) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 2; x.stroke(); } };
+    if (kind === "tt") {
+      A.days.forEach(([d, cls]) => { const h = cls.length * 78 + 40; round(60, y, W - 120, h, 34, "rgba(255,255,255,.06)", "rgba(255,255,255,.12)");
+        x.fillStyle = "#F6B6D6"; x.font = "800 26px Montserrat"; x.fillText(d, 100, y + 62);
+        cls.forEach(([t, n, r, k], i) => { const yy = y + 62 + i * 78; x.fillStyle = k === "d" ? "#C9C4CE" : k === "t" ? "#F7A8D3" : "#FF6FB5"; x.fillRect(210, yy - 28, 7, 36);
+          x.fillStyle = "#fff"; x.font = "800 30px Montserrat"; x.fillText(t, 240, yy); x.font = "700 32px Montserrat"; x.fillText(n, 450, yy);
+          x.fillStyle = "#8f8797"; x.font = "700 22px Montserrat"; x.textAlign = "right"; x.fillText(r, W - 100, yy); x.textAlign = "left"; });
+        y += h + 22; });
+      x.textAlign = "center"; x.fillStyle = "#8f8797"; x.font = "600 24px Montserrat"; x.fillText($("#ttoff").textContent, W / 2, y + 40);
+    } else {
+      round(60, y, W - 120, 300, 34, "rgba(255,255,255,.06)", "rgba(255,255,255,.12)"); x.textAlign = "center";
+      x.fillStyle = "#F6B6D6"; x.font = "800 24px Montserrat"; x.fillText("WEEKLY FEE", W / 2, y + 70);
+      x.fillStyle = "#fff"; x.font = "400 150px Anton"; x.fillText(money(A.fees.total / 46), W / 2, y + 220);
+      x.fillStyle = "#bdb6c2"; x.font = "700 26px Montserrat"; x.fillText("per week · 46 training weeks", W / 2, y + 268); y += 340;
+      round(60, y, W - 120, A.fees.lines.length * 100 + 30, 34, "rgba(255,255,255,.06)", "rgba(255,255,255,.12)");
+      A.fees.lines.forEach(([a, b, cc], i) => { const yy = y + 62 + i * 100; x.textAlign = "left"; x.fillStyle = "#fff"; x.font = "700 32px Montserrat"; x.fillText(a, 100, yy);
+        x.fillStyle = "#8f8797"; x.font = "600 24px Montserrat"; x.fillText(b, 100, yy + 36); x.textAlign = "right"; x.fillStyle = "#fff"; x.font = "800 32px Montserrat"; x.fillText(cc, W - 100, yy); });
+      y += A.fees.lines.length * 100 + 60; const tg = x.createLinearGradient(0, y, 0, y + 130); tg.addColorStop(0, "#fff"); tg.addColorStop(1, "#DCD7E0");
+      round(60, y, W - 120, 130, 30, tg); x.fillStyle = "#2A2730"; x.textAlign = "left"; x.font = "800 32px Montserrat"; x.fillText("2027 total tuition", 100, y + 78);
+      x.textAlign = "right"; x.font = "400 64px Anton"; x.fillText(money(A.fees.total), W - 100, y + 88);
+      x.textAlign = "center"; x.fillStyle = "#8f8797"; x.font = "600 22px Montserrat"; x.fillText("Optional extras, uniforms and competition fees are not included", W / 2, y + 200);
+    }
+    x.textAlign = "center"; x.fillStyle = "#FF6FB5"; x.font = "800 24px Montserrat"; x.fillText("EOD ALLSTARS  ·  #THEPINKLIFE", W / 2, H - 50);
+    return c;
+  }
+  async function saveImg(kind) {
+    await document.fonts.ready; const c = drawCard(kind), url = c.toDataURL("image/png");
+    const name = `EOD-2027-${kind === "tt" ? "timetable" : "fees"}-${A.name.replace(/\s+/g, "-")}.png`;
+    try { const blob = await (await fetch(url)).blob(), f = new File([blob], name, { type:"image/png" });
+      if (navigator.canShare && navigator.canShare({ files:[f] })) { await navigator.share({ files:[f] }); return; } } catch (e) { if (e.name === "AbortError") return; }
+    gen(`<div class="grab"></div><div id="imgv"><h3>Save to Photos</h3><img src="${url}" alt=""><p class="fine">Press and hold the picture, then tap <b>Save to Photos</b> (or right-click and save on a computer)</p></div>`);
+  }
+  $("#ttsave").onclick = () => saveImg("tt"); $("#fsave").onclick = () => saveImg("fees");
+  $("#ttpdf").onclick = () => toast("Downloads the printable PDF on the real site");
+  $("#fpay").onclick = () => gen(`<div class="grab"></div><h3>Payment options</h3><p class="lead" style="margin-top:8px">EOD to add: how families can pay (for example weekly, by term or upfront) and any discounts.</p><div class="btns"><button class="gb" onclick="this.closest('.dim').classList.remove('on')">Close</button></div>`);
+
+  // ---- extra classes ----
+  const EXTRAS = ["Ballet", "Flyers", "Extra tumbling", "Extension program", "Strength"]; let picked = new Set();
+  function openExtra() {
+    $("#extraBody").innerHTML = `<div class="grab"></div><h3>Extra classes</h3><p class="lead" style="margin-top:8px">Tick the classes ${A.name.split(" ")[0]} would like to do in 2027.</p>` +
+      EXTRAS.map(n => `<button class="opt${picked.has(n) ? " on" : ""}" data-x="${n}"><span class="bx"></span>${n}</button>`).join("") +
+      `<div class="note"><b>This is an expression of interest, not a booking.</b> Places depend on class availability and on the class not clashing with ${A.name.split(" ")[0]}'s team training. We'll be in touch to confirm.</div>
+       <div class="err" id="xerr"></div><div class="btns"><button class="pb" id="xsend">Submit interest</button></div>`;
+    $$("#extraBody .opt").forEach(o => o.onclick = () => { const n = o.dataset.x; picked.has(n) ? picked.delete(n) : picked.add(n); o.classList.toggle("on"); });
+    $("#xsend").onclick = () => { if (!picked.size) { $("#xerr").textContent = "Tick at least one class."; return; }
+      $("#extraBody").innerHTML = `<div class="grab"></div><div class="done"><div class="ring">✓</div><h3>Interest sent</h3><p>${[...picked].join(", ")}. We'll be in touch once we've checked availability and ${A.name.split(" ")[0]}'s timetable.</p><div class="btns"><button class="gb" id="xclose">Done</button></div></div>`;
+      $("#xclose").onclick = () => closeSheet("extraSheet"); };
+    openSheet("extraSheet");
+  }
+
+  // ---- private lessons ----
+  const OPTS = { type:["Tumbling","Strength","Flexibility","Technique","Solos"], days:["Any","Mon","Tue","Wed","Thu","Fri","Sat"], times:["2:30","3:00","3:30","Between 4–7pm","Between 7–9pm","Any time"] };
+  const sel = { type:new Set(), days:new Set(), times:new Set() };
+  $$("#priv .chips").forEach(box => { const k = box.dataset.k, multi = box.dataset.multi === "1", any = box.dataset.any;
+    box.innerHTML = OPTS[k].map(o => `<button class="chip" data-v="${o}">${o}</button>`).join("");
+    box.querySelectorAll(".chip").forEach(ch => ch.onclick = () => { const v = ch.dataset.v, s = sel[k];
+      if (!multi) { s.clear(); s.add(v); }
+      else if (v === any) { const had = s.has(v); s.clear(); if (!had) s.add(v); }
+      else { s.delete(any); s.has(v) ? s.delete(v) : s.add(v); }
+      box.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", s.has(c.dataset.v))); }); });
+  $("#coach").innerHTML = ["Any available coach","Lydia","Liv","Alissa","Emily Hull","Emily Hob","Garth"].map(c => `<option>${c}</option>`).join("");
+  $("#psend").onclick = () => { const miss = !sel.type.size ? "Choose a lesson type." : !sel.days.size ? "Choose at least one day." : !sel.times.size ? "Choose at least one time." : !$("#pok").checked ? "Please tick that you understand times are not guaranteed." : "";
+    $("#perr").textContent = miss; if (miss) return;
+    gen(`<div class="grab"></div><div class="done"><div class="ring">✓</div><h3>Request sent</h3><p>${[...sel.type][0]} · ${[...sel.days].join(", ")} · ${[...sel.times].join(", ")} · ${$("#coach").value}.<br>We'll confirm a time once it's been allocated.</p><div class="btns"><button class="gb" id="pclose">Back to my season</button></div></div>`);
+    $("#pclose").onclick = () => { closeSheet("genSheet"); show("hub"); }; };
+})();
+</script>
+</body>
+</html>
