@@ -1,0 +1,2363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08070A">
+<title>EOD · The Pink Reveal</title>
+<meta name="description" content="EOD Allstars 2027 team reveals. Enter your athlete code to see your placement.">
+<link rel="icon" href="eod-logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Michroma&family=Montserrat:wght@500;600;700;800;900&family=Yellowtail&family=Pinyon+Script&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } img { max-width: 100%; }
+
+/* Layout: a cinema screen. Dimmed event footage behind, then letterbox bars, grain and vignette over timed scenes that cross-fade in one centred cell. All black: cheer act in pink, dance act in silver. The summary scrolls. */
+:root {
+  --ink: #08070A;
+  --glow: #3D1233;
+  --pink: #FF4FA8;
+  --pink-soft: #F7A8D3;
+  --chrome: #ECE9EF;
+  --muted: #B9AEB6;
+  --silver: #8E8A94;
+  --graphite: #18171B;
+  --display: "Montserrat", "Arial Black", system-ui, sans-serif;
+  --wide: "Michroma", "Eurostile", "Arial", sans-serif;
+  --script: "Yellowtail", "Brush Script MT", cursive;
+  --elegant: "Pinyon Script", "Snell Roundhand", cursive;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--ink); color: var(--chrome); font-family: var(--display); overflow: hidden; }
+
+.stage {
+  position: relative; height: 100%; box-sizing: border-box;
+  display: grid; place-items: center; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 64px 24px;
+  background: var(--ink); isolation: isolate; overflow: hidden; overflow: clip;
+  transition: color .8s ease;
+}
+.ambient { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 50% at 50% 45%, var(--glow) 0%, transparent 70%); opacity: .55; transition: opacity 1s ease; }
+.party .ambient { opacity: 1; }
+.daylight { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(55% 45% at 50% 42%, #FFFFFF 0%, transparent 75%), linear-gradient(180deg, #FAFAFB 0%, #E4E2E8 100%);
+  opacity: 0; transition: opacity 1.2s ease; }
+.stage.dance { color: var(--chrome); }
+.stage.dance .ambient { background: radial-gradient(60% 50% at 50% 45%, #2A2830 0%, transparent 70%); }
+
+/* background footage */
+.bgv { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.bgv video { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0;
+  transition: opacity 1.2s ease, filter .9s ease, transform 8s linear; filter: blur(var(--vb, 2px)) saturate(1.05); }
+.bgv video.on { opacity: var(--vo, .3); }
+.bgv video.push { transform: scale(1.08); }
+.bgv video[data-name="dance"] { filter: blur(var(--vb, 2px)) saturate(.55) contrast(1.05); }
+
+/* cinema layers */
+.beams { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+.party .beams { opacity: 1; }
+.beam { position: absolute; top: -25%; width: 42%; height: 150%; transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255,79,168,.42), rgba(255,79,168,0) 72%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(8px); }
+.beam.l { left: 4%; animation: swayL 4.6s ease-in-out infinite alternate; }
+.beam.r { right: 4%; animation: swayR 5.2s ease-in-out infinite alternate; }
+.beam.c { left: 29%; animation: swayC 6s ease-in-out infinite alternate; opacity: .6; }
+.dance .beam-unused { background: linear-gradient(180deg, rgba(255,79,168,.2), rgba(255,79,168,0) 72%); }
+@keyframes swayL { from { transform: rotate(-30deg); } to { transform: rotate(-6deg); } }
+@keyframes swayR { from { transform: rotate(30deg); } to { transform: rotate(6deg); } }
+@keyframes swayC { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+.vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.6) 100%); transition: opacity 1s ease; }
+.dance .vignette { opacity: 1; }
+.grain { position: absolute; inset: -50%; z-index: 3; pointer-events: none; opacity: .5; animation: grain .6s steps(6) infinite; }
+.dance .grain { opacity: .5; }
+@keyframes grain { 0% { transform: translate(0,0); } 20% { transform: translate(-6%,4%); } 40% { transform: translate(5%,-7%); } 60% { transform: translate(-3%,8%); } 80% { transform: translate(7%,2%); } 100% { transform: translate(0,0); } }
+.bar { position: absolute; left: 0; right: 0; height: 11vh; background: #000; z-index: 4; pointer-events: none; transition: transform 1s cubic-bezier(.7,0,.2,1); }
+.bar.top { top: 0; transform: translateY(-101%); }
+.bar.bot { bottom: 0; transform: translateY(101%); }
+/* letterbox bars switched off: the reveal stays full screen */
+.bar { display: none !important; }
+.flash { position: absolute; inset: 0; background: #FFFFFF; opacity: 0; pointer-events: none; z-index: 5; }
+.flash.go { animation: flash .7s ease-out; }
+@keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+
+/* scenes */
+.scene {
+  grid-area: 1 / 1; position: relative; z-index: 1; width: min(100%, 760px); max-height: 100%;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;
+  opacity: 0; transform: scale(.97); visibility: hidden; pointer-events: none;
+  transition: opacity .8s ease, transform 1.2s cubic-bezier(.2,.8,.2,1);
+}
+.scene.on { opacity: 1; transform: none; visibility: visible; pointer-events: auto; }
+.scene.off { opacity: 0; transform: scale(1.03); visibility: visible; }
+.cut .scene { transition: none !important; }
+.tension .scene.on { animation: jitter .11s linear infinite; }
+.tension2 .scene.on { animation: jitter2 .07s linear infinite; }
+.hit .scene.on { animation: hit .55s ease-out; }
+@keyframes jitter { 0% { translate: 0 0; } 25% { translate: 1px -1px; } 50% { translate: -1px 1px; } 75% { translate: 1px 1px; } 100% { translate: 0 0; } }
+@keyframes jitter2 { 0% { translate: 0 0; } 25% { translate: 3px -2px; } 50% { translate: -3px 2px; } 75% { translate: 2px 3px; } 100% { translate: 0 0; } }
+@keyframes hit { 0% { translate: 0 0; } 15% { translate: -14px 8px; } 30% { translate: 12px -10px; } 45% { translate: -8px 6px; } 60% { translate: 6px -4px; } 80% { translate: -2px 2px; } 100% { translate: 0 0; } }
+
+.eyebrow { margin: 0; font-family: var(--wide); font-size: clamp(11px, 2.4vw, 13px); letter-spacing: .3em; text-transform: uppercase; color: var(--pink-soft); }
+.dance .eyebrow { color: var(--silver); }
+
+/* gate */
+.gate-logo { width: clamp(110px, 26vw, 160px); }
+.gate-title { margin: 0; display: flex; gap: 0 .25em; flex-wrap: wrap; justify-content: center; font-weight: 900; text-transform: uppercase;
+  font-size: clamp(40px, 11.5vw, 110px); line-height: .92; filter: drop-shadow(0 0 30px rgba(255,79,168,.5)); max-width: 100%; }
+.gate-title span { background: linear-gradient(180deg, #FFFFFF 0%, #FFE0F0 45%, #FF4FA8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gate-title span:last-child { background: linear-gradient(180deg, #FFFFFF 0%, #DCD7E0 48%, #FFFFFF 52%, #8E8A94 100%); -webkit-background-clip: text; background-clip: text; }
+.soon { margin: 6px 0 0; font-family: var(--wide); font-weight: 900; text-transform: uppercase; letter-spacing: .06em; font-size: clamp(18px, 4.6vw, 30px); color: var(--pink); text-align: center; animation: soonPulse 2.4s ease-in-out infinite; }
+@keyframes soonPulse { 50% { opacity: .55; } }
+.count[hidden] { display: none !important; }
+.count { display: flex; align-items: flex-start; justify-content: center; gap: clamp(4px, 1.6vw, 12px); margin-top: 4px; width: min(100%, 460px); }
+.count i { font-style: normal; font-family: var(--wide); font-size: clamp(20px, 5vw, 36px); color: var(--pink); padding-top: .35em; opacity: .7; }
+.cell { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; max-width: 96px; padding: 12px 4px 10px;
+  background: rgba(20,19,24,.62); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.cell b { font-family: var(--wide); font-weight: 400; font-size: clamp(20px, 6vw, 40px); line-height: 1; color: #FFFFFF; font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(255,79,168,.55); }
+.cell span { font-family: var(--wide); font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.gate-date { margin: 0; font-family: var(--wide); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--pink-soft); }
+.code { width: min(100%, 440px); display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.code label { font-family: var(--wide); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--chrome); text-align: left; }
+.code-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.code input { flex: 1 1 200px; min-width: 0; font: 700 17px var(--wide); letter-spacing: .14em; text-transform: uppercase; color: #FFFFFF;
+  background: rgba(0,0,0,.55); border: 1.5px solid rgba(255,255,255,.28); border-radius: 999px; padding: 14px 20px; outline: none; }
+.code input::placeholder { color: rgba(236,233,239,.35); }
+.code input:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(255,79,168,.2); }
+.code .btn { flex: 0 0 auto; }
+.code-msg { margin: 0; min-height: 1.3em; font-size: 13px; font-weight: 600; color: var(--muted); text-align: left; }
+.code-msg.err { color: #FF8FC5; }
+.code.shake { animation: hit .45s ease-out; }
+@media (max-width: 480px) { .code .btn { flex: 1 1 100%; } .count i { display: none; } }
+#gate { gap: 14px; min-width: 0; }
+
+/* start */
+.eod { width: clamp(130px, 30vw, 190px); height: auto; filter: drop-shadow(0 0 22px rgba(255,79,168,.4)); }
+.start-name { margin: 0; font-weight: 900; font-size: clamp(34px, 8vw, 60px); line-height: 1; text-transform: uppercase; letter-spacing: .02em; }
+.start-sub { margin: 0; font-size: 16px; font-weight: 600; color: var(--muted); }
+.play { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; padding: 16px 30px; box-shadow: 0 0 0 6px rgba(255,79,168,.18), 0 0 40px rgba(255,79,168,.45); animation: pulse 2s ease-in-out infinite; }
+.play svg { width: 18px; height: 18px; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(255,79,168,.18), 0 0 30px rgba(255,79,168,.35); } 50% { box-shadow: 0 0 0 12px rgba(255,79,168,.08), 0 0 60px rgba(255,79,168,.6); } }
+.hint { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.hint svg { width: 16px; height: 16px; }
+.tag { margin: 6px 0 0; font: 400 10px var(--wide); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); border: 1px solid rgba(185,174,182,.4); border-radius: 999px; padding: 6px 10px; }
+
+/* trailer lines */
+.line { margin: 0; font-family: var(--wide); font-weight: 400; text-transform: uppercase; font-size: clamp(18px, 4.6vw, 38px); letter-spacing: .06em; line-height: 1.3; text-wrap: balance; color: var(--chrome); }
+.dance .line { color: #FFFFFF; }
+.line.small { font-size: clamp(11px, 2.6vw, 14px); color: var(--pink-soft); }
+.dance .line.small { color: var(--silver); }
+.scene.on .line { animation: track var(--ld, 2.5s) cubic-bezier(.2,.7,.2,1) forwards; }
+.scene.on .line.small { animation-name: trackSmall; }
+@keyframes track { 0% { letter-spacing: .02em; opacity: 0; filter: blur(10px); } 22% { opacity: 1; filter: blur(0); } 78% { opacity: 1; } 100% { letter-spacing: .2em; opacity: 0; filter: blur(4px); } }
+@keyframes trackSmall { 0% { letter-spacing: .2em; opacity: 0; } 25% { opacity: 1; } 80% { opacity: 1; } 100% { letter-spacing: .55em; opacity: 0; } }
+
+/* title */
+.pre { margin: 0; font-family: var(--wide); font-size: clamp(11px, 2.6vw, 14px); letter-spacing: .4em; text-transform: uppercase; color: var(--pink-soft); }
+.mega { margin: 0; font-weight: 900; text-transform: uppercase; font-size: clamp(46px, 13vw, 118px); line-height: .9; letter-spacing: -.01em;
+  background: linear-gradient(100deg, #5E5964 0%, #F4F2F6 40%, #FF8BC6 50%, #FFFFFF 56%, #5E5964 100%); background-size: 320% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 30px rgba(255,79,168,.35)); }
+.mega span { display: block; }
+.scene.on .mega { animation: sweep 2.8s ease-out forwards, push 3.4s ease-out forwards; }
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes push { from { transform: scale(.9); } to { transform: scale(1.04); } }
+
+/* name */
+.congrats { margin: 0; font-family: var(--script); font-weight: 400; font-size: clamp(56px, 15vw, 130px); line-height: 1.1; padding: 0 .12em;
+  background: linear-gradient(100deg, #FFFFFF 0%, #C9C4CE 30%, #FFFFFF 45%, #FF8BC6 60%, #FFFFFF 75%, #BDB7C2 100%); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 24px rgba(255,79,168,.6)); }
+.scene.on .congrats { animation: sweep 2.6s ease-in-out forwards; }
+.who { margin: 0; font-family: var(--wide); font-size: clamp(16px, 4vw, 26px); letter-spacing: .32em; text-transform: uppercase; }
+
+/* suspense */
+.made-name { margin: 0; font-weight: 800; font-size: clamp(24px, 5.6vw, 38px); }
+.made { margin: 0; font-weight: 900; font-size: clamp(40px, 10vw, 80px); line-height: 1; }
+.dots span { display: inline-block; color: var(--pink); animation: bob 1s ease-in-out infinite; }
+.dance .dots span { color: var(--silver); }
+.dots span:nth-child(2) { animation-delay: .15s; }
+.dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes bob { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-10px); opacity: 1; } }
+.fuse { width: min(70%, 360px); height: 3px; border-radius: 3px; background: rgba(236,233,239,.15); overflow: hidden; }
+.dance .fuse i { background: #FFFFFF; box-shadow: 0 0 12px rgba(255,255,255,.8); }
+.fuse i { display: block; height: 100%; width: 0; background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+.scene.on .fuse i { animation: fuse var(--fuse, 4.4s) linear forwards; }
+@keyframes fuse { to { width: 100%; } }
+.also { margin: 0; font-weight: 800; font-size: clamp(22px, 5vw, 34px); }
+.also em { font-family: var(--script); font-style: normal; font-weight: 400; color: var(--pink); font-size: 1.6em; }
+.dance .also em { font-family: var(--elegant); color: var(--silver); font-size: 1.9em; }
+
+/* reveals */
+.solo { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+.logo-wrap { width: min(92%, 560px); }
+.logo-wrap.tall { width: min(66%, 360px); }
+.team-logo { width: 100%; height: auto; display: block; opacity: 0; transform: scale(2.6); filter: drop-shadow(0 14px 34px rgba(0,0,0,.55)); }
+.dance .team-logo { filter: drop-shadow(0 14px 34px rgba(0,0,0,.55)); }
+.scene.on .team-logo { animation: slamHard .26s cubic-bezier(.55,0,1,.45) forwards, settle .5s ease-out .26s both; }
+/* slam: drops from huge to full size, accelerating, no bounce */
+@keyframes slamHard { 0% { opacity: 0; transform: scale(3.4); } 35% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+@keyframes settle { 0% { transform: scale(1); } 30% { transform: scale(.965); } 100% { transform: scale(1); } }
+.logo-wrap { position: relative; isolation: isolate; }
+/* shockwave rings on impact */
+.shock { position: absolute; left: 50%; top: 50%; width: 70%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; z-index: -1;
+  border: 6px solid #FFE0F0; box-shadow: 0 0 40px 6px rgba(255,79,168,.8), inset 0 0 30px rgba(255,79,168,.6); opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+.shock.s2 { border-width: 3px; }
+.dance .shock { border-color: #FFFFFF; box-shadow: 0 0 40px 6px rgba(255,255,255,.6), inset 0 0 30px rgba(255,255,255,.4); }
+.scene.on .shock { animation: shock .85s cubic-bezier(.15,.7,.3,1) .24s forwards; }
+.scene.on .shock.s2 { animation-duration: 1.15s; animation-delay: .32s; }
+@keyframes shock { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); } }
+/* soft glow behind the logo, pulsing with the beat */
+.glow { position: absolute; inset: -18% -12%; z-index: -2; pointer-events: none; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,79,168,.8), rgba(255,79,168,.3) 55%, transparent 78%); }
+.dance .glow { background: radial-gradient(closest-side, rgba(255,255,255,.5), rgba(255,255,255,.18) 55%, transparent 78%); }
+.scene.on .glow { animation: glowIn .3s ease-out .2s forwards, glowPulse var(--beat2, .743s) ease-in-out .5s infinite; }
+@keyframes glowIn { to { opacity: .9; } }
+@keyframes glowPulse { 0%, 100% { opacity: .45; transform: scale(.92); } 12% { opacity: 1; transform: scale(1.06); } }
+@keyframes slam { 0% { opacity: 0; transform: scale(2.6); } 40% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+.team-name { margin: 0; font-family: var(--wide); font-size: clamp(14px, 3vw, 18px); letter-spacing: .24em; text-transform: uppercase; color: var(--pink-soft); opacity: 0; transition: opacity .5s ease .8s; }
+.dance .team-name { color: var(--silver); }
+.team-div { margin: 14px 0 0; font-family: var(--wide); font-size: clamp(17px, 3.6vw, 26px); letter-spacing: .2em; text-transform: uppercase; color: #fff; opacity: 0; transform: translateY(8px); transition: opacity .7s ease .5s, transform .7s ease .5s; }
+.team-div:empty { display: none; }
+#rv.landed .team-div { opacity: .95; transform: none; }
+#rv .team-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.team-style { margin: 10px 0 0; font-family: "Anton", var(--wide); font-size: clamp(30px, 6.5vw, 56px); line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px rgba(255,79,163,.75), 0 2px 0 rgba(0,0,0,.5); opacity: 0; transform: scale(.85); transition: opacity .6s ease .75s, transform .6s cubic-bezier(.2,1.4,.4,1) .75s; }
+.team-style:empty { display: none; }
+#rv.landed .team-style { opacity: 1; transform: none; }
+.scene.on .team-name { opacity: 1; }
+.duo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(4px, 2vw, 18px); width: min(100%, 820px); }
+.duo img, .duo .logo-text { width: var(--w, 46%); height: auto; opacity: 0; transform: scale(.3); filter: drop-shadow(0 10px 26px rgba(0,0,0,.6)); }
+.duo .amp { font-family: var(--script); color: var(--pink); font-size: clamp(34px, 8vw, 64px); opacity: 0; transition: opacity .4s ease .5s; }
+.scene.on .duo img, .scene.on .duo .logo-text { animation: pop .9s cubic-bezier(.18,1.4,.4,1) forwards; }
+.scene.on .duo img:last-child { animation-delay: .3s; }
+.scene.on .duo .amp { opacity: 1; }
+.duo .al { width: var(--w, 46%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.duo .al img, .duo .al .logo-text { width: 100%; }
+.duo .al-div { margin: 0; font-family: var(--wide); font-size: clamp(13px, 2.6vw, 20px); letter-spacing: .18em; text-transform: uppercase; color: #fff; text-align: center; opacity: 0; transition: opacity .6s ease 1.1s; }
+.duo .al-div:empty { display: none; }
+.scene.on .duo .al-div { opacity: .95; }
+@keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+.welcome { margin: 0; font-weight: 900; font-size: clamp(20px, 4.6vw, 30px); opacity: 0; transform: translateY(10px); transition: opacity .6s ease 1s, transform .6s ease 1s; }
+.welcome b { color: var(--pink); }
+.scene.on .welcome { opacity: 1; transform: none; }
+.next { opacity: 0; transition: opacity .6s ease 1.6s; }
+.scene.on .next { opacity: 1; }
+.lets { margin: 0; font-family: var(--elegant); font-weight: 400; font-size: clamp(64px, 17vw, 140px); line-height: 1.05; padding: 0 .15em;
+  background: linear-gradient(100deg, #8E8A94 0%, #FFFFFF 42%, #C9C4CE 55%, #FFFFFF 70%, #8E8A94 100%); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 24px rgba(255,255,255,.35)); }
+.lets-sub { margin: 0; font-family: var(--wide); font-size: clamp(11px, 2.4vw, 13px); letter-spacing: .3em; color: var(--silver); }
+.scene.on .lets { animation: push 3s ease-out forwards, sweep 2.6s ease-in-out forwards; }
+
+/* text moments */
+.w-small { margin: 0; font-family: var(--wide); font-size: clamp(12px, 3vw, 16px); letter-spacing: .5em; text-transform: uppercase; color: var(--pink-soft); opacity: 0; }
+.scene.on .w-small { animation: wTrack 1.4s ease forwards; }
+@keyframes wTrack { from { opacity: 0; letter-spacing: .15em; filter: blur(6px); } to { opacity: 1; letter-spacing: .5em; filter: blur(0); } }
+.w-big { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .26em; font-weight: 900; text-transform: uppercase;
+  font-size: clamp(50px, 14vw, 124px); line-height: .95; filter: drop-shadow(0 0 28px rgba(255,79,168,.55)); }
+.w-big span { display: inline-block; opacity: 0; transform: scale(1.9); filter: blur(14px);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFE0F0 40%, #FF4FA8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.scene.on .w-big span { animation: wordSlam .5s cubic-bezier(.2,1.3,.4,1) forwards; }
+.scene.on .w-big span:nth-child(1) { animation-delay: .74s; }
+.scene.on .w-big span:nth-child(2) { animation-delay: 1.12s; }
+.scene.on .w-big span:nth-child(3) { animation-delay: 1.49s; }
+@keyframes wordSlam { to { opacity: 1; transform: none; filter: blur(0); } }
+.scene.on .w-big { animation: breathe 4s ease-in-out 2s infinite; }
+@keyframes breathe { 50% { filter: drop-shadow(0 0 44px rgba(255,79,168,.8)); } }
+
+.moment { margin: 0; font-weight: 800; font-size: clamp(28px, 7vw, 56px); line-height: 1.15; text-wrap: balance; }
+.moment span, .moment em { display: inline-block; opacity: 0; transform: translateY(16px); filter: blur(10px); }
+.moment em { font-family: var(--script); font-style: normal; font-weight: 400; color: var(--pink); font-size: 1.55em; padding: 0 .12em; text-shadow: 0 0 30px rgba(255,79,168,.6); }
+.scene.on .moment span, .scene.on .moment em { animation: rise .7s cubic-bezier(.2,.8,.2,1) forwards; }
+.scene.on .moment > :nth-child(2) { animation-delay: .16s; }
+.scene.on .moment > :nth-child(3) { animation-delay: .32s; }
+.scene.on .moment > :nth-child(4) { animation-delay: .48s; }
+.scene.on .moment > :nth-child(5) { animation-delay: .64s; }
+.scene.on .moment > :nth-child(6) { animation-delay: 1s; animation-duration: 1s; }
+@keyframes rise { to { opacity: 1; transform: none; filter: blur(0); } }
+
+.wipe { margin: 0; font-family: var(--wide); font-size: clamp(28px, 8.4vw, 86px); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+  background: linear-gradient(100deg, #8E8A94 0%, #FFFFFF 38%, #F7A8D3 52%, #FFFFFF 66%, #8E8A94 100%); background-size: 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; clip-path: inset(0 100% 0 0); }
+.rev .wipe { clip-path: inset(0 0 0 100%); }
+.scene.on .wipe { animation: wipeIn .5s cubic-bezier(.7,0,.2,1) forwards, sweep 1.3s ease .25s forwards; }
+@keyframes wipeIn { to { clip-path: inset(0 0 0 0); } }
+.wipe-scene::after { content: ""; position: absolute; left: -10%; right: -10%; top: 50%; height: 2px;
+  background: linear-gradient(90deg, transparent, #FFFFFF 50%, transparent); transform: scaleX(0); opacity: 0; }
+.wipe-scene.on::after { animation: streak .6s ease-out forwards; }
+.wipe-scene.rev.on::after { transform-origin: right; }
+@keyframes streak { 0% { transform: scaleX(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+
+.best { margin: 0; display: flex; flex-direction: column; align-items: center; line-height: .9; }
+.best .b1, .best .b3 { font-weight: 900; text-transform: uppercase; font-size: clamp(52px, 14.5vw, 132px); opacity: 0; transform: scale(1.7); filter: blur(12px);
+  background: linear-gradient(180deg, #FFFFFF 0%, #DCD7E0 48%, #FFFFFF 52%, #8E8A94 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.best .b2 { font-family: var(--script); color: var(--pink); font-size: clamp(36px, 9.5vw, 84px); margin: -.12em 0 -.05em; opacity: 0; text-shadow: 0 0 26px rgba(255,79,168,.6); }
+.scene.on .best .b1 { animation: wordSlam .45s cubic-bezier(.2,1.3,.4,1) forwards; }
+.scene.on .best .b2 { animation: fadeIn .5s ease .3s forwards; }
+.scene.on .best .b3 { animation: wordSlam .45s cubic-bezier(.2,1.3,.4,1) .74s forwards; }
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* dance act: silver */
+.w-dance { font-size: clamp(38px, 10.5vw, 104px); filter: drop-shadow(0 0 26px rgba(255,255,255,.35)); }
+.w-dance span { background: linear-gradient(180deg, #FFFFFF 0%, #DCD7E0 48%, #FFFFFF 52%, #8E8A94 100%); -webkit-background-clip: text; background-clip: text; }
+.scene.on .w-dance span:nth-child(1) { animation-delay: .5s; }
+.scene.on .w-dance span:nth-child(2) { animation-delay: .92s; }
+.scene.on .w-dance span:nth-child(3) { animation-delay: 1.34s; }
+.scene.on .w-dance span:nth-child(4) { animation-delay: 1.76s; }
+.scene.on .w-dance { animation: none; }
+.dance .w-small { color: #D6D0D4; }
+.slam-line { margin: 0; font-weight: 900; text-transform: uppercase; font-size: clamp(46px, 13vw, 120px); line-height: .95; opacity: 0; transform: scale(1.8); filter: blur(12px);
+  background: linear-gradient(180deg, #FFFFFF 0%, #DCD7E0 48%, #FFFFFF 52%, #8E8A94 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.scene.on .slam-line { animation: wordSlam .45s cubic-bezier(.2,1.3,.4,1) forwards; }
+.wipe.long { font-size: clamp(22px, 6.3vw, 72px); }
+.dance .wipe { background-image: linear-gradient(100deg, #8E8A94 0%, #FFFFFF 38%, #E9E6EC 52%, #FFFFFF 66%, #8E8A94 100%); }
+.dance .moment em { font-family: var(--display); font-weight: 900; font-size: 1em; text-transform: uppercase; color: transparent; padding: 0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #DCD7E0 48%, #FFFFFF 52%, #8E8A94 100%); -webkit-background-clip: text; background-clip: text; text-shadow: none;
+  filter: blur(10px) drop-shadow(0 0 18px rgba(255,255,255,.4)); }
+.dance .scene.on .moment em { animation: riseSilver .7s cubic-bezier(.2,.8,.2,1) .32s forwards; }
+@keyframes riseSilver { to { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 0 18px rgba(255,255,255,.4)); } }
+.dance .best .b2 { color: #FFFFFF; text-shadow: 0 0 22px rgba(255,255,255,.5); }
+.dance .slot span { text-shadow: 0 0 22px rgba(255,255,255,.55); }
+.dance .halo { background: radial-gradient(closest-side, rgba(255,255,255,.22), transparent); }
+.dance .cmini { text-shadow: 0 0 22px rgba(255,255,255,.5); }
+
+/* loading: names flick past fast and blurred */
+.load-who { margin: 0; font-family: var(--wide); font-size: clamp(12px, 3.2vw, 17px); letter-spacing: .3em; text-transform: uppercase; color: var(--pink-soft); }
+.dance .load-who { color: var(--silver); }
+.slot { position: relative; width: min(100%, 680px); height: clamp(64px, 15vw, 120px); display: grid; place-items: center; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.slot span { position: relative; opacity: .9; font-family: var(--wide); font-size: clamp(22px, 6.4vw, 54px); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  color: #FFFFFF; text-shadow: 0 0 22px rgba(255,79,168,.7); filter: blur(var(--sb, 0px)); }
+.slot span.tick { animation: tick var(--tk, .14s) linear; }
+@keyframes tick { from { transform: translateY(-70%); opacity: .25; } to { transform: none; opacity: 1; } }
+.halo { position: absolute; width: 70%; height: 300%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,79,168,.35), transparent);
+  animation: halo var(--hb, .8s) ease-in-out infinite; }
+@keyframes halo { 50% { transform: scale(1.15); opacity: .6; } }
+.cmini { margin: 0; font-family: var(--script); font-size: clamp(30px, 8vw, 56px); color: #FFFFFF; text-shadow: 0 0 22px rgba(255,79,168,.7); opacity: 0; transform: translateY(8px); transition: opacity .6s ease .5s, transform .6s ease .5s; }
+.scene.on .cmini { opacity: 1; transform: none; }
+
+/* light leak between moments */
+.leak { position: absolute; inset: -20%; z-index: 5; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 34%, rgba(255,214,236,.5) 47%, rgba(255,255,255,.65) 50%, rgba(255,79,168,.3) 54%, transparent 66%); }
+.leak.go { animation: leak .75s ease-out; }
+@keyframes leak { 0% { opacity: 1; transform: translateX(-55%); } 100% { opacity: 0; transform: translateX(55%); } }
+
+/* team name shown when a team has no logo file yet */
+.logo-text { margin: 0; font-weight: 900; text-transform: uppercase; text-align: center; line-height: .95; font-size: clamp(40px, 11vw, 96px);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFE0F0 45%, #FF4FA8 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 24px rgba(255,79,168,.5)); }
+.dance .logo-text { background-image: linear-gradient(180deg, #FFFFFF 0%, #DCD7E0 48%, #FFFFFF 52%, #8E8A94 100%); filter: drop-shadow(0 0 22px rgba(255,255,255,.35)); }
+.duo .logo-text { font-size: clamp(20px, 5vw, 42px); }
+.tile .logo-text { font-size: 13px; filter: none; }
+#toSummary { color: var(--chrome); }
+button:disabled { opacity: .6; cursor: default; }
+
+/* buttons */
+.btn { font: 800 15px var(--display); border-radius: 999px; padding: 14px 26px; cursor: pointer; border: 2px solid var(--pink); background: var(--pink); color: var(--ink); }
+.btn.ghost { background: transparent; color: inherit; border-color: currentColor; }
+.btn.dark { background: var(--graphite); border-color: var(--graphite); color: #FFFFFF; }
+.btn:focus-visible, .linkish:focus-visible, .ctl:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+/* controls */
+.ctl { position: absolute; z-index: 7; top: calc(14px + env(safe-area-inset-top, 0px));
+  display: inline-flex; align-items: center; gap: 6px; font: 700 12px var(--display); color: #FFFFFF;
+  background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 8px 12px; cursor: pointer;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ctl svg { width: 16px; height: 16px; }
+#mute { left: max(12px, env(safe-area-inset-left, 0px)); }
+#skip { right: max(12px, env(safe-area-inset-right, 0px)); }
+
+/* summary */
+.sum { width: min(100%, 560px); height: 100%; overflow-y: auto; padding: 0 2px; gap: 12px; text-align: left; align-items: stretch; }
+.sum-head { display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.sum-head h2 { margin: 0; font-weight: 900; font-size: clamp(24px, 5.5vw, 34px); color: #FFFFFF; text-wrap: balance; }
+.sum-head p { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.cards { display: flex; flex-direction: column; gap: 10px; }
+.card { display: flex; gap: 14px; align-items: center; background: rgba(20,19,24,.72); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 10px; flex-shrink: 0;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.tile { width: 84px; height: 70px; flex-shrink: 0; border-radius: 12px; background: #000; display: grid; place-items: center; overflow: hidden; padding: 6px; box-sizing: border-box; }
+.tile img { max-width: 100%; max-height: 60px; object-fit: contain; display: block; }
+.card-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.card-body h3 { margin: 0; font-size: 16px; font-weight: 800; color: #FFFFFF; }
+.card-style { margin: 0; font-family: "Anton", var(--display); font-size: 20px; letter-spacing: .05em; text-transform: uppercase; color: #FF4FA3; line-height: 1.1; }
+.card-days { margin: 1px 0 0; font-size: 11px; font-weight: 400; line-height: 1.2; color: rgba(255,255,255,.62); }
+.card-body:has(.card-days) { gap: 1px; }
+.card-body:has(.card-days) h3 { line-height: 1.15; }
+.card-body:has(.card-days) .card-style { font-size: 18px; line-height: 1; }
+.kind { margin: 0; font-family: var(--wide); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.coach { margin: 0; font-size: 13px; line-height: 1.45; color: #D6D0D4; }
+.train { margin: 4px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.train span { display: flex; gap: 8px; font-size: 13px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.train b { width: 34px; flex-shrink: 0; font-family: var(--wide); font-size: 10px; letter-spacing: .1em; font-weight: 400; color: var(--pink-soft); padding-top: 2px; }
+.fine { margin: 0; text-align: center; font-size: 11px; color: var(--muted); }
+.replays { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; }
+.linkish { font: 700 13px var(--display); color: var(--chrome); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; }
+.deadline { margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--pink-soft); }
+.deadline.late { color: #FFD27A; }
+.sum-foot { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 26px 0 6px;
+  background: linear-gradient(180deg, rgba(8,7,10,0) 0%, rgba(8,7,10,.9) 22%, rgba(8,7,10,.96) 100%); }
+.sum-foot .btn { padding: 13px 22px; }
+.sum-actions { display: flex; flex-direction: column; gap: 10px; }
+.sum-actions .btn { width: 100%; }
+.sum-actions .ghost { color: var(--chrome); background: rgba(0,0,0,.35); }
+.btn.outline { background: rgba(0,0,0,.35); color: #FFFFFF; border-color: var(--pink-soft); padding: 11px 20px; font-size: 14px; }
+.second .btn.outline { margin-top: 2px; }
+.sum-foot .second p { margin: 0 0 2px; }
+.sum-foot .second .btn.outline { font-size: 13.5px; padding: 8px 18px; border-width: 1px; width: auto; }
+.sum-foot .second { margin-bottom: 2px; }
+.pedge { position: relative; display: block; padding: 3px; border-radius: 21px; overflow: hidden; box-shadow: 0 0 26px rgba(255,170,215,.35), 0 14px 30px rgba(0,0,0,.45); }
+.pedge::before { content: ""; position: absolute; inset: -150% -10%; z-index: 0;
+  background: conic-gradient(from 0deg, #E59ABF, #FFFFFF 8%, #E59ABF 16%, #E59ABF 50%, #FFFFFF 58%, #E59ABF 66%, #E59ABF); animation: dSpin 2.6s linear infinite; }
+.pbtn { position: relative; z-index: 1; display: block; width: 100%; font: 400 clamp(18px, min(5.4vw, 3.4vh), 32px) "Anton", Impact, "Arial Narrow", sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #4A1030; cursor: pointer;
+  padding: clamp(14px, 2.2vh, 24px) 18px; border-radius: 18px; border: 0; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFE1EF 22%, #F7B7D6 48%, #E890BC 52%, #F8C6DE 76%, #FFF0F7 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 0 rgba(120,20,70,.25); text-shadow: 0 1px 0 rgba(255,255,255,.7); transition: transform .15s ease; }
+.pbtn:hover { transform: scale(1.015); } .pbtn:active { transform: scale(.985); }
+.pbtn:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.pbtn:disabled { cursor: default; transform: none; }
+.pbtn span { position: relative; z-index: 2; }
+.pbtn::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 22%; z-index: 1; transform: skewX(-22deg);
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); animation: dSweep 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pedge::before, .pbtn::after { animation: none; } }
+.helpbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 10px 16px; border-radius: 16px; cursor: pointer;
+  background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.28); color: #FFFFFF; font-family: var(--display); }
+.helpbtn b { font-size: 15px; font-weight: 800; } .helpbtn small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.helpbtn:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 13px 14px; border-radius: 14px; cursor: pointer;
+  background: #1E1C23; border: 1px solid rgba(255,255,255,.18); color: #FFFFFF; font-family: var(--display); }
+.choice b { font-size: 15px; font-weight: 800; } .choice small { font-size: 12.5px; color: #CFC7CD; font-weight: 600; }
+.choice.main { background: linear-gradient(180deg, #FFE1EF, #F4AFD0); border-color: transparent; color: #4A1030; }
+.choice.main small { color: #7A2A52; }
+.choice[aria-pressed="true"] { border-color: var(--pink-soft); }
+.later { display: flex; flex-direction: column; gap: 10px; }
+.hopts { display: flex; flex-direction: column; gap: 6px; }
+.dlg-box .hopt { flex-direction: row; align-items: flex-start; gap: 9px; padding: 10px 11px; border-radius: 11px; background: #1E1C23; font-size: 14px; font-weight: 600; color: #ECE9EF; cursor: pointer; }
+.dlg-box .hopt > input, .hopt input { accent-color: var(--pink); margin-top: 2px; width: 17px; height: 17px; flex: none; }
+.hinfo { font-size: 12.5px !important; background: rgba(255,79,168,.08); border-left: 3px solid var(--pink); padding: 8px 10px; }
+.hinfo a { color: var(--pink-soft); font-weight: 700; }
+.dlg-box textarea { font: 500 15px var(--display); color: #FFFFFF; background: #08070A; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 10px 12px; min-height: 84px; resize: vertical; }
+.dlg-box textarea:focus { outline: 2px solid var(--pink); outline-offset: 1px; }
+.note { margin: 0; min-height: 1.2em; font-size: 13px; font-weight: 700; text-align: center; color: var(--pink-soft); }
+.req-open { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.second { text-align: center; }
+.second p { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.second p b { color: var(--pink-soft); }
+.second .linkish { font-size: 12.5px; }
+.hub { background: rgba(20,19,24,.72); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.hub h3 { margin: 0; font-family: var(--wide); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--pink-soft); font-weight: 400; }
+.hubg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.htile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px; border-radius: 14px; background: #1A1820; border: 1px solid rgba(255,255,255,.1); color: #FFFFFF; font: inherit; cursor: pointer; min-height: 104px; }
+.htile svg { width: 24px; height: 24px; color: var(--pink-soft); margin-bottom: 2px; }
+.htile b { font-weight: 900; font-size: 15px; text-transform: none; letter-spacing: 0; } .htile small { text-transform: none; letter-spacing: 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); font-weight: 600; }
+.htile em { position: absolute; top: 9px; right: 9px; font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: rgba(255,79,168,.18); color: var(--pink-soft); }
+.htile.soon { opacity: .75; } .htile.locked { opacity: .5; }
+.hubnote { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.dlg-box.wide { width: min(100%, 480px); display: flex; flex-direction: column; gap: 12px; }
+.ttwho, .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font: 700 13px var(--display); padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: none; color: #ECE9EF; cursor: pointer; }
+.pill.on { background: var(--pink); border-color: var(--pink); color: #FFFFFF; }
+.ttday { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.08); } .ttday:first-child { border-top: 0; }
+.ttday > b { width: 40px; flex: none; font-size: 11px; letter-spacing: .14em; color: var(--pink-soft); padding-top: 3px; }
+.ttl { flex: 1; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.ttc { display: flex; gap: 10px; align-items: center; font-size: 13.5px; font-weight: 700; }
+.ttc i { width: 3px; align-self: stretch; border-radius: 2px; background: var(--pink); flex: none; } .ttc i.d { background: #C9C4CE; }
+.ttc .tm { width: 94px; flex: none; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ttc small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+.ttc .who { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,79,168,.16); color: var(--pink-soft); margin-left: auto; white-space: nowrap; }
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; border-radius: 13px; background: #1E1C23; border: 1px solid rgba(255,255,255,.1); color: #ECE9EF; font: 700 14px var(--display); cursor: pointer; }
+.opt .bx { width: 21px; height: 21px; border-radius: 7px; border: 1.6px solid #6B5A66; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 900; }
+.opt.on { border-color: rgba(255,79,168,.6); background: rgba(255,79,168,.1); } .opt.on .bx { background: var(--pink); border-color: var(--pink); } .opt.on .bx::after { content: "✓"; color: #fff; }
+.opt .cn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; } .opt .cn i { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.pick { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 13px; border-radius: 15px; background: #1E1C23; border: 1px solid rgba(255,255,255,.12); color: #FFFFFF; font: inherit; cursor: pointer; }
+.pick:disabled { opacity: .55; cursor: default; } .pick > span:nth-child(2) { flex: 1; min-width: 0; }
+.pick b { display: block; font-size: 15px; font-weight: 900; } .pick small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.pav { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 900; font-size: 17px; background: linear-gradient(180deg, #FF7CC0, #D92C86); color: #fff; } .pav.sq { border-radius: 12px; }
+.pdone { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: rgba(111,211,154,.18); color: #8FE0B2; white-space: nowrap; }
+.plab { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--pink-soft); margin: 4px 0 -4px; }
+.week { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.wd { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 7px; border-radius: 13px; background: #1E1C23; border: 1px solid rgba(255,255,255,.14); color: #ddd; font: inherit; cursor: pointer; }
+.wd b { font-size: 19px; font-weight: 900; } .wd small { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9f98a6; }
+.wd.on { background: linear-gradient(180deg, #FF7CC0, #D92C86); border-color: transparent; color: #fff; } .wd.on small { color: #FFE3F1; }
+.anyd { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 13px; background: #1E1C23; border: 1px solid rgba(255,255,255,.12); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.anyd b { display: block; font-size: 14px; font-weight: 800; } .anyd small { display: block; font-size: 11px; color: #9f98a6; }
+.sw { width: 42px; height: 25px; border-radius: 999px; background: rgba(255,255,255,.18); position: relative; flex: none; transition: background .2s; }
+.sw i { position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: #fff; transition: left .2s; }
+.anyd.on .sw { background: var(--pink); } .anyd.on .sw i { left: 20px; }
+.rules { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #ECE9EF; } .rules li { margin: 4px 0; }
+.dlg-box .ok { text-align: center; } .dlg-box .ring { width: 64px; height: 64px; margin: 4px auto 8px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #FF7CC0, #D92C86); font-size: 28px; font-weight: 900; color: #fff; }
+.nextup { background: rgba(20,19,24,.72); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.nextup h3 { margin: 0; font-family: var(--wide); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--pink-soft); font-weight: 400; }
+.nextup ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.nextup li { display: flex; gap: 10px; font-size: 13.5px; color: #FFFFFF; font-weight: 600; }
+.nextup li b { flex: 0 0 auto; min-width: 92px; color: var(--pink-soft); font-weight: 800; }
+.nextup .btn { align-self: flex-start; padding: 9px 16px; font-size: 13px; text-decoration: none; color: var(--chrome); }
+.train-h { margin: 4px 0 0; font-family: var(--wide); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+#enrolLink { text-align: center; text-decoration: none; box-sizing: border-box; width: 100%; }
+.dlg { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dlg-box { position: relative; width: min(100%, 440px); max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: #141318; border: 1px solid rgba(255,79,168,.35); border-radius: 20px; padding: 22px 20px 20px;
+  display: flex; flex-direction: column; gap: 10px; text-align: left; color: #FFFFFF; box-shadow: 0 0 60px rgba(255,79,168,.18); }
+.dlg-box h3 { margin: 0 30px 0 0; font-weight: 900; font-size: 20px; }
+.dlg-box p { margin: 0; font-size: 14px; line-height: 1.5; color: #D6D0D4; }
+.dlg-box .firm { background: rgba(255,79,168,.1); border: 1px solid rgba(255,79,168,.35); border-radius: 12px; padding: 10px 12px; color: #FFFFFF; }
+.dlg-box .firm b { color: var(--pink-soft); }
+.dlg-sub { font-size: 13px !important; color: var(--muted) !important; }
+.dlg-box label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.dlg-box input[type=text], .dlg-box input[type=email], .dlg-box input[type=date] { font: 600 16px var(--display); color: #FFFFFF; background: #08070A; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 11px 12px; min-width: 0; }
+.dlg-box input:focus { outline: 2px solid var(--pink); outline-offset: 1px; }
+.dlg-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.dlg-box label > input { width: 100%; box-sizing: border-box; }
+@media (max-width: 400px) { .dlg-2 { grid-template-columns: 1fr; } }
+.dlg-check { flex-direction: row !important; align-items: center; gap: 10px !important; font-size: 13.5px !important; color: #FFFFFF !important; cursor: pointer; }
+.dlg-box .dlg-check > input, .dlg-check input { width: 20px; height: 20px; accent-color: var(--pink); flex: none; }
+.dlg-msg { min-height: 1.2em; font-size: 13px !important; font-weight: 700; color: var(--pink-soft) !important; }
+.dlg-msg.err { color: #FF8FC5 !important; }
+.dlg-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #FFFFFF; cursor: pointer; font-size: 14px; }
+.dlg .btn { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tension .scene.on, .tension2 .scene.on, .hit .scene.on { animation: none !important; }
+  .grain, .beam, .play, .halo { animation: none !important; }
+  .leak.go { animation: none !important; }
+}
+
+
+/* ---------- team reveal: name build, light rush, smoke explosion ---------- */
+.rvfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#rvBack { z-index: 0; }
+#rvFx { z-index: 1; }
+#rv.scene, #nb.scene { transform: none !important; transition: opacity .15s ease, visibility 0s !important; }
+.rv-img { position: relative; z-index: 1; width: 100%; height: auto; display: block; opacity: 0; }
+.rv-img.burst { animation: rvBurst .9s linear forwards; }
+@keyframes rvBurst {
+  0% { opacity: 0; transform: scale(.2) rotate(-8deg); filter: blur(16px); animation-timing-function: cubic-bezier(.2,.75,.3,1); }
+  6% { opacity: 1; }
+  42% { opacity: 1; transform: scale(1.13) rotate(1.5deg); filter: blur(0) drop-shadow(0 0 34px rgba(255,79,168,.7)); animation-timing-function: cubic-bezier(.4,0,.3,1); }
+  70% { transform: scale(.97) rotate(-.5deg); }
+  100% { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 18px 40px rgba(0,0,0,.6)); } }
+.rv-img.float { opacity: 1; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); animation: rvFloat 5s ease-in-out infinite; }
+@keyframes rvFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.2vh) scale(1.015); } }
+#rv .cmini, #rv .team-name { opacity: 0; transform: translateY(8px); transition: opacity .7s ease .1s, transform .7s ease .1s; }
+#rv.landed .cmini, #rv.landed .team-name { opacity: 1; transform: none; }
+/* pink beams behind the logo */
+.rays { position: absolute; left: 50%; top: 50%; width: 230%; aspect-ratio: 1; translate: -50% -50%; z-index: 0; pointer-events: none; opacity: 0; transform: scale(.6);
+  transition: opacity .9s ease, transform 1.2s cubic-bezier(.15,.8,.2,1); }
+#rv.landed .rays { opacity: .55; transform: none; }
+.rays i { position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,79,168,0) 0deg, rgba(255,79,168,.42) 2.5deg, rgba(255,140,200,.18) 4.5deg, rgba(255,79,168,0) 7deg, rgba(255,79,168,0) 16deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 14%, rgba(0,0,0,.55) 40%, transparent 72%); mask-image: radial-gradient(closest-side, #000 14%, rgba(0,0,0,.55) 40%, transparent 72%);
+  animation: raysSpin 70s linear infinite, raysPulse var(--beat2, .743s) ease-in-out infinite; }
+.dance .rays i { background: repeating-conic-gradient(from 0deg, rgba(233,230,236,0) 0deg, rgba(233,230,236,.32) 2.5deg, rgba(233,230,236,.12) 4.5deg, rgba(233,230,236,0) 7deg, rgba(233,230,236,0) 16deg); }
+@keyframes raysSpin { to { rotate: 360deg; } }
+@keyframes raysPulse { 0%, 100% { opacity: .6; } 15% { opacity: 1; } }
+.lite .rays i { animation: raysPulse var(--beat2, .743s) ease-in-out infinite; }
+/* soft coloured flash (no white) */
+.pflash { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #FF8CC8 0%, #FF4FA8 45%, rgba(255,79,168,0) 80%); }
+.dance .pflash { background: radial-gradient(circle at 50% 50%, #A9A3B0 0%, #6E6878 45%, rgba(110,104,120,0) 80%); }
+.pflash.go { animation: pflash .32s ease-out; }
+.pflash.soft.go { animation: pflashSoft .35s ease-out; }
+@keyframes pflash { 0% { opacity: .45; } 100% { opacity: 0; } }
+@keyframes pflashSoft { 0% { opacity: .25; } 100% { opacity: 0; } }
+
+/* name build: "MIA, YOUR 2027 TEAM IS . . . . ." */
+#nb { width: 100%; }
+.nb { display: flex; flex-direction: column; align-items: center; gap: 1vh; transform-origin: 50% 50%; }
+.nb-name { margin: 0; font-weight: 900; text-transform: uppercase; line-height: .85; font-size: var(--nf, min(26vw, 40vh)); letter-spacing: -.02em; white-space: nowrap;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4E6EE 42%, #FF8BC6 58%, #B8226E 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 40px rgba(255,79,168,.45)); opacity: 0; }
+.dance .nb-name { background-image: linear-gradient(180deg, #FFFFFF 0%, #DCD7E0 48%, #FFFFFF 52%, #8E8A94 100%); filter: drop-shadow(0 0 34px rgba(255,255,255,.35)); }
+.nb-line.long { font-size: min(6vw, 9vh); }
+.nb-line.xlong { font-size: min(4.9vw, 7.6vh); }
+.nb-br { display: none; flex-basis: 100%; height: 0; }
+@media (max-aspect-ratio: 4/5) {
+  .nb-br { display: block; }
+  .nb-line.long, .nb-line.xlong { font-size: min(8.6vw, 7vh); line-height: 1.08; }
+  .duo { flex-direction: column; gap: 6px; }
+  .duo .al { width: var(--pw, 62%); }
+  .duo .amp { display: none; }
+}
+.nb-line { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .32em; font-weight: 900; text-transform: uppercase; font-size: min(7.6vw, 11vh); line-height: 1; }
+.nb-line span { opacity: 0; display: inline-block; color: #FFFFFF; }
+.nb-dots { display: flex; gap: .45em; font-weight: 900; font-size: min(8vw, 12vh); line-height: .6; height: .7em; color: var(--pink); }
+.nb-dots i { font-style: normal; opacity: 0; text-shadow: 0 0 20px rgba(255,79,168,.9); }
+.dance .nb-dots { color: #E9E6EC; }
+.dance .nb-dots i { text-shadow: 0 0 20px rgba(255,255,255,.7); }
+.nb .slam { animation: nbSlam .32s cubic-bezier(.6,0,1,.6) forwards; }
+.nb .nb-name.slam { animation: nbSlamName .34s cubic-bezier(.6,0,1,.6) forwards; }
+@keyframes nbSlam { 0% { opacity: 0; transform: scale(2.4); filter: blur(10px); } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
+@keyframes nbSlamName { 0% { opacity: 0; transform: scale(2.2); } 100% { opacity: 1; transform: scale(1); } }
+.nb .pop { animation: nbPop .18s ease-out forwards; }
+@keyframes nbPop { 0% { opacity: 0; transform: scale(1.8); } 100% { opacity: 1; transform: none; } }
+.nb.push { transition: transform var(--push, 3s) cubic-bezier(.3,0,.8,.6); transform: scale(1.12); }
+.nb.tremble { animation: nbTremble .08s linear infinite; }
+@keyframes nbTremble { 0% { translate: 0 0; } 25% { translate: 2px -1px; } 50% { translate: -2px 1px; } 75% { translate: 1px 2px; } 100% { translate: 0 0; } }
+.nb.glitch .nb-name { opacity: 1; animation: nbGlitch .9s steps(1) infinite; }
+@keyframes nbGlitch { 0%, 86%, 100% { translate: 0 0; } 88% { filter: drop-shadow(6px 0 0 rgba(255,0,90,.8)) drop-shadow(-6px 0 0 rgba(80,200,255,.7)); translate: 4px 0; } 92% { filter: drop-shadow(-5px 0 0 rgba(255,0,90,.8)) drop-shadow(5px 0 0 rgba(80,200,255,.7)); translate: -3px 0; } }
+.nb.suck { transition: transform .32s cubic-bezier(.7,0,1,.5), opacity .32s ease-in, filter .32s ease-in; transform: scale(.02); opacity: 0; filter: blur(8px) brightness(3); }
+.lite .nb-name, .lite .dance .nb-name { filter: none; }
+.lite .nb .slam { animation-name: slamLite; }
+.lite .nb.glitch .nb-name { animation: none; }
+.lite .nb.suck { filter: none; }
+.lite .rv-img.burst { animation-name: rvBurstLite; }
+@keyframes rvBurstLite { 0% { opacity: 0; transform: scale(.2); animation-timing-function: cubic-bezier(.2,.75,.3,1); } 6% { opacity: 1; } 42% { opacity: 1; transform: scale(1.12); } 70% { transform: scale(.97); } 100% { opacity: 1; transform: none; } }
+.lite .rv-img.float { filter: none; animation: none; }
+
+/* ---------- "Up next" silver dance button with countdown ---------- */
+.next { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+.next .dance-cue { display: none; }
+.next.dnext .dance-cue { display: flex; }
+.next.dnext #toNext { display: none; }
+.next.dnext { opacity: 1; transition: none; }
+.dance-cue { flex-direction: column; align-items: center; gap: 1.6vh; }
+.upnext { margin: 0; display: flex; align-items: center; gap: 14px; font: 400 clamp(12px, 1.8vh, 18px) var(--wide); letter-spacing: .45em; text-transform: uppercase; color: #FFFFFF;
+  text-shadow: 0 0 18px rgba(255,255,255,.6); opacity: 0; transform: translateY(8px); padding-left: .45em; }
+.upnext::before, .upnext::after { content: ""; width: clamp(28px, 6vw, 70px); height: 1px; background: linear-gradient(90deg, transparent, #fff); }
+.upnext::after { background: linear-gradient(90deg, #fff, transparent); }
+.teaser .upnext { animation: upIn .6s ease forwards, upGlow 1.8s ease-in-out .6s infinite; }
+@keyframes upIn { to { opacity: 1; transform: none; } }
+@keyframes upGlow { 50% { text-shadow: 0 0 26px rgba(255,255,255,.95), 0 0 50px rgba(255,79,168,.6); } }
+.dholder { position: relative; display: inline-block; opacity: 0; transform: scale(2.2); filter: blur(10px); }
+.slam .dholder { animation: dSlam .34s cubic-bezier(.6,0,1,.6) forwards, dSettle .5s ease-out .34s; }
+@keyframes dSlam { to { opacity: 1; transform: none; filter: none; } }
+@keyframes dSettle { 30% { transform: scale(.95); } 100% { transform: none; } }
+.dholder::after { content: ""; position: absolute; left: 50%; top: 50%; width: 320%; aspect-ratio: 2; translate: -50% -50%; z-index: 4; pointer-events: none; opacity: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(220,216,230,.4) 45%, transparent); }
+.slam .dholder::after { animation: dFlash .5s ease-out .3s; }
+@keyframes dFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.dedge { position: relative; display: inline-block; padding: 3px; border-radius: 21px; overflow: hidden; box-shadow: 0 0 30px rgba(255,255,255,.25), 0 16px 34px rgba(0,0,0,.5); }
+.dedge::before { content: ""; position: absolute; inset: -60%; z-index: 0;
+  background: conic-gradient(from 0deg, #8E8A96, #FFFFFF 8%, #8E8A96 16%, #8E8A96 50%, #FFFFFF 58%, #8E8A96 66%, #8E8A96); animation: dSpin 2.6s linear infinite; }
+@keyframes dSpin { to { rotate: 360deg; } }
+.dedge::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: 21px;
+  background: conic-gradient(from -90deg, #FFFFFF 0deg, #FFE6F3 var(--deg, 0deg), transparent var(--deg, 0deg)); filter: drop-shadow(0 0 6px #fff); }
+.dbtn { position: relative; z-index: 1; display: block; font: 400 clamp(22px, 4.2vh, 40px) "Anton", Impact, "Arial Narrow", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #1A1820; cursor: pointer; white-space: nowrap;
+  padding: clamp(16px, 2.6vh, 28px) clamp(30px, 6vh, 72px); border-radius: 18px; border: 0; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E4E1E8 22%, #B9B4C0 48%, #8E8A96 52%, #C9C5CF 76%, #F4F2F6 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 0 rgba(0,0,0,.25); text-shadow: 0 1px 0 rgba(255,255,255,.7); transition: transform .15s ease; }
+.dbtn:hover { transform: scale(1.02); }
+.dbtn:active { transform: scale(.98); }
+.dbtn:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+.dbtn span { position: relative; z-index: 2; }
+.dbtn::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 22%; z-index: 1; transform: skewX(-22deg);
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); animation: dSweep 3.4s ease-in-out infinite; }
+@keyframes dSweep { 0%, 35% { left: -40%; } 75%, 100% { left: 120%; } }
+.dspark { position: absolute; z-index: 3; width: 20px; height: 20px; pointer-events: none; opacity: 0; animation: dTw 2.2s ease-in-out infinite; }
+.dspark::before, .dburst i { content: ""; position: absolute; inset: 0; background: #fff;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); filter: drop-shadow(0 0 4px #fff); }
+@keyframes dTw { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 45% { opacity: 1; transform: scale(1) rotate(45deg); } 60% { opacity: 0; transform: scale(.4) rotate(70deg); } }
+.dspark:nth-of-type(1) { left: -7px; top: -9px; }
+.dspark:nth-of-type(2) { right: 10%; top: -11px; animation-delay: .7s; }
+.dspark:nth-of-type(3) { right: -9px; bottom: -7px; animation-delay: 1.3s; }
+.dspark:nth-of-type(4) { left: 22%; bottom: -11px; animation-delay: 1.8s; }
+.dburst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 4; }
+.dburst i { inset: auto; width: 14px; height: 14px; margin: -7px; opacity: 0; }
+.slam .dburst i { animation: dFly .9s cubic-bezier(.15,.8,.3,1) .3s forwards; }
+@keyframes dFly { 0% { opacity: 1; transform: translate(0,0) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(90deg); } }
+.dcount { margin: 0; min-height: 1.3em; font: 700 clamp(13px, 2vh, 20px) var(--display); color: rgba(236,233,239,.85); opacity: 0; transition: opacity .5s ease; }
+.counting .dcount { opacity: 1; }
+.dcount b { font-variant-numeric: tabular-nums; color: #FFFFFF; }
+@media (max-width: 560px) { .dbtn { padding: 16px 22px; font-size: clamp(18px, 6vw, 24px); } }
+.lite .dedge::before { animation-duration: 4s; }
+.lite .dspark::before, .lite .dburst i, .lite .dedge::after { filter: none; }
+@media (prefers-reduced-motion: reduce) { .dedge::before, .dbtn::after, .dspark, .teaser .upnext { animation: none; } }
+
+/* ---------- big screens: scale text and logos with the screen (phones unchanged) ---------- */
+@media (min-width: 900px) and (min-height: 560px) {
+  .scene { width: min(100%, 1500px); gap: 2.4vh; }
+  .eyebrow { font-size: clamp(13px, 1.9vh, 22px); }
+
+  /* login + start */
+  .gate-logo, .eod { width: clamp(150px, 20vh, 260px); }
+  .gate-title { font-size: min(9vw, 13vh); }
+  .count { width: min(100%, 760px); }
+  .cell { max-width: 170px; padding: 2vh 8px 1.6vh; }
+  .cell b { font-size: clamp(30px, 6vh, 64px); }
+  .cell span { font-size: clamp(10px, 1.3vh, 14px); }
+  .gate-date { font-size: clamp(13px, 1.9vh, 20px); }
+  .code { width: min(100%, 680px); gap: 1.2vh; }
+  .code label { font-size: clamp(11px, 1.5vh, 15px); }
+  .code input { font-size: clamp(17px, 2.6vh, 26px); padding: 1.8vh 26px; }
+  .code .btn, .play { font-size: clamp(16px, 2.4vh, 24px); padding: 1.8vh 34px; }
+  .code-msg, .hint { font-size: clamp(13px, 1.8vh, 18px); }
+  .start-name { font-size: min(6.5vw, 10vh); }
+  .start-sub { font-size: clamp(16px, 2.4vh, 26px); }
+  #toSummary { font-size: clamp(14px, 2vh, 20px); }
+
+  /* trailer text */
+  .w-small { font-size: clamp(14px, 2.4vh, 26px); }
+  .w-big { font-size: min(10vw, 16vh); }
+  .w-dance { font-size: min(7.6vw, 12vh); }
+  .mega { font-size: min(10vw, 17vh); }
+  .pre { font-size: clamp(14px, 2.2vh, 24px); }
+  .moment { font-size: min(5.6vw, 9vh); }
+  .wipe { font-size: min(8vw, 14vh); }
+  .wipe.long { font-size: min(6.4vw, 11vh); }
+  .best .b1, .best .b3 { font-size: min(11vw, 18vh); }
+  .best .b2 { font-size: min(7vw, 11vh); }
+  .slam-line { font-size: min(10vw, 16vh); }
+
+  /* name shuffle */
+  .load-who { font-size: clamp(16px, 2.8vh, 32px); }
+  .slot { width: min(100%, 1300px); height: 18vh; }
+  .slot span { font-size: min(5.4vw, 9vh); }
+  .fuse { width: min(70%, 640px); height: 4px; }
+
+  /* team reveal */
+  .cmini { font-size: clamp(40px, 8vh, 110px); }
+  .logo-wrap { width: min(92vw, 88vh, 1100px); }
+  .logo-wrap.tall { width: min(60vw, 46vh, 620px); }
+  .logo-text { font-size: min(10vw, 16vh); }
+  .team-name { font-size: clamp(16px, 2.8vh, 32px); }
+  .team-div { font-size: clamp(20px, 3.4vh, 44px); }
+  .duo .al-div { font-size: clamp(16px, 2.6vh, 34px); }
+  .team-style { font-size: clamp(40px, 7vh, 90px); }
+
+  /* all teams screen */
+  .duo { width: min(100%, 1500px); }
+  .duo img, .duo .logo-text { max-height: 46vh; object-fit: contain; }
+  .duo .amp { font-size: min(7vw, 11vh); }
+  .duo .logo-text { font-size: min(4.6vw, 7vh); }
+  .welcome { font-size: clamp(22px, 4.6vh, 56px); }
+  .next .btn { font-size: clamp(16px, 2.4vh, 24px); padding: 1.8vh 34px; }
+
+  /* summary */
+  .sum { width: min(100%, 1280px); gap: 1.6vh; }
+  .sum-head { gap: .6vh; }
+  .sum-head .eyebrow { font-size: clamp(14px, 2.4vh, 26px); }
+  .sum-head h2 { font-size: clamp(30px, 6vh, 72px); }
+  .sum-head p { font-size: clamp(15px, 2.4vh, 24px); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 1.6vh; }
+  .card { padding: 1.3vh 1.6vh; gap: 2.4vh; border-radius: 20px; }
+  .tile { width: clamp(120px, 18vh, 230px); height: clamp(96px, 14vh, 180px); border-radius: 14px; }
+  .tile img { max-height: calc(clamp(96px, 14vh, 180px) - 14px); }
+  .tile .logo-text { font-size: clamp(13px, 1.9vh, 20px); }
+  .card-body { gap: .5vh; }
+  .card-body h3 { font-size: clamp(18px, 3.2vh, 36px); }
+  .kind { font-size: clamp(10px, 1.5vh, 16px); }
+  .card-days { font-size: clamp(11px, 1.45vh, 15px); }
+  .card-body:has(.card-days) { gap: .4vh; }
+  .card-body:has(.card-days) .card-style { font-size: 20px; line-height: 1.1; }
+  .train span { font-size: clamp(14px, 2.2vh, 24px); gap: 14px; }
+  .train b { font-size: clamp(10px, 1.5vh, 16px); width: auto; min-width: 3.4em; }
+  .replays .linkish { font-size: clamp(13px, 1.9vh, 20px); }
+  .sum-foot { gap: 1.2vh; padding-top: 3vh; }
+  .deadline { font-size: clamp(14px, 2.2vh, 24px); }
+  .sum-foot { width: min(100%, 860px); align-self: center; }
+  .sum-foot .btn { font-size: clamp(18px, 3vh, 32px); padding: 2.2vh 40px; border-width: 3px; }
+  .note { font-size: clamp(14px, 2vh, 20px); }
+  .ctl { font-size: 15px; padding: 10px 16px; }
+}
+
+/* ---------- lite mode for TVs and slower devices: same look, far fewer expensive effects ---------- */
+.lite .grain, .lite .vignette { display: none !important; }
+.lite .beam { filter: none !important; animation: none !important; opacity: .7; }
+.lite .bgv video { filter: none !important; transition: opacity 1s ease !important; transform: none !important; }
+.lite .bgv::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(8,7,10,.15) 40%, rgba(8,7,10,.75) 100%); }
+.lite .card, .lite .cell, .lite .ctl { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.lite .card { background: rgba(20,19,24,.92) !important; }
+.lite .team-logo, .lite .duo img, .lite .eod, .lite .gate-logo { filter: none !important; }
+.lite .scene.on .team-logo { animation: slamHard .26s cubic-bezier(.55,0,1,.45) forwards, settle .5s ease-out .26s both !important; }
+.lite .shock { box-shadow: none !important; }
+.lite .shock.s2 { display: none; }
+.lite .w-big, .lite .mega, .lite .congrats, .lite .gate-title, .lite .logo-text, .lite .lets, .lite .best, .lite .w-dance, .lite .slam-line { filter: none !important; }
+.lite .w-big span, .lite .best .b1, .lite .best .b3, .lite .slam-line, .lite .moment span, .lite .moment em, .lite .line, .lite .slot span { filter: none !important; }
+.lite .scene.on .w-big span, .lite .scene.on .best .b1, .lite .scene.on .best .b3, .lite .scene.on .slam-line { animation-name: slamLite !important; }
+.lite .scene.on .moment span, .lite .scene.on .moment em, .lite .dance .scene.on .moment em { animation-name: riseLite !important; }
+.lite .scene.on .line { animation-name: trackLite !important; }
+.lite .scene.on .mega, .lite .scene.on .lets, .lite .scene.on .congrats { animation: none !important; background-position: 0 0; }
+.lite .scene.on .wipe { animation: wipeIn .5s cubic-bezier(.7,0,.2,1) forwards !important; background-position: 30% 0; }
+.lite .tension .scene.on, .lite .tension2 .scene.on, .lite .scene.on .w-big { animation: none !important; }
+.lite .halo { animation: none !important; }
+.lite .dots span { animation: none !important; opacity: 1; }
+@keyframes slamLite { 0% { opacity: 0; transform: scale(1.6); } 100% { opacity: 1; transform: none; } }
+@keyframes riseLite { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes trackLite { 0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="bgv" id="bgv" aria-hidden="true">
+    <video data-name="mix" src="mix.mp4" muted loop playsinline autoplay preload="auto"></video>
+    <video data-name="opening" src="opening.mp4" muted loop playsinline preload="none"></video>
+    <video data-name="reel" src="cheer-reel.mp4" muted playsinline preload="none"></video>
+    <video data-name="celebrate" src="celebrate.mp4" muted loop playsinline preload="none"></video>
+    <video data-name="dance" src="dance-bts.mp4" muted loop playsinline preload="none"></video>
+  </div>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="beams" aria-hidden="true"><div class="beam l"></div><div class="beam c"></div><div class="beam r"></div></div>
+  <canvas class="rvfx" id="rvBack" aria-hidden="true"></canvas>
+
+  <section class="scene on" id="gate">
+    <img class="eod gate-logo" data-logo="e" alt="EOD Allstars">
+    <p class="eyebrow">2027 Team Reveals</p>
+    <h1 class="gate-title"><span>The Pink</span> <span>Reveal</span></h1>
+    <div class="count" role="timer" aria-live="off" aria-label="Time until The Pink Reveal">
+      <div class="cell"><b id="cd-d">00</b><span>Days</span></div>
+      <i aria-hidden="true">:</i>
+      <div class="cell"><b id="cd-h">00</b><span>Hours</span></div>
+      <i aria-hidden="true">:</i>
+      <div class="cell"><b id="cd-m">00</b><span>Min</span></div>
+      <i aria-hidden="true">:</i>
+      <div class="cell"><b id="cd-s">00</b><span>Sec</span></div>
+    </div>
+    <p class="soon" id="soon" hidden>Countdown will begin soon</p>
+    <p class="gate-date" id="gateDate">&nbsp;</p>
+    <form class="code" id="codeForm" autocomplete="off" novalidate>
+      <label for="athleteCode">Athlete code</label>
+      <div class="code-row">
+        <input id="athleteCode" name="athleteCode" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="PINK-XXXX-XXXX" aria-describedby="codeMsg">
+        <button class="btn" id="enter" type="submit">Enter reveal</button>
+      </div>
+      <p class="code-msg" id="codeMsg" aria-live="polite">Your code is on the card you received at tryouts.</p>
+    </form>
+    <button class="linkish req-open" id="reqOpen" type="button">Don't have your code? Request it here</button>
+  </section>
+
+  <section class="scene" id="start" data-start>
+    <img class="eod" data-logo="e" alt="EOD Allstars">
+    <p class="eyebrow">2027 Team Placements</p>
+    <h1 class="start-name" id="startName"></h1>
+    <p class="start-sub" id="startSub">Your placement is ready.</p>
+    <button class="btn play" id="play" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
+      Play my reveal
+    </button>
+    <button class="linkish" id="toSummary" type="button" hidden>Go straight to my placements</button>
+    <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>Turn your sound up</p>
+  </section>
+
+  <section class="scene" id="line" aria-live="polite"><p class="line" id="lineText"></p></section>
+
+  <section class="scene" id="welcome">
+    <p class="w-small">Welcome to</p>
+    <h2 class="w-big"><span>The</span> <span>Pink</span> <span>Life</span></h2>
+  </section>
+
+  <section class="scene" id="title">
+    <p class="pre">EOD Allstars</p>
+    <h2 class="mega"><span>Your 2027</span><span>Journey</span></h2>
+    <p class="pre">begins now</p>
+  </section>
+
+  <section class="scene" id="moment">
+    <p class="moment"><span>Every</span> <span>moment</span> <span>has</span> <span>led</span> <span>you</span> <em>here</em></p>
+  </section>
+
+  <section class="scene wipe-scene" id="newteams"><p class="wipe">New teams</p></section>
+  <section class="scene wipe-scene rev" id="newgoals"><p class="wipe">New goals</p></section>
+
+  <section class="scene" id="best">
+    <p class="best"><span class="b1">The best</span><span class="b2">of the</span><span class="b3">Best</span></p>
+  </section>
+
+  <section class="scene" id="load">
+    <p class="load-who" id="loadWho"></p>
+    <div class="slot">
+      <div class="halo" aria-hidden="true"></div>
+      <span id="slotText" aria-hidden="true"></span>
+    </div>
+    <div class="fuse" id="loadFuse"><i></i></div>
+  </section>
+
+  <section class="scene" id="nb" aria-live="polite">
+    <div class="nb" id="nbIn">
+      <p class="nb-name" id="nbName"></p>
+      <p class="nb-line" id="nbLine"></p>
+      <div class="nb-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i></div>
+    </div>
+  </section>
+
+  <section class="scene" id="rv">
+    <div class="solo">
+      <p class="cmini" id="rvMini"></p>
+      <div class="logo-wrap" id="rvLogo"></div>
+      <p class="team-name" id="rvName"></p>
+      <p class="team-div" id="rvDiv"></p>
+      <p class="team-style" id="rvStyle"></p>
+    </div>
+  </section>
+
+  <section class="scene" id="all">
+    <div class="duo" id="allLogos"></div>
+    <p class="welcome" id="allText"></p>
+    <div class="next" id="allNext">
+      <div class="dance-cue">
+        <p class="upnext">Up next</p>
+        <span class="dholder">
+          <i class="dspark"></i><i class="dspark"></i><i class="dspark"></i><i class="dspark"></i>
+          <span class="dburst" id="dBurst" aria-hidden="true"></span>
+          <span class="dedge" id="dEdge"><button class="dbtn" id="toDance" type="button"><span id="toDanceText">Reveal my dance team</span></button></span>
+        </span>
+        <p class="dcount" id="dCount" aria-live="polite">Starting in <b id="dSec">8</b>…</p>
+      </div>
+      <button class="btn" id="toNext" type="button">See my placements</button>
+    </div>
+  </section>
+
+  <section class="scene" id="d-welcome">
+    <p class="w-small">Welcome to EOD</p>
+    <h2 class="w-big w-dance"><span>The</span> <span>Premier</span> <span>Dance</span> <span>Program</span></h2>
+  </section>
+
+  <section class="scene" id="d-power"><p class="slam-line">The power.</p></section>
+  <section class="scene wipe-scene" id="d-precision"><p class="wipe long">The precision.</p></section>
+  <section class="scene wipe-scene rev" id="d-standard"><p class="wipe long">The standard.</p></section>
+  <section class="scene" id="d-elite">
+    <p class="moment"><span>Where</span> <span>the</span> <em>elite</em> <span>train</span></p>
+  </section>
+
+  <section class="scene sum" id="s">
+    <div class="sum-head">
+      <p class="eyebrow" id="sumName"></p>
+      <h2 id="sumTitle">Your placements</h2>
+      <p id="sumSub"></p>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="fine" id="trainNote" hidden>*Training days are subject to change. The final timetable will be confirmed before the season starts.</p>
+    <div class="hub" id="hub">
+      <h3>Your 2027 season</h3>
+      <div class="hubg">
+        <button class="htile" id="hTT" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><b>Timetable</b><small>Your 2027 weekly schedule</small></button>
+        <button class="htile soon" id="hApp" type="button"><em>Coming soon</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><b>EOD app</b><small>Dates, policies and forms in one place</small></button>
+        <button class="htile" id="hX" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><b>Extra classes</b><small>Ballet, flyers, extra tumbling, extension, strength</small></button>
+        <button class="htile" id="hP" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg><b>Private lessons</b><small>Apply for a weekly private</small></button>
+      </div>
+      <p class="hubnote" id="hubNote" hidden>Accept your placements to apply for extra classes and private lessons.</p>
+    </div>
+    <div class="nextup" id="nextUp" hidden>
+      <h3>What's next</h3>
+      <ul id="keyDates"></ul>
+      <a class="btn ghost" id="infoLink" href="#" target="_blank" rel="noopener" hidden>View the 2027 info pack</a>
+    </div>
+    <div class="replays">
+      <button class="linkish" id="replayCheer" type="button">Replay cheer reveal</button>
+      <button class="linkish" id="replayDance" type="button">Replay dance reveal</button>
+    </div>
+    <div class="sum-foot">
+      <div class="second" id="second" hidden>
+      <p id="secondState"></p>
+      <button class="btn outline" id="secondOpen" type="button">Request a second cheer team</button>
+    </div>
+
+      <p class="deadline" id="deadline"></p>
+      <div class="sum-actions">
+        <span class="pedge" id="acceptWrap"><button class="pbtn" id="accept" type="button"><span id="acceptText">Enrol now</span></button></span>
+        <a class="btn" id="enrolLink" href="#" target="_blank" rel="noopener" hidden>Open the enrolment form</a>
+        <button class="helpbtn" id="helpOpen" type="button" hidden style="display:none"><b>Need help?</b><small>Ask a question or let us know if something's not right</small></button>
+        <button class="btn ghost" id="chat" type="button" hidden>I'd like to chat with a coach first</button>
+      </div>
+      <p class="note" id="note" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <canvas class="rvfx" id="rvFx" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" id="grain" aria-hidden="true"></div>
+  <div class="bar top" aria-hidden="true"></div>
+  <div class="bar bot" aria-hidden="true"></div>
+  <div class="leak" id="leak" aria-hidden="true"></div>
+  <div class="flash" id="flash"></div>
+  <div class="pflash" id="pflash"></div>
+  <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+  <button class="ctl" id="mute" type="button" aria-label="Mute music" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <span id="muteLabel">Sound on</span>
+  </button>
+  <button class="ctl" id="skip" type="button" hidden>Skip to summary</button>
+
+  <div class="dlg" id="reqDlg" role="dialog" aria-modal="true" aria-labelledby="reqTitle" hidden>
+    <form class="dlg-box" id="reqForm" novalidate>
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="reqTitle">Request your code</h3>
+      <p class="dlg-sub">Enter your athlete's details. Once we've checked them, we'll email the code to you.</p>
+      <div class="dlg-2">
+        <label>Athlete first name<input id="rqFirst" type="text" autocomplete="off" maxlength="60" required></label>
+        <label>Athlete last name<input id="rqLast" type="text" autocomplete="off" maxlength="60" required></label>
+      </div>
+      <label>Athlete date of birth<input id="rqDob" type="date" required></label>
+      <label>Parent email<input id="rqEmail" type="email" autocomplete="email" maxlength="120" required></label>
+      <label>Parent mobile <span style="font-weight:600">(optional, if you'd like it by text)</span><input id="rqPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="04xx xxx xxx"></label>
+      <p class="dlg-msg" id="reqMsg" aria-live="polite"></p>
+      <button class="btn" id="reqSend" type="submit">Send request</button>
+    </form>
+  </div>
+
+  <div class="dlg" id="lockDlg" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
+    <div class="dlg-box">
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="lockTitle">Lock in your spot</h3>
+      <p id="lockTeams" class="dlg-sub"></p>
+      <button class="choice main" id="lockNow" type="button"><b>Accept &amp; enrol now</b><small>Opens the enrolment form. Takes about 5 minutes.</small></button>
+      <button class="choice" id="lockLaterOpen" type="button"><b>Accept now, enrol later</b><small id="lockLaterSub">Hold your spot and enrol before the due date.</small></button>
+      <div class="later" id="lockLater" hidden>
+        <p class="firm" id="lockLaterText"></p>
+        <label class="dlg-check"><input type="checkbox" id="lockOk"> I understand</label>
+        <button class="btn" id="lockLaterSend" type="button" disabled>Accept my placements</button>
+      </div>
+      <p class="dlg-msg" id="lockMsg" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="dlg" id="ttDlg" role="dialog" aria-modal="true" aria-labelledby="ttTitle" hidden>
+    <div class="dlg-box wide">
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="ttTitle">Timetable</h3>
+      <div class="ttwho" id="ttWho"></div>
+      <div id="ttBody"></div>
+      <p class="dlg-sub">Proposed 2027 timetable. Times may change before the season starts.</p>
+      <button class="btn" id="ttSave" type="button">Save to Photos</button>
+    </div>
+  </div>
+
+  <div class="dlg" id="xDlg" role="dialog" aria-modal="true" aria-labelledby="xTitle" hidden>
+    <div class="dlg-box wide" id="xBody"></div>
+  </div>
+
+  <div class="dlg" id="pvDlg" role="dialog" aria-modal="true" aria-labelledby="pvTitle" hidden>
+    <div class="dlg-box wide" id="pvBody"></div>
+  </div>
+
+  <div class="dlg" id="helpDlg" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <form class="dlg-box" id="helpForm" novalidate>
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="helpTitle">Need help?</h3>
+      <p class="dlg-sub" id="helpWho"></p>
+      <div class="hopts">
+        <label class="hopt"><input type="checkbox" name="topic" value="cheer"> Tried out for cheer but didn't receive a placement</label>
+        <label class="hopt"><input type="checkbox" name="topic" value="dance"> Tried out for dance but didn't receive a placement</label>
+        <label class="hopt"><input type="checkbox" name="topic" value="team"> I'd like to talk about our team</label>
+        <label class="hopt"><input type="checkbox" name="topic" value="other" id="helpOther"> Something else</label>
+      </div>
+      <p class="hinfo">All information about fees, uniforms, dates and commitment is in the 2027 info pack<span id="helpPackWrap" hidden>: <a id="helpPack" href="#" target="_blank" rel="noopener">view the info pack</a></span>. Need it resent? Let us know below. The training timetable will be released in the coming weeks.</p>
+      <label for="helpNote">Comment<textarea id="helpNote" maxlength="1000" placeholder="Tell us a little more"></textarea></label>
+      <label for="helpEmail">We'll reply by email to<input id="helpEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <p class="dlg-msg" id="helpMsg" aria-live="polite"></p>
+      <button class="btn" id="helpSend" type="submit">Send to EOD</button>
+    </form>
+    <div class="dlg-box" id="helpDone" hidden>
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3>Thanks, we've got it</h3>
+      <p>A coach will reply by email to <b id="helpDoneTo"></b>.</p>
+      <p class="dlg-sub">Your placements are still held while we sort it out.</p>
+      <button class="btn" type="button" data-close>Back to my placements</button>
+    </div>
+  </div>
+
+  <div class="dlg" id="secDlg" role="dialog" aria-modal="true" aria-labelledby="secTitle" hidden>
+    <form class="dlg-box" id="secForm" novalidate>
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="secTitle">Second cheer team</h3>
+      <p>Once all placements have been accepted, some cheer teams may have positions available. If you'd like your athlete to be considered for a second cheer team, let us know here.</p>
+      <p class="firm"><b>A second team is not guaranteed.</b> Any offer depends on whether an available position suits your athlete's role and ability, and is at the coaches' discretion.</p>
+      <p>If a suitable position becomes available, a coach will contact you.</p>
+      <label class="dlg-check"><input type="checkbox" id="secOk"> I understand a second team is not guaranteed</label>
+      <p class="dlg-msg" id="secMsg" aria-live="polite"></p>
+      <button class="btn" id="secSend" type="submit" disabled>Express interest</button>
+    </form>
+  </div>
+</main>
+
+<script src="teams.js"></script>
+<script src="timetable.js"></script>
+<script>
+/* Lite mode: on for smart TVs and devices that can't keep up. Add ?lite to the address to force it on, ?full to force it off. */
+(() => {
+  const q = new URLSearchParams(location.search), root = document.documentElement;
+  const tv = /SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|BRAVIA|AFT[A-Z]|CrKey|Android TV|GoogleTV|HbbTV|VIDAA|Viera|Roku|PlayStation|Xbox|Nintendo/i.test(navigator.userAgent);
+  if (q.has("full")) return;
+  if (q.has("lite") || tv) {
+    root.classList.add("lite");
+    return;
+  }
+  // measure the frame rate for 2.5 seconds after load; under ~40fps switches lite on
+  let n = 0, t0 = 0;
+  requestAnimationFrame(function f(t) {
+    if (!t0) t0 = t;
+    n++;
+    if (t - t0 < 2500) return requestAnimationFrame(f);
+    if (n / ((t - t0) / 1000) < 40) root.classList.add("lite");
+  });
+})();
+document.querySelectorAll('img[data-logo="e"]').forEach(i => (i.src = "eod-logo.png"));
+
+/* ---------- soundtrack: the real tracks, played through Web Audio so the visuals can follow the song's clock ---------- */
+const S = (() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, master, filt, gain, src = null, cur = null, t0 = 0, off = 0, muted = false;
+  const urls = { cheer: "cheer-track.mp3", dance: "dance-track.mp3" };
+  const raw = {}, buf = {};
+  Object.entries(urls).forEach(([k, u]) => { raw[k] = fetch(u).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null); });
+  function ensure() {
+    if (!AC) return false;
+    if (!ctx) {
+      // iPhones mute web audio when the ring/silent switch is on; "playback" makes the reveal music play anyway (iOS 16.4+)
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+      try { ctx = new AC(); } catch (e) { ctx = null; return false; }
+      master = ctx.createGain(); master.gain.value = muted ? 0 : 1;
+      filt = ctx.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 20000; filt.Q.value = .9;
+      gain = ctx.createGain(); gain.gain.value = 1;
+      gain.connect(filt); filt.connect(master); master.connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return true;
+  }
+  function decode(k) {
+    if (buf[k]) return Promise.resolve(buf[k]);
+    return raw[k].then(ab => {
+      if (!ab || !ctx) return null;
+      return new Promise(res => {
+        try {
+          const p = ctx.decodeAudioData(ab.slice(0), b => res(b), () => res(null));
+          if (p && p.then) p.then(res, () => res(null));
+        } catch (e) { res(null); }
+      });
+    }).then(b => (buf[k] = b));
+  }
+  // starts track k at song position `at`; resolves when sound is (or would be) running
+  async function play(k, at = 0, loop) {
+    stop(.08);
+    const startClock = performance.now() / 1000;
+    if (!ensure()) { cur = { k, fake: true, t0: startClock, at }; return; }
+    const b = await decode(k);
+    if (!b) { cur = { k, fake: true, t0: performance.now() / 1000, at }; return; }
+    const s = ctx.createBufferSource(); s.buffer = b;
+    if (loop) { s.loop = true; s.loopStart = loop[0]; s.loopEnd = loop[1]; }
+    s.connect(gain);
+    const t = ctx.currentTime + .05;
+    s.start(t, at); src = s; t0 = t; off = at; cur = { k, fake: false };
+    tone(1, 20000, .01);
+  }
+  function stop(fade = .3) {
+    if (src && ctx) { const s = src, t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(0, t, fade / 3); try { s.stop(t + fade + .05); } catch (e) {} }
+    src = null; cur = null;
+  }
+  // song position in seconds (also works without sound, from the page clock)
+  function pos() {
+    if (!cur) return 0;
+    if (cur.fake) return performance.now() / 1000 - cur.t0 + cur.at;
+    return ctx.currentTime - t0 + off;
+  }
+  function tone(g, cut, tc = .15) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(g, t, tc);
+    filt.frequency.cancelScheduledValues(t); filt.frequency.setTargetAtTime(cut, t, tc);
+  }
+  function setMuted(m) { muted = m; if (ctx) master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, .05); }
+  // unpack a song ahead of time (works before the first tap; sound starts on Play)
+  function prefetch(k) { if (ensure()) decode(k); }
+  return { play, prefetch, stop, pos, tone, setMuted, get muted() { return muted; }, get track() { return cur && cur.k; } };
+})();
+
+/* ---------- visuals ---------- */
+(() => {
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), flash = $("flash"), note = $("note");
+  const scenes = [...document.querySelectorAll(".scene")];
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const T = () => S.now();
+
+  // film grain tile
+  try {
+    const g = document.createElement("canvas"); g.width = g.height = 160;
+    const gc = g.getContext("2d"), img = gc.createImageData(160, 160);
+    for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 26; }
+    gc.putImageData(img, 0, 0);
+    $("grain").style.backgroundImage = "url(" + g.toDataURL() + ")";
+  } catch (e) {}
+
+  // glitter: fine twinkling flecks and small sparkles, drawn with additive light
+  const cv = $("fx"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, flecks = [], raf = 0, rainUntil = 0;
+  const cheerGlitter = ["#FFFFFF", "#FFE3F1", "#F7A8D3", "#FF7DBE", "#E9E6EC", "#F3DDB8"];
+  const danceGlitter = ["#FFFFFF", "#E9E6EC", "#C9C4CE", "#F3DDB8", "#F7A8D3"];
+  function size() {
+    const dpr = document.documentElement.classList.contains("lite") ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", size); size();
+  new MutationObserver(size).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pal = () => (stage.classList.contains("dance") ? danceGlitter : cheerGlitter);
+  function fleck(x, y, vx, vy, big) {
+    const c = pal();
+    flecks.push({ x, y, vx, vy, r: big ? rnd(2.4, 4.2) : rnd(.6, 1.8), star: big, c: c[(Math.random() * c.length) | 0],
+      ph: rnd(0, 6.28), sp: rnd(.08, .22), life: 1, fade: rnd(.0025, .006) });
+  }
+  // a shimmering burst from the logo, then a slow fall of glitter for a few seconds
+  function burst(strength = 1) {
+    const cx = W / 2, cy = H * .46, n = Math.round(260 * strength * (document.documentElement.classList.contains("lite") ? .35 : 1));
+    for (let i = 0; i < n; i++) {
+      // spray out from a soft ring so nothing sits bunched in the middle
+      const a = rnd(0, Math.PI * 2), s = rnd(3.5, 9) * (Math.random() < .2 ? 1.4 : 1), r0 = Math.min(W, H) * rnd(.06, .16);
+      fleck(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * .8, Math.cos(a) * s, Math.sin(a) * s * .8, Math.random() < .07);
+    }
+    rainUntil = performance.now() + 5200;
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function drawStar(f, a) {
+    const r = f.r * (1.6 + .8 * Math.sin(f.ph));
+    ctx.globalAlpha = a; ctx.fillStyle = f.c;
+    ctx.beginPath(); ctx.moveTo(f.x, f.y - r * 2.2); ctx.quadraticCurveTo(f.x, f.y, f.x + r * 2.2, f.y);
+    ctx.quadraticCurveTo(f.x, f.y, f.x, f.y + r * 2.2); ctx.quadraticCurveTo(f.x, f.y, f.x - r * 2.2, f.y);
+    ctx.quadraticCurveTo(f.x, f.y, f.x, f.y - r * 2.2); ctx.fill();
+    ctx.globalAlpha = a * .5; ctx.beginPath(); ctx.arc(f.x, f.y, r * .9, 0, 6.283); ctx.fill();
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    if (performance.now() < rainUntil && stage.classList.contains("party")) {
+      for (let i = 0; i < (document.documentElement.classList.contains("lite") ? 1 : 3); i++) fleck(rnd(0, W), rnd(-20, 0), rnd(-.3, .3), rnd(.6, 1.6), Math.random() < .04);
+    }
+    ctx.globalCompositeOperation = "lighter";
+    flecks.forEach(f => {
+      f.vx *= .965; f.vy = f.vy * .965 + .035; f.x += f.vx + Math.sin(f.ph * .5) * .15; f.y += f.vy; f.ph += f.sp;
+      f.life -= f.fade;
+      const tw = .45 + .55 * Math.abs(Math.sin(f.ph)), a = Math.max(0, Math.min(1, f.life * 1.4)) * tw;
+      if (f.star) drawStar(f, a);
+      else { ctx.globalAlpha = a; ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+    });
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    flecks = flecks.filter(f => f.life > 0 && f.y < H + 20);
+    if (flecks.length || performance.now() < rainUntil) raf = requestAnimationFrame(tick); else { raf = 0; ctx.clearRect(0, 0, W, H); }
+  }
+
+  // scene control
+  let token = 0;
+  const wait = (ms, tk) => new Promise((res, rej) => setTimeout(() => (tk === token ? res() : rej(0)), ms));
+  function show(id) {
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+    scenes.forEach(s => {
+      const on = s.id === id;
+      s.classList.toggle("off", !on && s.classList.contains("on"));
+      s.classList.toggle("on", on);
+    });
+  }
+  function cut() {
+    stage.classList.add("cut");
+    scenes.forEach(s => s.classList.remove("on", "off"));
+    requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove("cut")));
+  }
+  function say(text, small) {
+    const el = $("lineText"), sc = $("line");
+    el.textContent = text; el.classList.toggle("small", !!small);
+    sc.classList.remove("on"); void sc.offsetWidth; show("line");
+  }
+  function hit() { if (reduce) return; stage.classList.remove("hit"); void stage.offsetWidth; stage.classList.add("hit"); setTimeout(() => stage.classList.remove("hit"), 600); }
+  function flashGo() { flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go"); }
+  function tension(level) {
+    stage.classList.toggle("tension", level >= 1);
+    stage.classList.toggle("tension2", level >= 2);
+  }
+  function reveal(id) {
+    stopShuffle(); flashGo(); show(id);
+    stage.classList.remove("letterbox"); stage.classList.add("party");
+    setTimeout(() => { hit(); burst(1); }, 240);
+  }
+  function leak() { if (reduce) return; const l = $("leak"); l.classList.remove("go"); void l.offsetWidth; l.classList.add("go"); }
+  // gives each line its own entrance: restart the scene's animations and sweep light across
+  function moment(id, flash) {
+    const sc = $(id); sc.classList.remove("on"); void sc.offsetWidth;
+    if (flash) flashGo(); else leak();
+    show(id);
+  }
+  let shuf = 0;
+  function stopShuffle() { clearTimeout(shuf); shuf = 0; }
+  function loading(who, names, dur, tk) {
+    stopShuffle();
+    $("loadWho").textContent = who;
+    $("loadFuse").style.setProperty("--fuse", dur + "s");
+    const sc = $("load"), el = $("slotText");
+    el.style.setProperty("--sb", "1.4px"); el.textContent = names[(Math.random() * names.length) | 0];
+    sc.classList.remove("on"); void sc.offsetWidth; leak(); show("load");
+    const start = performance.now(); let i = (Math.random() * names.length) | 0;
+    (function step() {
+      if (tk !== token) return;
+      const p = Math.min(1, (performance.now() - start) / 1000 / dur);
+      const gap = 78 - 34 * p;
+      sc.style.setProperty("--hb", (0.75 - .45 * p) + "s");
+      el.style.setProperty("--sb", (1.4 + 1.6 * p).toFixed(2) + "px");
+      el.style.setProperty("--tk", (gap / 1000 * .95).toFixed(3) + "s");
+      i = (i + 1) % names.length; el.textContent = names[i];
+      el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
+      if (p < 1) shuf = setTimeout(step, gap);
+    })();
+  }
+
+  // background footage
+  const vids = {};
+  document.querySelectorAll(".bgv video").forEach(v => (vids[v.dataset.name] = v));
+  const bgv = $("bgv");
+  function look(o, b) { bgv.style.setProperty("--vo", o); bgv.style.setProperty("--vb", b + "px"); }
+  const isLite = () => document.documentElement.classList.contains("lite");
+  // start downloading a video ahead of time so it's ready when needed
+  function warm(name) { const v = vids[name]; if (v && v.preload !== "auto") { v.preload = "auto"; v.load(); } }
+  function bg(name, o, b, opts = {}) {
+    look(o, b);
+    const lite = isLite();
+    Object.entries(vids).forEach(([k, v]) => {
+      const on = k === name;
+      if (on) {
+        warm(k);
+        if (opts.from != null) { try { v.currentTime = opts.from; } catch (e) {} }
+        const p = v.play(); if (p && p.catch) p.catch(() => {});
+      } else if (v.classList.contains("on")) {
+        // TVs can usually only play one video at a time, so stop the old one straight away there
+        if (lite) v.pause(); else setTimeout(() => { if (!v.classList.contains("on")) v.pause(); }, 1300);
+      }
+      v.classList.toggle("on", on);
+    });
+  }
+
+  if (!isLite()) Object.values(vids).forEach(v => (v.preload = "auto"));
+  bg("mix", .42, 1.5);
+
+  // ---------- athlete data ----------
+  const CFG = window.EOD_CONFIG, TEAMS = CFG.teams, SEASON = CFG.season || 2027;
+  const namesOf = d => Object.keys(TEAMS).filter(n => TEAMS[n].discipline === d);
+  const ALL_CHEER = namesOf("cheer"), ALL_DANCE = namesOf("dance");
+  const shuffleList = d => { const l = d === "dance" ? ALL_DANCE : ALL_CHEER; return l.length > 4 ? l : l.concat(l, l); };
+  let P = null;
+  const isDance = t => (TEAMS[t] || {}).discipline === "dance";
+  const isHipHop = t => /hip\s*hop/i.test((TEAMS[t] || {}).level || "");
+  const cheerOf = () => P.teams.filter(t => !isDance(t));
+  // dance reveal order: full-style teams first, then hip hop, then one-style teams (e.g. Jazz only) last
+  const danceRank = t => { if (isHipHop(t)) return 1; const st = ((P && P.styleOf && P.styleOf[t]) || "").toLowerCase(); return st && !(/jazz/.test(st) && /lyrical/.test(st)) ? 2 : 0; };
+  const danceOf = () => P.teams.filter(isDance).map((t, i) => [t, i]).sort((a, b) => danceRank(a[0]) - danceRank(b[0]) || a[1] - b[1]).map(x => x[0]);
+  const ORD = ["", "second", "third", "fourth", "fifth"];
+  function logoNode(team, cls) {
+    const t = TEAMS[team] || {};
+    if (t.logo) { const i = document.createElement("img"); i.src = t.logo; i.alt = team; if (cls) i.className = cls; return i; }
+    const p = document.createElement("p"); p.className = "logo-text" + (cls ? " " + cls : ""); p.textContent = team; return p;
+  }
+  // ---------- team reveal: name build, light rush with smoke brewing, smoke explosion, logo bursts out ----------
+  const LOGO_DELAY = .32;       // seconds after the explosion that the logo punches out
+  const BACK = $("rvBack"), bk = BACK.getContext("2d"), FXC = $("rvFx"), fx = FXC.getContext("2d"), pflash = $("pflash");
+  let fxDpr = 1, FW = 0, FH = 0, fxRaf = 0, lastT = 0, R = null, smoke = null;
+  const logoCache = {};
+  function textLogo(team) {
+    const dance = isDance(team), c = document.createElement("canvas"), g = c.getContext("2d"), fs = 180, txt = team.toUpperCase();
+    const font = `900 ${fs}px Montserrat, "Arial Black", sans-serif`; g.font = font;
+    c.width = Math.ceil(g.measureText(txt).width) + 80; c.height = Math.round(fs * 1.35);
+    g.font = font; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    const gr = g.createLinearGradient(0, c.height * .15, 0, c.height * .85);
+    if (dance) { gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.48, "#D9D4DE"); gr.addColorStop(.52, "#FFFFFF"); gr.addColorStop(1, "#8E8A94"); }
+    else { gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.45, "#FFD6EA"); gr.addColorStop(1, "#FF4FA8"); }
+    g.lineWidth = 16; g.strokeStyle = "#16060F"; g.strokeText(txt, c.width / 2, c.height / 2);
+    g.fillStyle = gr; g.fillText(txt, c.width / 2, c.height / 2);
+    return c.toDataURL();
+  }
+  // loads a logo and finds its brightest chrome spots for the glints
+  function loadLogo(team) {
+    if (logoCache[team]) return logoCache[team].ready;
+    const t = TEAMS[team] || {}, src = t.logo || textLogo(team), im = new Image(), entry = { src, img: im, bright: [] };
+    entry.ready = new Promise(res => {
+      im.onload = () => {
+        const cw = 220, ch = Math.max(1, Math.round(cw * im.naturalHeight / im.naturalWidth)), c = document.createElement("canvas");
+        c.width = cw; c.height = ch; const g = c.getContext("2d"); g.drawImage(im, 0, 0, cw, ch);
+        try {
+          const d = g.getImageData(0, 0, cw, ch).data;
+          for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+            const k = (y * cw + x) * 4;
+            if ((d[k] + d[k + 1] + d[k + 2]) / 3 > 215 && d[k + 3] > 230) entry.bright.push({ u: x / cw, v: y / ch });
+          }
+        } catch (e) { console.error(e); }
+        res(entry);
+      };
+      im.onerror = () => res(entry);
+    });
+    entry.img.src = src;
+    logoCache[team] = entry;
+    return entry.ready;
+  }
+  function fxSize() {
+    fxDpr = isLite() ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    for (const c of [BACK, FXC]) { c.width = Math.round(c.clientWidth * fxDpr); c.height = Math.round(c.clientHeight * fxDpr); }
+    FW = BACK.width; FH = BACK.height;
+  }
+  window.addEventListener("resize", fxSize); fxSize();
+  function measure(el) {
+    const a = el.getBoundingClientRect(), b = FXC.getBoundingClientRect();
+    return { x: (a.left - b.left) * fxDpr, y: (a.top - b.top) * fxDpr, w: a.width * fxDpr, h: a.height * fxDpr };
+  }
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const rv = $("rv");
+
+  // smoke sprites: wispy noise inside a soft round falloff, made once per colour set
+  function makeNoise(seed) {
+    const N = 64, grid = new Float32Array(N * N); let s = seed * 9301 + 49297;
+    for (let i = 0; i < N * N; i++) { s = (s * 9301 + 49297) % 233280; grid[i] = s / 233280; }
+    const sm = t => t * t * (3 - 2 * t);
+    return (x, y) => {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi);
+      const a = grid[((yi & 63) * N) + (xi & 63)], b = grid[((yi & 63) * N) + ((xi + 1) & 63)], c = grid[(((yi + 1) & 63) * N) + (xi & 63)], d = grid[(((yi + 1) & 63) * N) + ((xi + 1) & 63)];
+      return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf;
+    };
+  }
+  function makeSmoke(seed, tint) {
+    const Z = 160, c = document.createElement("canvas"); c.width = c.height = Z;
+    const x = c.getContext("2d"), im = x.createImageData(Z, Z), n = makeNoise(seed), d = im.data;
+    for (let j = 0; j < Z; j++) for (let i = 0; i < Z; i++) {
+      const u = i / Z * 2 - 1, v = j / Z * 2 - 1, r = Math.sqrt(u * u + v * v);
+      if (r >= 1) continue;
+      let f = 0, amp = .5, fr = 3;
+      for (let o = 0; o < 5; o++) { f += amp * n(i / Z * fr * 4 + seed * 7, j / Z * fr * 4 + seed * 3); amp *= .5; fr *= 2.1; }
+      const fall = Math.pow(1 - r, 1.4), a = Math.min(1, Math.max(0, Math.min(1, (f - .32) * 2.6)) * fall * 1.6);
+      const k = (j * Z + i) * 4, hot = Math.min(1, fall * 1.3 * f);
+      d[k] = tint[0] + (255 - tint[0]) * hot * .45; d[k + 1] = tint[1] + (255 - tint[1]) * hot * .28; d[k + 2] = tint[2] + (255 - tint[2]) * hot * .38; d[k + 3] = a * 255;
+    }
+    x.putImageData(im, 0, 0); return c;
+  }
+  const TINTS = {
+    cheer: [[255, 60, 160], [230, 40, 140], [255, 120, 190], [255, 170, 215], [190, 30, 120]],
+    dance: [[170, 162, 184], [140, 132, 156], [196, 188, 208], [120, 112, 136], [184, 170, 194]]
+  };
+  const SPR = {};
+  const sprites = kind => SPR[kind] || (SPR[kind] = Array.from({ length: 8 }, (_, i) => makeSmoke(i + 1, TINTS[kind][i % 5])));
+  const pickSpr = kind => { const a = sprites(kind); return a[(Math.random() * a.length) | 0]; };
+  const dustCol = kind => kind === "dance" ? (Math.random() < .6 ? "210,205,220" : "255,255,255") : (Math.random() < .6 ? "255,120,190" : "255,235,245");
+  const smokeGain = kind => kind === "dance" ? .55 : 1;
+
+  function pflashGo(soft) { pflash.classList.toggle("soft", !!soft); pflash.classList.remove("go"); void pflash.offsetWidth; pflash.classList.add("go"); }
+  function kick() { if (!fxRaf) { lastT = performance.now(); fxRaf = requestAnimationFrame(fxFrame); } }
+  function fadeSmoke(dur) { if (smoke && !smoke.fade) smoke.fade = { at: S.pos(), dur }; }
+  function fxKill() {
+    R = null; smoke = null;
+    bk.clearRect(0, 0, BACK.width, BACK.height); fx.clearRect(0, 0, FXC.width, FXC.height);
+  }
+  function centre() {
+    if (R && R.el) { const r = measure(R.el); if (r.h > 4) { R.rect = r; R.cx = r.x + r.w / 2; R.cy = r.y + r.h / 2; } }
+    return R && R.cx != null ? [R.cx, R.cy] : [FW / 2, FH / 2];
+  }
+
+  // the explosion: brewing smoke bursts, billows out, then settles into a bed of smoke behind the logo
+  function boom(now) {
+    const lite = isLite(), m = Math.min(FW, FH), Rr = Math.hypot(FW, FH) / 2, [cx, cy] = centre(), kind = R.kind, g = smokeGain(kind);
+    const mk = (x0, y0, a, o) => ({ x0, y0, a, v: rnd(.45, 1.5) * Rr, k: rnd(1.1, 2), s0: rnd(.16, .3) * m, grow: rnd(2.2, 3.6), rot: rnd(0, 6.283), spin: rnd(-.6, .6),
+      life: rnd(2.4, 3.8), spr: pickSpr(kind), peak: rnd(.22, .36) * g, keep: rnd(.18, .32) * g, ph: rnd(0, 6.283), drift: rnd(.004, .015) * Rr, ...o });
+    const puffs = R.brew.map(b => { const [x, y] = brewPos(b, 1, now); return mk(x, y, Math.atan2(y - cy, x - cx), {}); });
+    for (let i = 0; i < (lite ? 16 : 46); i++) puffs.push(mk(cx, cy, rnd(0, 6.283), {}));
+    for (let i = 0; i < (lite ? 6 : 14); i++) puffs.push(mk(cx, cy, rnd(0, 6.283), { v: rnd(.12, .3) * Rr, k: rnd(1.5, 2.5), s0: rnd(.3, .45) * m, grow: rnd(1.6, 2.2), keep: rnd(.2, .32) * g }));
+    for (let i = 0; i < (lite ? 10 : 30); i++) puffs.push(mk(cx, cy, rnd(0, 6.283), { front: true, delay: LOGO_DELAY, v: rnd(1.6, 2.8) * Rr, k: rnd(3, 4.5), s0: rnd(.22, .36) * m, life: rnd(.5, .8), peak: rnd(.35, .5) * g, keep: 0 }));
+    smoke = {
+      kind, born: now, cx, cy, puffs,
+      dust: Array.from({ length: lite ? 140 : 520 }, () => ({ a: rnd(0, 6.283), v: rnd(.25, 1.25) * Rr, k: rnd(1.4, 2.6), life: rnd(1.8, 3.6), s: rnd(.8, 2.6) * fxDpr, tw: rnd(0, 6.283), c: dustCol(kind) })),
+      motes: Array.from({ length: lite ? 40 : 150 }, () => ({ x: rnd(0, FW), y: rnd(0, FH), vy: -rnd(4, 18) * fxDpr, sway: rnd(6, 24) * fxDpr, ph: rnd(0, 6.283), s: rnd(1.2, 4.5) * fxDpr, tw: rnd(.6, 1.8), c: dustCol(kind) }))
+    };
+  }
+  function drawSmoke(now, dt) {
+    const s = smoke, t = now - s.born, m = Math.min(FW, FH), cx = s.cx, cy = s.cy;
+    let fm = 1;
+    if (s.fade) { fm = 1 - (now - s.fade.at) / s.fade.dur; if (fm <= 0) { smoke = null; return; } }
+    if (t < .35) {
+      bk.globalCompositeOperation = "lighter";
+      const k = t / .35, rr = m * (.18 + .55 * k), cg = bk.createRadialGradient(cx, cy, 0, cx, cy, rr);
+      const c1 = s.kind === "dance" ? "220,214,230" : "255,110,190", c2 = s.kind === "dance" ? "170,162,184" : "230,40,140";
+      cg.addColorStop(0, `rgba(${c1},${.3 * (1 - k)})`); cg.addColorStop(.45, `rgba(${c2},${.25 * (1 - k)})`); cg.addColorStop(1, `rgba(${c2},0)`);
+      bk.globalAlpha = 1; bk.fillStyle = cg; bk.beginPath(); bk.arc(cx, cy, rr, 0, 6.283); bk.fill();
+    }
+    for (const p of s.puffs) {
+      const tp = t - (p.delay || 0);
+      if (tp < 0 || (p.front && tp > p.life)) continue;
+      const c = p.front ? fx : bk;
+      c.globalCompositeOperation = p.front ? "source-over" : "lighter";
+      const dist = p.v * (1 - Math.exp(-p.k * tp)) / p.k + p.drift * tp;
+      const x = p.x0 + Math.cos(p.a) * dist + Math.sin(tp * .25 + p.ph) * m * .02, y = p.y0 + Math.sin(p.a) * dist * .8 + Math.cos(tp * .2 + p.ph) * m * .015;
+      const q = Math.min(1, tp / p.life), size = p.s0 * (1 + (p.grow - 1) * (1 - Math.pow(1 - q, 2))) * (1 + .05 * Math.sin(tp * .4 + p.ph));
+      const settle = p.keep * (.8 + .2 * Math.sin(tp * .6 + p.ph));
+      const a = (p.front ? Math.min(1, tp / .05) : Math.min(1, Math.pow(tp / .3, 1.5))) * (settle + (p.peak - settle) * Math.pow(1 - q, 1.5)) * fm;
+      if (a <= .003) continue;
+      c.globalAlpha = a; c.save(); c.translate(x, y); c.rotate(p.rot + p.spin * (1 - Math.exp(-tp)) + tp * .04); c.drawImage(p.spr, -size / 2, -size / 2, size, size); c.restore();
+    }
+    fx.globalAlpha = 1; fx.globalCompositeOperation = "source-over";
+    bk.globalCompositeOperation = "lighter";
+    for (const d of s.dust) {
+      if (t > d.life) continue;
+      const dist = d.v * (1 - Math.exp(-d.k * t)) / d.k, q = t / d.life;
+      bk.globalAlpha = Math.pow(1 - q, 1.3) * (.6 + .4 * Math.sin(t * 9 + d.tw)) * fm; bk.fillStyle = `rgb(${d.c})`;
+      bk.beginPath(); bk.arc(cx + Math.cos(d.a) * dist, cy + Math.sin(d.a) * dist * .8 - t * t * 6 * fxDpr, d.s, 0, 6.283); bk.fill();
+    }
+    const fin = clamp01((t - .4) / 1.2) * fm;
+    if (fin > 0) for (const o of s.motes) {
+      o.y += o.vy * dt; if (o.y < -10) { o.y = FH + 10; o.x = rnd(0, FW); }
+      const x = o.x + Math.sin(t * .8 + o.ph) * o.sway, a = fin * (.25 + .55 * (.5 + .5 * Math.sin(t * o.tw * 3 + o.ph)));
+      const rg = bk.createRadialGradient(x, o.y, 0, x, o.y, o.s * 3); rg.addColorStop(0, `rgba(${o.c},${a})`); rg.addColorStop(1, `rgba(${o.c},0)`);
+      bk.globalAlpha = 1; bk.fillStyle = rg; bk.beginPath(); bk.arc(x, o.y, o.s * 3, 0, 6.283); bk.fill();
+    }
+    bk.globalAlpha = 1; bk.globalCompositeOperation = "source-over";
+  }
+
+  // the build-up: light streaks rushing out of the centre while a knot of smoke churns there
+  const brewStart = r => r.suck - .35;
+  function brewPos(b, p, now) {
+    const m = Math.min(FW, FH), [cx, cy] = [R.cx != null ? R.cx : FW / 2, R.cy != null ? R.cy : FH / 2];
+    const pinch = clamp01((now - (R.land - .16)) / .16), rad = m * (.025 + .17 * Math.pow(p, 1.3)) * b.r * (1 - .45 * pinch);
+    return [cx + Math.cos(b.a) * rad, cy + Math.sin(b.a) * rad * .85, m * (.09 + .3 * p) * b.s * (1 + .08 * Math.sin(performance.now() / 90 + b.ph)) * (1 - .25 * pinch)];
+  }
+  function spawnStreak(kind) {
+    const c = kind === "dance" ? (Math.random() < .5 ? [255, 255, 255] : [190, 184, 200]) : (Math.random() < .55 ? [255, 79, 168] : (Math.random() < .5 ? [255, 255, 255] : [255, 170, 215]));
+    return { a: rnd(0, 6.283), d: rnd(0, .05), v: rnd(.6, 1.5), w: rnd(1, 3.2), c, boost: 1 };
+  }
+  function drawRush(now, dt) {
+    const r = R, lite = isLite(), [cx, cy] = centre(), Rr = Math.hypot(FW, FH) / 2, m = Math.min(FW, FH), f60 = dt * 60;
+    // streaks
+    let speed = 0, alpha = 1;
+    if (!r.boomed && now >= r.suck) {
+      const p = clamp01((now - r.suck) / (r.land - r.suck)); speed = .004 + .06 * p * p * p;
+      while (r.streaks.length < (lite ? 70 + p * 110 : 160 + p * 260)) r.streaks.push(spawnStreak(r.kind));
+    }
+    if (r.boomed) { const k = (now - r.land) / .9; speed = .05 * Math.max(0, 1 - k); alpha = Math.max(0, 1 - k); if (alpha <= 0) r.streaks = []; }
+    if (r.streaks.length && alpha > 0) {
+      bk.lineCap = "round"; bk.globalAlpha = 1; bk.globalCompositeOperation = "source-over";
+      for (const s of r.streaks) {
+        s.d += speed * s.v * (r.boomed ? s.boost : 1) * f60;
+        if (s.d > 1.15) { if (!r.boomed) Object.assign(s, spawnStreak(r.kind)); else continue; }
+        const len = Math.min(.5, .02 + speed * 7 * s.v), r1 = s.d * Rr, r2 = (s.d + len) * Rr;
+        const x1 = cx + Math.cos(s.a) * r1, y1 = cy + Math.sin(s.a) * r1, x2 = cx + Math.cos(s.a) * r2, y2 = cy + Math.sin(s.a) * r2;
+        const grd = bk.createLinearGradient(x1, y1, x2, y2);
+        grd.addColorStop(0, `rgba(${s.c},0)`); grd.addColorStop(1, `rgba(${s.c},${Math.min(1, .25 + s.d) * alpha})`);
+        bk.strokeStyle = grd; bk.lineWidth = s.w * fxDpr * (.6 + s.d * 1.6);
+        bk.beginPath(); bk.moveTo(x1, y1); bk.lineTo(x2, y2); bk.stroke();
+      }
+    }
+    // brewing smoke knot and sparks spiralling into it
+    if (r.boomed) return;
+    const p = clamp01((now - brewStart(r)) / (r.land - brewStart(r))); if (p <= 0) return;
+    for (const b of r.brew) {
+      b.a += b.w * dt * (.5 + 5 * p * p); b.rot += b.spin * dt * (1 + 2 * p);
+      const [x, y, sz] = brewPos(b, p, now);
+      bk.globalCompositeOperation = b.hot ? "lighter" : "source-over";
+      bk.globalAlpha = (b.hot ? .1 : .55) * smokeGain(r.kind) * Math.min(1, p * 2.2) * (.75 + .25 * Math.sin(performance.now() / 70 + b.ph));
+      bk.save(); bk.translate(x, y); bk.rotate(b.rot); bk.drawImage(b.spr, -sz / 2, -sz / 2, sz, sz); bk.restore();
+    }
+    while (r.sparks.length < (lite ? 20 + 50 * p : 40 + 160 * p)) r.sparks.push({ a: rnd(0, 6.283), r: rnd(.35, .7), v: rnd(.4, 1), s: rnd(.8, 2.2) * fxDpr, c: dustCol(r.kind) });
+    bk.globalCompositeOperation = "lighter";
+    r.sparks = r.sparks.filter(s => {
+      s.r -= dt * s.v * (.15 + 1.1 * p); s.a += dt * (1.2 + 4 * p) / Math.max(.15, s.r * 3);
+      if (s.r < .03) return false;
+      bk.globalAlpha = Math.min(1, (.7 - s.r) * 3) * (.4 + .6 * p); bk.fillStyle = `rgb(${s.c})`;
+      bk.beginPath(); bk.arc(cx + Math.cos(s.a) * s.r * m, cy + Math.sin(s.a) * s.r * m * .85, s.s, 0, 6.283); bk.fill(); return true;
+    });
+    bk.globalAlpha = 1; bk.globalCompositeOperation = "source-over";
+  }
+  // living chrome on the landed logo: a sheen gliding across it and little star glints
+  function drawShine(now) {
+    const r = R; if (!r.rect || !rv.classList.contains("on")) return;
+    const Rc = r.rect, L = r.logo, t = now - r.landT;
+    const sp = ((t + 2.2) % 3.2) / .95;
+    if (sp < 1 && L.img.complete && Rc.w > 4) {
+      const o = r.oc, og = r.og; o.width = Math.ceil(Rc.w); o.height = Math.ceil(Rc.h);
+      og.clearRect(0, 0, o.width, o.height); og.globalCompositeOperation = "source-over"; og.drawImage(L.img, 0, 0, o.width, o.height);
+      og.globalCompositeOperation = "source-in";
+      const e = sp < .5 ? 4 * sp * sp * sp : 1 - Math.pow(-2 * sp + 2, 3) / 2, bx = -o.width * .4 + o.width * 1.8 * e;
+      const gr = og.createLinearGradient(bx - o.width * .16, 0, bx + o.width * .16, o.height * .35);
+      gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(255,255,255,.42)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      og.fillStyle = gr; og.fillRect(0, 0, o.width, o.height);
+      fx.globalAlpha = 1; fx.drawImage(o, Rc.x, Rc.y);
+    }
+    if (L.bright.length && r.glints.length < (isLite() ? 3 : 5) && Math.random() < .07) {
+      const b = L.bright[(Math.random() * L.bright.length) | 0];
+      r.glints.push({ u: b.u, v: b.v, t0: t, life: .55 + Math.random() * .35, size: (12 + Math.random() * 14) * fxDpr * Math.max(.7, Rc.w / (700 * fxDpr)), rot: (Math.random() - .5) * .5 });
+    }
+    r.glints = r.glints.filter(gl => {
+      const k = (t - gl.t0) / gl.life; if (k >= 1 || k < 0) return false;
+      const a = Math.sin(k * Math.PI), rr = gl.size * (.4 + .6 * a), x = Rc.x + gl.u * Rc.w, y = Rc.y + gl.v * Rc.h;
+      fx.save(); fx.translate(x, y); fx.rotate(gl.rot);
+      const rg = fx.createRadialGradient(0, 0, 0, 0, 0, rr * .45); rg.addColorStop(0, `rgba(255,255,255,${a})`); rg.addColorStop(1, "rgba(255,200,230,0)");
+      fx.globalAlpha = 1; fx.fillStyle = rg; fx.beginPath(); fx.arc(0, 0, rr * .45, 0, 6.283); fx.fill();
+      fx.globalAlpha = a; fx.fillStyle = "#FFFFFF";
+      fx.beginPath(); fx.moveTo(0, -rr); fx.quadraticCurveTo(0, 0, rr * .9, 0); fx.quadraticCurveTo(0, 0, 0, rr); fx.quadraticCurveTo(0, 0, -rr * .9, 0); fx.quadraticCurveTo(0, 0, 0, -rr); fx.fill();
+      fx.globalAlpha = a * .5; fx.fillRect(-rr * 1.7, -.6 * fxDpr, rr * 3.4, 1.2 * fxDpr);
+      fx.restore(); return true;
+    });
+    fx.globalAlpha = 1;
+  }
+  function fxFrame() {
+    fxRaf = 0;
+    const pn = performance.now(), dt = Math.min(.05, (pn - lastT) / 1000); lastT = pn;
+    if (FW !== Math.round(BACK.clientWidth * fxDpr)) fxSize();
+    bk.clearRect(0, 0, FW, FH); fx.clearRect(0, 0, FXC.width, FXC.height);
+    if (!R && !smoke) return;
+    const now = S.pos();
+    try {
+      if (R) {
+        if (!R.boomed && now >= R.land) {
+          R.boomed = true; boom(now);
+          R.streaks.forEach(s => (s.boost = rnd(3, 6)));
+          stage.classList.remove("letterbox"); stage.classList.add("party");
+          S.tone(1, 20000, .02); pflashGo(); hit();
+        }
+        if (R.boomed && !R.logoed && now >= R.land + LOGO_DELAY) {
+          R.logoed = true; R.el.classList.add("burst"); hit();
+        }
+        if (R.logoed && !R.landed && now >= R.land + LOGO_DELAY + .6) { R.landed = true; R.landT = now; rv.classList.add("landed"); }
+        if (R.landed && !R.floating && now >= R.land + LOGO_DELAY + .9) { R.floating = true; R.el.classList.remove("burst"); R.el.classList.add("float"); }
+      }
+      if (smoke) drawSmoke(now, dt);
+      if (R) { if (!R.floating) centre(); drawRush(now, dt); if (R.landed) { if (R.floating) R.rect = measure(R.el); drawShine(now); } }
+    } catch (e) { console.error(e); }
+    fxRaf = requestAnimationFrame(fxFrame);
+  }
+
+  const cue = (sec, fn, tk) => at(sec, tk).then(fn, () => {});
+  // one full reveal, all on the song clock: name build from `start`, rush from `suck`, explosion at `land`
+  function teamReveal(team, i, kind, start, suck, land, tk) {
+    stopShuffle(); fadeSmoke(.5);
+    stage.classList.remove("party"); stage.classList.add("letterbox");
+    loadLogo(team);
+    const entry = logoCache[team], lite = isLite();
+    // logo scene, prepared now and shown once the words are sucked away
+    $("rvMini").textContent = `Congratulations, ${P.firstName}`;
+    $("rvName").textContent = team;
+    $("rvDiv").textContent = kind === "dance" ? "" : divisionOf(team);
+    $("rvStyle").textContent = styleOf(team);
+    const w = $("rvLogo"), rays = document.createElement("div"), ri = document.createElement("i"), im = document.createElement("img");
+    rays.className = "rays"; rays.setAttribute("aria-hidden", "true"); rays.append(ri);
+    im.className = "rv-img"; im.alt = team; im.src = entry.src;
+    w.style.setProperty("--beat2", kind === "dance" ? ".984s" : ".743s");
+    w.replaceChildren(rays, im);
+    w.classList.toggle("tall", !!(TEAMS[team] || {}).tall);
+    rv.classList.remove("landed");
+    const oc = document.createElement("canvas");
+    R = { team, kind, suck, land, el: im, logo: entry, streaks: [], sparks: [], glints: [], oc, og: oc.getContext("2d"), cx: null, cy: null,
+      brew: Array.from({ length: lite ? 16 : 44 }, () => ({ a: rnd(0, 6.283), r: Math.pow(Math.random(), .7), w: rnd(.8, 1.6) * (Math.random() < .8 ? 1 : -1), s: rnd(.55, 1.1), rot: rnd(0, 6.283), spin: rnd(-1.5, 1.5), ph: rnd(0, 6.283), spr: pickSpr(kind), hot: Math.random() < .25 })) };
+    kick();
+
+    // the words
+    const nm = String(P.firstName || "").trim(), b = $("nbIn"), nameEl = $("nbName"), line = $("nbLine");
+    const sc = Math.min(1, 6 / Math.max(1, nm.length + 1));
+    nameEl.textContent = nm ? nm + "," : ""; nameEl.className = "nb-name";
+    nameEl.style.setProperty("--nf", `min(${(26 * sc).toFixed(1)}vw, ${(40 * sc).toFixed(1)}vh)`);
+    // dance: hip hop teams are announced as "your hip hop team", other dance teams count up (second, third...)
+    const hh = kind === "dance" && isHipHop(team);
+    const dn = kind === "dance" ? danceOf().slice(0, danceOf().indexOf(team)).filter(t => !isHipHop(t)).length : i;
+    const words = kind === "dance"
+      ? (i ? ["And", "your"] : ["Your"]).concat(hh ? (danceOf().slice(0, danceOf().indexOf(team)).some(isHipHop) ? ["second", "hip", "hop"] : ["hip", "hop"]) : dn ? [ORD[dn] || "next", "dance"] : ["dance"], ["team", "is"])
+      : i === 0 ? ["Your", String(SEASON), "team", "is"] : ["Your", ORD[i] || "next", "team", "is"];
+    line.classList.toggle("long", words.length > 4);
+    line.classList.toggle("xlong", words.join(" ").length > 24);
+    line.replaceChildren(...words.flatMap((t, k) => { const s = document.createElement("span"); s.textContent = t; return k ? [" ", s] : [s]; }));
+    // on phones, long lines break after "And your" so they read in two even lines
+    if (words[0] === "And") { const br = document.createElement("i"); br.className = "nb-br"; line.insertBefore(br, line.querySelectorAll("span")[2]); }
+    const dots = [...document.querySelectorAll("#nbIn .nb-dots i")];
+    dots.forEach(d => (d.className = ""));
+    b.className = "nb"; b.style.setProperty("--push", Math.max(.5, suck - start) + "s");
+    const scn = $("nb"); scn.classList.remove("on"); void scn.offsetWidth; show("nb");
+    const span = suck - start, wEls = [...line.querySelectorAll("span")];
+    nameEl.classList.add("slam");
+    cue(start + .3, () => { pflashGo(true); hit(); }, tk);
+    cue(start + .4, () => b.classList.add("push"), tk);
+    wEls.forEach((s, k) => cue(start + span * (.16 + .2 * k / Math.max(1, wEls.length - 1)), () => s.classList.add("slam"), tk));
+    dots.forEach((d, k) => cue(start + span * (.46 + .44 * k / (dots.length - 1)), () => d.classList.add("pop"), tk));
+    cue(start + span * .7, () => b.classList.add("tremble", "glitch"), tk);
+    cue(suck, () => { b.classList.remove("tremble"); b.classList.add("suck"); }, tk);
+    cue(suck + .32, () => { if (R && R.el === im) show("rv"); }, tk);
+  }
+
+  const loadText = (i, d) => i === 0
+    ? `${P.firstName}, your ${d === "dance" ? "dance" : SEASON} team is`
+    : `And your ${ORD[i] || "next"} ${d === "dance" ? "dance " : ""}team is`;
+  function showAll(list) {
+    const box = $("allLogos"); box.replaceChildren();
+    box.style.setProperty("--w", list.length === 1 ? "72%" : list.length === 2 ? "46%" : "31%");
+    box.style.setProperty("--pw", list.length === 1 ? "78%" : list.length === 2 ? "62%" : "46%");
+    list.forEach((t, k) => {
+      if (k && list.length === 2) { const a = document.createElement("span"); a.className = "amp"; a.setAttribute("aria-hidden", "true"); a.textContent = "&"; box.append(a); }
+      const it = document.createElement("div"); it.className = "al";
+      const lg = logoNode(t); lg.style.animationDelay = (k * .3) + "s";
+      const dv = document.createElement("p"); dv.className = "al-div"; dv.textContent = divisionOf(t);
+      it.append(lg, dv); box.append(it);
+    });
+    const txt = $("allText"); txt.replaceChildren("Welcome to ");
+    list.forEach((t, k) => {
+      if (k) txt.append(k === list.length - 1 ? " and " : ", ");
+      const b = document.createElement("b"); b.textContent = t; txt.append(b);
+    });
+    const next = danceOf().length;
+    $("toNext").textContent = "See my placements";
+    $("toNext").onclick = () => summary();
+    show("all");
+    danceCue(next);
+  }
+  // "Up next": the silver button slams in, then a countdown runs round its edge and starts the dance reveal on its own
+  const DANCE_COUNT = 8;
+  let cueTimers = [], cueRaf = 0;
+  (() => {
+    const box = $("dBurst");
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2 + Math.random() * .3, d = 90 + Math.random() * 110, s = document.createElement("i");
+      s.style.setProperty("--x", Math.cos(a) * d * 1.6 + "px"); s.style.setProperty("--y", Math.sin(a) * d * .7 + "px"); box.append(s);
+    }
+  })();
+  function stopCue() { cueTimers.forEach(clearTimeout); cueTimers = []; cancelAnimationFrame(cueRaf); cueRaf = 0; }
+  function danceCue(n) {
+    stopCue();
+    const nx = $("allNext"), edge = $("dEdge"), tk = token;
+    nx.className = "next" + (n ? " dnext" : "");
+    edge.style.setProperty("--deg", "0deg"); $("dSec").textContent = DANCE_COUNT;
+    $("toDanceText").textContent = n > 1 ? "Reveal my dance teams" : "Reveal my dance team";
+    if (!n) return;
+    const go = () => { stopCue(); if (tk === token && $("all").classList.contains("on")) playDance(); };
+    $("toDance").onclick = go;
+    const later = (ms, fn) => cueTimers.push(setTimeout(() => { if (tk === token) fn(); }, ms));
+    later(1700, () => nx.classList.add("teaser"));
+    later(2300, () => nx.classList.add("slam"));
+    later(3300, () => {
+      nx.classList.add("counting");
+      const t0 = performance.now();
+      (function tick(now) {
+        if (tk !== token || !$("all").classList.contains("on")) return stopCue();
+        const p = Math.min(1, (now - t0) / (DANCE_COUNT * 1000));
+        edge.style.setProperty("--deg", (p * 360).toFixed(1) + "deg");
+        $("dSec").textContent = Math.max(1, Math.ceil(DANCE_COUNT * (1 - p)));
+        if (p < 1) cueRaf = requestAnimationFrame(tick); else go();
+      })(t0);
+    });
+  }
+
+  // ---------- the pink reveal ----------
+  // No date until staff set one. With no date, reveals stay locked and the page says the countdown will begin soon.
+  const SET = { releaseAt: null, confirmBy: "", enrolUrl: "", enrolBy: "", enrolByNew: "", infoUrl: "", keyDates: "", training: {}, division: {} };
+  // EOD is the built-in staff demo. Every other code is looked up in Firestore.
+  const DEMO = {
+    EOD: { demo: true, firstName: "Mia", lastName: "Thompson", teams: ["Pink Assassins", "Tiny Diamonds", "Open Premier", "Pink Ladies", "Youth Premier"], styles: ["", "", "Jazz & Lyrical", "", "Lyrical"], status: "pending", secondOk: true }
+  };
+  const dbReady = new Promise(res => {
+    if (window.EODdb) return res(window.EODdb);
+    window.addEventListener("eoddb", () => res(window.EODdb), { once: true });
+  });
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+  const fmtDay = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" });
+  const fmtTime = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", hour: "numeric", minute: "2-digit" });
+  const releaseLabel = () => SET.releaseAt ? `${fmtDay.format(SET.releaseAt)} · ${fmtTime.format(SET.releaseAt).replace(" ", "")}` : "soon";
+  const live = () => !!SET.releaseAt && Date.now() >= SET.releaseAt.getTime();
+  const lockedMsg = () => SET.releaseAt ? `Reveals open ${releaseLabel()}. See you then!` : "Reveals are locked until the countdown begins. Keep your card safe!";
+  const pad = n => String(n).padStart(2, "0");
+  function countdown() {
+    const none = !SET.releaseAt;
+    document.querySelector(".count").hidden = none; $("soon").hidden = !none;
+    if (none) { $("gateDate").innerHTML = "&nbsp;"; return; }
+    let s = Math.max(0, Math.floor((SET.releaseAt - Date.now()) / 1000));
+    const d = Math.floor(s / 86400); s -= d * 86400;
+    const h = Math.floor(s / 3600); s -= h * 3600;
+    const m = Math.floor(s / 60); s -= m * 60;
+    $("cd-d").textContent = pad(d); $("cd-h").textContent = pad(h); $("cd-m").textContent = pad(m); $("cd-s").textContent = pad(s);
+    $("gateDate").textContent = live() ? "Reveals are open now" : releaseLabel();
+  }
+  countdown(); setInterval(countdown, 1000);
+  withTimeout(dbReady, 8000).then(d => d.settings()).then(s => { if (s) Object.assign(SET, s); if (P) buildSummary(); }).catch(() => {});
+  // The countdown time stays hidden in the database until the countdown start time.
+  // Until then, check once a minute, but only while the page is on screen, so phones left open in a bag don't use up the free database allowance.
+  let cdTimer = null, cdBusy = false;
+  async function checkCountdown() {
+    clearTimeout(cdTimer); cdTimer = null;
+    if (SET.releaseAt || cdBusy) return;
+    if (document.visibilityState === "hidden") return;
+    cdBusy = true;
+    try {
+      const d = await withTimeout(dbReady, 8000), c = await withTimeout(d.countdown(), 10000);
+      SET.releaseAt = c ? c.releaseAt : null; countdown();
+    } catch (e) {}
+    cdBusy = false;
+    if (!SET.releaseAt) cdTimer = setTimeout(checkCountdown, 60000);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !SET.releaseAt && !cdTimer) checkCountdown(); });
+  checkCountdown();
+
+  // ---------- athlete code ----------
+  function normCode(v) {
+    const s = v.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (s.length === 12 && s.startsWith("PINK")) return `PINK-${s.slice(4, 8)}-${s.slice(8)}`;
+    return s;
+  }
+  const preset = new URLSearchParams(location.search).get("code");
+  let goAccept = new URLSearchParams(location.search).get("go") === "accept";
+  if (preset) $("athleteCode").value = normCode(preset);
+  // a link with ?code= (from a staff reminder) opens straight to that athlete once the reveal time has loaded
+  if (preset) { let tries = 0; const auto = setInterval(() => { tries++; if (SET.releaseAt || tries > 40) { clearInterval(auto); if (SET.releaseAt) $("codeForm").requestSubmit(); } }, 300); }
+
+  function codeError(text) {
+    const msg = $("codeMsg"), form = $("codeForm");
+    msg.textContent = text; msg.classList.add("err");
+    form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
+  }
+  $("codeForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const code = normCode($("athleteCode").value.trim()), msg = $("codeMsg"), btn = $("enter");
+    if (!code) return codeError("Enter the code from your athlete card.");
+    // count code entries in GoatCounter: a total, plus one tally per code so the staff site can show who has tried
+    if (!DEMO[code]) try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "code-entered", title: "Code entered", event: true }); window.goatcounter.count({ path: "code-" + code, title: "Code " + code, event: true }); } catch (_) {}
+        if (!DEMO[code] && !live()) return codeError(lockedMsg());
+    btn.disabled = true; msg.classList.remove("err"); msg.textContent = "Checking your code…";
+    let p = null;
+    try {
+      if (DEMO[code]) p = { code, ...DEMO[code] };
+      else { const d = await withTimeout(dbReady, 8000); p = await withTimeout(d.lookup(code), 10000); }
+    }
+    catch (err) { btn.disabled = false; return codeError("We couldn't connect. Check your internet and try again."); }
+    btn.disabled = false;
+    if (p && p.locked) return codeError(lockedMsg());
+    if (!p) return codeError("That code doesn't match an athlete. Check your card and try again.");
+    if (!Array.isArray(p.teams) || !p.teams.length) return codeError("Your placement isn't ready yet. Please contact the gym.");
+    P = p; HB.kids = null; HB.done = {};
+    const st = Array.isArray(P.styles) ? P.styles : [];
+    P.styleOf = {};
+    P.teams = P.teams.map((t, i) => { const n = window.EOD_TEAM ? window.EOD_TEAM(t) : t; if (st[i]) P.styleOf[n] = String(st[i]); return n; });
+    msg.textContent = "Code accepted.";
+    $("athleteCode").blur();
+    $("startName").textContent = `${P.firstName || ""} ${P.lastName || ""}`.trim();
+    const back = P.status === "accepted" || P.status === "chat";
+    $("startSub").textContent = back ? "Welcome back. Watch your reveal again or go straight to your placements." : "Your placement is ready.";
+    $("toSummary").hidden = !back;
+    if (!P.demo && !P.openedAt) dbReady.then(d => d.opened(P.code));
+    buildSummary();
+    flashGo(); show("start"); bg("opening", .38, 3);
+    P.teams.forEach(loadLogo);
+    S.prefetch(cheerOf().length ? "cheer" : "dance");
+    if (goAccept) { goAccept = false; summary(); }
+    if (cheerOf().length) warm("reel");
+    setTimeout(() => { warm("celebrate"); if (danceOf().length) { warm("dance"); S.prefetch("dance"); } }, 4000);
+  });
+
+  // ---------- dialogs ----------
+  const openDlg = id => { $(id).hidden = false; const f = $(id).querySelector("input"); if (f) setTimeout(() => f.focus(), 50); };
+  const closeDlg = id => { $(id).hidden = true; };
+  document.querySelectorAll(".dlg").forEach(d => {
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) closeDlg(d.id); });
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".dlg").forEach(d => { d.hidden = true; }); });
+
+  // ---------- season hub: timetable, extra classes, private lessons ----------
+  const TT = window.EOD_TIMETABLE || {};
+  const nrm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const HB = { kids: null, done: {}, who: 0 };
+  function normPl(p) {
+    const st = Array.isArray(p.styles) ? p.styles : [], so = {};
+    const teams = (p.teams || []).map((t, i) => { const n = window.EOD_TEAM ? window.EOD_TEAM(t) : t; if (st[i]) so[n] = String(st[i]); return n; });
+    return { code: p.code, first: p.firstName || "", last: p.lastName || "", teams, styleOf: so };
+  }
+  const kidName = k => `${k.first} ${k.last}`.trim();
+  async function loadKids() {
+    if (HB.kids) return HB.kids;
+    const me = { code: P.code, first: P.firstName || "", last: P.lastName || "", teams: P.teams.slice(), styleOf: P.styleOf || {} };
+    HB.kids = [me];
+    if (P.demo) HB.kids.push({ code: "EOD-SIB", first: "Ella", last: P.lastName || "", teams: ["Lil Leopards", "Mini Novice", "Lil Diamond Krew"], styleOf: { "Mini Novice": "Jazz & Lyrical" }, demo: true });
+    else if (Array.isArray(P.sibs) && P.sibs.length) {
+      try { const d = await withTimeout(dbReady, 8000);
+        for (const s of P.sibs.slice(0, 6)) { const c = typeof s === "string" ? s : s && s.code; if (!c || c === P.code) continue;
+          try { const p = await withTimeout(d.lookup(c), 8000); if (p && !p.locked && Array.isArray(p.teams) && p.teams.length) HB.kids.push(normPl(p)); } catch (e) {} }
+      } catch (e) {}
+    }
+    if (!P.demo) { try { const d = await withTimeout(dbReady, 8000);
+      await Promise.all(HB.kids.map(async k => { try { HB.done[k.code] = await withTimeout(d.lessonsFor(k.code), 8000); } catch (e) { HB.done[k.code] = {}; } })); } catch (e) {} }
+    HB.kids.forEach(k => { HB.done[k.code] = HB.done[k.code] || {}; });
+    return HB.kids;
+  }
+  const dayIdx = d => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(d);
+  const tmin = (t, d) => { const m = String(t).match(/(\d+)(?::(\d+))?/); if (!m) return 0; let h = +m[1]; if (d === "Sat" ? h < 8 : h < 12) h += 12; return h * 60 + (+m[2] || 0); };
+  const ap = (t, d) => t ? t + (tmin(t, d) >= 720 ? "pm" : "am") : "";
+  function classesOf(k) {
+    const out = [], tr = SET.training || {};
+    k.teams.forEach(team => {
+      const disc = (TEAMS[team] || {}).discipline || "cheer";
+      const key = Object.keys(tr).find(x => nrm(x) === nrm(team));
+      if (key) { String(tr[key]).split(/[,\n]+/).map(x => x.trim()).filter(Boolean).forEach(x => { const m = x.match(/^(\S+)\s+(.*)$/); const d = m ? m[1].slice(0, 1).toUpperCase() + m[1].slice(1, 3).toLowerCase() : ""; out.push({ day: d, time: m ? m[2] : x, sort: tmin(m ? m[2] : "", d), team, sub: "", disc }); }); return; }
+      const tk = Object.keys(TT).find(x => nrm(x) === nrm(team));
+      const st = (k.styleOf[team] || "").toLowerCase();
+      if (!tk) { const dd = (TEAMS[team] || {}).days; if (typeof dd === "string" && dd !== "TBA") dd.split(/[,&]+/).map(x => x.trim()).filter(Boolean).forEach(d => out.push({ day: d, time: "Time TBA", sort: 9999, team, sub: "", disc })); return; }
+      TT[tk].forEach(([d, a, b, name, style]) => {
+        if (style && st && !style.toLowerCase().split(/\s*&\s*/).some(x => st.includes(x))) return;
+        out.push({ day: d, time: `${a}–${ap(b, d)}`, sort: tmin(a, d), team, sub: name === "Team training" ? "" : name, disc });
+      });
+    });
+    return out;
+  }
+  function weekOf(list) {
+    const by = {}; list.forEach(c => (by[c.day] = by[c.day] || []).push(c));
+    return Object.keys(by).sort((a, b) => dayIdx(a) - dayIdx(b)).map(d => [d, by[d].sort((x, y) => x.sort - y.sort)]);
+  }
+  function kidPills(box, sel, onPick, withAll) {
+    const opts = HB.kids.map((k, i) => [i, k.first || kidName(k)]); if (withAll && HB.kids.length > 1) opts.push(["all", "Whole family"]);
+    box.innerHTML = HB.kids.length > 1 ? opts.map(([v, l]) => `<button type="button" class="pill ${String(sel) === String(v) ? "on" : ""}" data-v="${v}">${esc(l)}</button>`).join("") : "";
+    box.querySelectorAll(".pill").forEach(b => b.onclick = () => onPick(b.dataset.v === "all" ? "all" : +b.dataset.v));
+  }
+  // timetable
+  let ttSel = 0;
+  function ttList() {
+    if (ttSel === "all") return HB.kids.flatMap(k => classesOf(k).map(c => ({ ...c, who: k.first })));
+    return classesOf(HB.kids[ttSel]);
+  }
+  function drawTT() {
+    kidPills($("ttWho"), ttSel, v => { ttSel = v; drawTT(); }, true);
+    const wk = weekOf(ttList());
+    $("ttTitle").textContent = ttSel === "all" ? "Family timetable" : `${HB.kids[ttSel].first}'s timetable`;
+    $("ttBody").innerHTML = wk.length ? wk.map(([d, cs]) => `<div class="ttday"><b>${esc(d.toUpperCase())}</b><div class="ttl">` + cs.map(c => `<div class="ttc"><i class="${c.disc === "dance" ? "d" : ""}"></i><span class="tm">${esc(c.time)}</span><span>${esc(c.team)}${c.sub ? `<small>${esc(c.sub)}</small>` : ""}</span>${c.who ? `<span class="who">${esc(c.who)}</span>` : ""}</div>`).join("") + `</div></div>`).join("") : `<p>Training times will be added soon.</p>`;
+    $("ttSave").hidden = !wk.length;
+  }
+  $("hTT").addEventListener("click", async () => { await loadKids(); ttSel = 0; drawTT(); openDlg("ttDlg"); });
+  $("ttSave").addEventListener("click", async () => {
+    try { await document.fonts.ready; } catch (e) {}
+    const wk = weekOf(ttList()), rows = wk.reduce((s, d) => s + d[1].length, 0), W = 1080, H2 = 520 + rows * 86 + wk.length * 56 + 140;
+    const c = document.createElement("canvas"); c.width = W; c.height = H2; const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 0, H2); g.addColorStop(0, "#2A0F1F"); g.addColorStop(.35, "#120C11"); g.addColorStop(1, "#08070A"); x.fillStyle = g; x.fillRect(0, 0, W, H2);
+    x.textAlign = "center"; x.fillStyle = "#F7A8D3"; x.font = "800 30px Montserrat, Arial"; x.fillText(`EOD ALLSTARS · ${SEASON} TIMETABLE`, W / 2, 130);
+    const nm = ttSel === "all" ? `${HB.kids[0].last || ""} family`.trim() : kidName(HB.kids[ttSel]);
+    x.fillStyle = "#FFFFFF"; x.font = "900 84px Montserrat, Arial"; x.fillText(nm.toUpperCase(), W / 2, 250);
+    const tms = ttSel === "all" ? HB.kids.map(k => k.first).join("  ·  ") : HB.kids[ttSel].teams.join("  ·  ");
+    x.fillStyle = "#F7A8D3"; x.font = "700 26px Montserrat, Arial"; x.fillText(tms.toUpperCase().slice(0, 70), W / 2, 310);
+    let y = 380; x.textAlign = "left";
+    wk.forEach(([d, cs]) => { const h = cs.length * 86 + 30; x.fillStyle = "rgba(255,255,255,.06)"; x.beginPath(); x.roundRect ? x.roundRect(60, y, W - 120, h, 30) : x.rect(60, y, W - 120, h); x.fill();
+      x.fillStyle = "#F7A8D3"; x.font = "800 28px Montserrat, Arial"; x.fillText(d.toUpperCase(), 96, y + 60);
+      cs.forEach((cc, i) => { const yy = y + 60 + i * 86; x.fillStyle = cc.disc === "dance" ? "#C9C4CE" : "#FF4FA8"; x.fillRect(200, yy - 30, 7, 44);
+        x.fillStyle = "#FFFFFF"; x.font = "800 28px Montserrat, Arial"; x.fillText(cc.time, 226, yy); x.font = "800 30px Montserrat, Arial"; x.fillText(cc.team, 480, yy);
+        x.fillStyle = "#9F98A6"; x.font = "700 22px Montserrat, Arial"; x.fillText([cc.sub, cc.who].filter(Boolean).join("  ·  "), 480, yy + 30); });
+      y += h + 24; });
+    x.textAlign = "center"; x.fillStyle = "#FF4FA8"; x.font = "800 24px Montserrat, Arial"; x.fillText("PROPOSED TIMETABLE · TIMES MAY CHANGE", W / 2, H2 - 60);
+    const url = c.toDataURL("image/png"), name = `EOD-${SEASON}-timetable.png`;
+    try { const blob = await (await fetch(url)).blob(), f = new File([blob], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    $("ttBody").innerHTML = `<img src="${url}" alt="Timetable" style="width:100%;border-radius:12px"><p class="dlg-sub" style="text-align:center">Press and hold the picture, then tap Save to Photos</p>`; $("ttSave").hidden = true;
+  });
+  $("hApp").addEventListener("click", () => { $("hubNote").hidden = false; $("hubNote").textContent = "The EOD app is coming soon. We'll let you know when it's ready."; });
+  // shared: saving a request
+  async function sendLesson(id, data) {
+    if (P.demo) return true;
+    const d = await withTimeout(dbReady, 8000);
+    await withTimeout(d.lesson(id, data), 10000); return true;
+  }
+  const accepted = () => P && (P.status === "accepted" || P.demo);
+  function updateHub() {
+    const ok = accepted(); ["hX", "hP"].forEach(id => $(id).classList.toggle("locked", !ok));
+    $("hubNote").hidden = ok; if (!ok) $("hubNote").textContent = "Accept your placements to apply for extra classes and private lessons.";
+  }
+  // extra classes
+  const EXTRAS = ["Ballet", "Flyers", "Extra tumbling", "Extension program", "Strength"];
+  let xSel = 0;
+  function drawX() {
+    const k = HB.kids[xSel], n = k.first, sent = HB.done[k.code] && HB.done[k.code].extra, picked = new Set();
+    $("xBody").innerHTML = `<button class="dlg-x" type="button" data-close aria-label="Close">✕</button><h3 id="xTitle">Extra classes</h3><div class="pills" id="xWho"></div>` +
+      (sent ? `<div class="ok"><div class="ring">✓</div><p><b>Interest already sent for ${esc(n)}.</b><br>We'll be in touch once we've checked availability and ${esc(n)}'s timetable.</p></div><button class="btn ghost" type="button" data-close>Close</button>`
+      : `<p class="dlg-sub">Tick the extra classes ${esc(n)} would like to do in ${SEASON}.</p>` + EXTRAS.map(o => `<button class="opt" type="button" data-x="${esc(o)}"><span class="bx"></span>${esc(o)}</button>`).join("") +
+        `<p class="firm"><b>This is an expression of interest, not a booking.</b> Places depend on class availability and on the class not clashing with ${esc(n)}'s team training. We'll be in touch to confirm.</p>
+        <label>Anything we should know? (optional)<textarea id="xNote" maxlength="500"></textarea></label><p class="dlg-msg" id="xMsg" aria-live="polite"></p><button class="btn" id="xSend" type="button">Submit interest</button>`);
+    kidPills($("xWho"), xSel, v => { xSel = v; drawX(); });
+    $("xBody").querySelectorAll(".opt").forEach(o => o.onclick = () => { const v = o.dataset.x; picked.has(v) ? picked.delete(v) : picked.add(v); o.classList.toggle("on", picked.has(v)); });
+    const sb = $("xSend"); if (sb) sb.onclick = async () => {
+      if (!picked.size) { $("xMsg").textContent = "Tick at least one class."; return; }
+      sb.disabled = true; $("xMsg").textContent = "Sending…";
+      try { await sendLesson(`${k.code}_extra`, { forCode: k.code, fromCode: P.code, athlete: kidName(k), teams: k.teams, kind: "extra", style: "", type: "", days: [], times: [], coaches: [], classes: [...picked], note: ($("xNote").value || "").trim().slice(0, 500) });
+        HB.done[k.code].extra = true;
+        $("xBody").innerHTML = `<button class="dlg-x" type="button" data-close aria-label="Close">✕</button><div class="ok"><div class="ring">✓</div><h3 style="margin:0">Interest sent</h3><p>${esc([...picked].join(", "))} for ${esc(n)}. We'll be in touch once we've checked availability and ${esc(n)}'s timetable.</p></div>` +
+          HB.kids.filter(o => o !== k && !HB.done[o.code].extra).map(o => `<button class="pick" type="button" data-sib="${esc(o.code)}"><span class="pav">${esc(o.first[0] || "?")}</span><span><b>Extra classes for ${esc(o.first)}</b><small>${esc(o.teams.join(" · "))}</small></span><span>›</span></button>`).join("") + `<button class="btn ghost" type="button" data-close>I'm done</button>`;
+        $("xBody").querySelectorAll("[data-sib]").forEach(b => b.onclick = () => { xSel = HB.kids.findIndex(o => o.code === b.dataset.sib); drawX(); });
+      } catch (e) { sb.disabled = false; $("xMsg").textContent = e && e.code === "permission-denied" ? `Interest has already been sent for ${n}.` : "We couldn't send that. Check your internet and try again."; }
+    };
+  }
+  $("hX").addEventListener("click", async () => { if (!accepted()) { $("hubNote").hidden = false; return; } await loadKids(); xSel = 0; drawX(); openDlg("xDlg"); });
+  // private lessons
+  const PV_TYPES = { cheer: ["Tumbling", "Flexibility", "Strength"], dance: ["Technique", "Skills", "Flexibility", "Strength", "Solos", "Ballet", "Acro"] };
+  const PV_COACH = {
+    dance: [["Liv", "Intermediate & Premier + solos"], ["Emily Hobson", "Novice & Intermediate"], ["Maddi", "Novice & Intermediate"], ["Mil", "Novice, Intermediate & Tiny Premier"], ["Tahliya", "Novice"], ["Dom", "Solos, ballet, acro & flexibility"]],
+    cheer: [["Garth", "Levels 2–5"], ["Emily Hobson", "Levels 1–3"], ["Emily Hull", "Levels 1–3"], ["Junior coach", "Novice & beginner"]] };
+  const PV_DAYS = [["Mon", "M"], ["Tue", "T"], ["Wed", "W"], ["Thu", "T"], ["Fri", "F"], ["Sat", "S"]], PV_TIMES = ["2:30", "3:00", "3:30", "Between 4–7pm", "Between 7–9pm", "Any time"];
+  let pvKid = null, pvStyle = null;
+  const pvX = `<button class="dlg-x" type="button" data-close aria-label="Close">✕</button>`;
+  function pvStart() {
+    if (HB.kids.length === 1) return pvChooseStyle(0);
+    $("pvBody").innerHTML = pvX + `<h3 id="pvTitle">Private lessons</h3><p class="dlg-sub">Who is this private for?</p>` +
+      HB.kids.map((k, i) => `<button class="pick" type="button" data-k="${i}"><span class="pav">${esc(k.first[0] || "?")}</span><span><b>${esc(k.first)}</b><small>${esc(k.teams.join(" · "))}</small></span><span>›</span></button>`).join("");
+    $("pvBody").querySelectorAll("[data-k]").forEach(b => b.onclick = () => pvChooseStyle(+b.dataset.k));
+  }
+  function pvChooseStyle(i) {
+    pvKid = HB.kids[i]; const k = pvKid, dn = HB.done[k.code] || {};
+    const row = (s, l, sub) => `<button class="pick" type="button" data-s="${s}" ${dn[s] ? "disabled" : ""}><span class="pav sq">${l[0]}</span><span><b>${l}</b><small>${sub}</small></span>${dn[s] ? `<span class="pdone">Applied ✓</span>` : "<span>›</span>"}</button>`;
+    $("pvBody").innerHTML = pvX + `<h3 id="pvTitle">${esc(k.first)}'s private</h3><p class="dlg-sub">Which style?</p>` + row("cheer", "Cheer", "Tumbling, flexibility & strength") + row("dance", "Dance", "Technique, skills, solos, ballet & more") +
+      `<p class="dlg-sub">One private per style for each athlete.</p>` + (HB.kids.length > 1 ? `<button class="linkish" type="button" id="pvBack">‹ Choose a different athlete</button>` : "");
+    $("pvBody").querySelectorAll("[data-s]").forEach(b => b.onclick = () => pvForm(b.dataset.s));
+    const bk = $("pvBack"); if (bk) bk.onclick = pvStart;
+  }
+  function pvForm(style) {
+    pvStyle = style; const k = pvKid, n = k.first, S2 = { type: "", days: new Set(), times: new Set(), coach: new Set() };
+    $("pvBody").innerHTML = pvX + `<h3 id="pvTitle">${style === "cheer" ? "Cheer" : "Dance"} private</h3><p class="dlg-sub">Weekly 30-minute private for ${esc(n)}</p>
+      <div class="firm"><b>Before you apply</b><ul class="rules">
+        <li>Private lesson time slots are <u>not guaranteed</u>.</li>
+        <li>Each athlete can apply for <b>one private per style</b>: one cheer (tumbling) and one dance. Requests for extra privates will only be considered once all privates have been allocated, if space is still available.</li>
+        <li>The more availability you give us, the better your chances. Multiple restrictions on preferred days and times limit what is available to you.</li>
+        <li>We will try to coordinate times around your athlete's current schedule.</li>
+        <li>EOD allocates all privates based on your preferences, your class schedule, coach availability and floor space.</li></ul>
+        <label class="dlg-check" style="flex-direction:row;gap:9px;margin-top:8px;color:#fff"><input type="checkbox" id="pvOk"> I understand my preferred time may not be available</label></div>
+      <p class="plab">Lesson type</p><div class="pills" id="pvType">${PV_TYPES[style].map(t => `<button type="button" class="pill" data-v="${t}">${t}</button>`).join("")}</div>
+      <p class="plab">Preferred days</p><div class="week" id="pvWeek"></div>
+      <button class="anyd" type="button" id="pvAny"><span class="sw"><i></i></span><span><b>Any day</b><small>Gives you the best chance of a spot</small></span></button>
+      <p class="plab">Preferred times</p><div class="pills" id="pvTimes">${PV_TIMES.map(t => `<button type="button" class="pill" data-v="${t}">${t}</button>`).join("")}</div>
+      <p class="plab">Coach preference</p><p class="dlg-sub">Please only select coaches that are relevant to ${esc(n)}'s current team level. You can choose more than one.${style === "dance" ? "<br>All dance coaches teach tech, skills, flexibility & strength." : ""}</p>
+      <div id="pvCoach" style="display:flex;flex-direction:column;gap:6px"></div>
+      <label>Anything we should know? (optional)<textarea id="pvNote" maxlength="500" placeholder="e.g. working on back tucks, solo for comp"></textarea></label>
+      <p class="dlg-msg" id="pvMsg" aria-live="polite"></p><button class="btn" id="pvSend" type="button">Submit request</button>
+      <button class="linkish" type="button" id="pvBack">‹ Back</button>`;
+    $("pvBack").onclick = () => pvChooseStyle(HB.kids.indexOf(k));
+    $("pvType").querySelectorAll(".pill").forEach(b => b.onclick = () => { S2.type = b.dataset.v; $("pvType").querySelectorAll(".pill").forEach(x => x.classList.toggle("on", x === b)); });
+    const week = () => { const any = S2.days.has("Any"); $("pvWeek").innerHTML = PV_DAYS.map(([v, l]) => `<button type="button" class="wd ${any || S2.days.has(v) ? "on" : ""}" data-v="${v}"><b>${l}</b><small>${v}</small></button>`).join(""); $("pvAny").classList.toggle("on", any);
+      $("pvWeek").querySelectorAll(".wd").forEach(b => b.onclick = () => { const v = b.dataset.v; if (S2.days.has("Any")) { S2.days.clear(); PV_DAYS.forEach(([d]) => S2.days.add(d)); } S2.days.has(v) ? S2.days.delete(v) : S2.days.add(v); if (PV_DAYS.every(([d]) => S2.days.has(d))) { S2.days.clear(); S2.days.add("Any"); } week(); }); };
+    $("pvAny").onclick = () => { const h = S2.days.has("Any"); S2.days.clear(); if (!h) S2.days.add("Any"); week(); }; week();
+    $("pvTimes").querySelectorAll(".pill").forEach(b => b.onclick = () => { const v = b.dataset.v; if (v === "Any time") { const h = S2.times.has(v); S2.times.clear(); if (!h) S2.times.add(v); } else { S2.times.delete("Any time"); S2.times.has(v) ? S2.times.delete(v) : S2.times.add(v); } $("pvTimes").querySelectorAll(".pill").forEach(x => x.classList.toggle("on", S2.times.has(x.dataset.v))); });
+    const coach = () => { $("pvCoach").innerHTML = [["Any available coach", ""], ...PV_COACH[style]].map(([c, l]) => `<button type="button" class="opt ${S2.coach.has(c) ? "on" : ""}" data-c="${esc(c)}"><span class="bx"></span><span class="cn"><span>${esc(c)}</span>${l ? `<i>${esc(l)}</i>` : ""}</span></button>`).join("");
+      $("pvCoach").querySelectorAll(".opt").forEach(b => b.onclick = () => { const c = b.dataset.c; if (c === "Any available coach") { const h = S2.coach.has(c); S2.coach.clear(); if (!h) S2.coach.add(c); } else { S2.coach.delete("Any available coach"); S2.coach.has(c) ? S2.coach.delete(c) : S2.coach.add(c); } coach(); }); }; coach();
+    $("pvSend").onclick = async () => {
+      const miss = !$("pvOk").checked ? "Please tick that you understand times are not guaranteed." : !S2.type ? "Choose a lesson type." : !S2.days.size ? "Choose at least one day, or Any day." : !S2.times.size ? "Choose at least one time." : !S2.coach.size ? "Choose a coach, or Any available coach." : "";
+      $("pvMsg").textContent = miss; if (miss) return;
+      $("pvSend").disabled = true; $("pvMsg").textContent = "Sending…";
+      const days = S2.days.has("Any") ? ["Any"] : PV_DAYS.map(d => d[0]).filter(d => S2.days.has(d));
+      try { await sendLesson(`${k.code}_${style}`, { forCode: k.code, fromCode: P.code, athlete: kidName(k), teams: k.teams, kind: "private", style, type: S2.type, days, times: [...S2.times], coaches: [...S2.coach], classes: [], note: ($("pvNote").value || "").trim().slice(0, 500) }); }
+      catch (e) { $("pvSend").disabled = false; $("pvMsg").textContent = e && e.code === "permission-denied" ? `A ${style} private has already been requested for ${n}.` : "We couldn't send that. Check your internet and try again."; return; }
+      HB.done[k.code][style] = true; pvDone(k, style, S2, days);
+    };
+  }
+  function pvDone(k, style, S2, days) {
+    const other = style === "cheer" ? "dance" : "cheer", canOther = !HB.done[k.code][other];
+    const sibs = HB.kids.filter(o => o !== k && !(HB.done[o.code].cheer && HB.done[o.code].dance));
+    $("pvBody").innerHTML = pvX + `<div class="ok"><div class="ring">✓</div><h3 style="margin:0">Request sent</h3><p>${esc(k.first)} · ${style === "cheer" ? "Cheer" : "Dance"} · ${esc(S2.type)}<br>${esc(days.join(", "))} · ${esc([...S2.times].join(", "))}<br>${esc([...S2.coach].join(", "))}</p><p class="dlg-sub" style="margin-top:6px">We'll confirm a time once privates have been allocated.</p></div>` +
+      (canOther || sibs.length ? `<p class="plab">Want to apply for another?</p>` : "") +
+      (canOther ? `<button class="pick" type="button" id="pvOther"><span class="pav sq">${other === "cheer" ? "C" : "D"}</span><span><b>A ${other} private for ${esc(k.first)}</b><small>One private per style</small></span><span>›</span></button>` : "") +
+      sibs.map(o => `<button class="pick" type="button" data-sib="${esc(o.code)}"><span class="pav">${esc(o.first[0] || "?")}</span><span><b>A private for ${esc(o.first)}</b><small>${esc(o.teams.join(" · "))}</small></span><span>›</span></button>`).join("") +
+      `<button class="btn ghost" type="button" data-close>I'm done</button>`;
+    const ob = $("pvOther"); if (ob) ob.onclick = () => pvForm(other);
+    $("pvBody").querySelectorAll("[data-sib]").forEach(b => b.onclick = () => pvChooseStyle(HB.kids.findIndex(o => o.code === b.dataset.sib)));
+  }
+  $("hP").addEventListener("click", async () => { if (!accepted()) { $("hubNote").hidden = false; return; } await loadKids(); pvStart(); openDlg("pvDlg"); });
+
+  // ---------- request a code ----------
+  $("reqOpen").addEventListener("click", () => { $("reqMsg").textContent = ""; $("reqMsg").className = "dlg-msg"; $("reqSend").hidden = false; $("reqForm").querySelectorAll("input").forEach(i => { i.disabled = false; }); openDlg("reqDlg"); });
+  $("reqForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const r = { first: $("rqFirst").value.trim(), last: $("rqLast").value.trim(), dob: $("rqDob").value, email: $("rqEmail").value.trim().toLowerCase(), phone: $("rqPhone").value.replace(/[^0-9+]/g, "") };
+    const m = $("reqMsg"), bad = t => { m.textContent = t; m.className = "dlg-msg err"; };
+    if (!r.first || !r.last) return bad("Enter your athlete's first and last name.");
+    if (!r.dob) return bad("Enter your athlete's date of birth.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) return bad("Check the email address.");
+    if (r.phone && !/^(\+?61|0)4\d{8}$/.test(r.phone)) return bad("Check the mobile number, e.g. 0412 345 678.");
+    $("reqSend").disabled = true; m.className = "dlg-msg"; m.textContent = "Sending…";
+    try {
+      const d = await withTimeout(dbReady, 8000); await withTimeout(d.requestCode(r), 10000);
+      m.textContent = r.phone ? `Thanks! We'll check the details and text the code to ${r.phone} or email it to ${r.email}.` : `Thanks! We'll check the details and email the code to ${r.email}. Keep an eye on your junk folder too.`;
+      $("reqSend").hidden = true; $("reqForm").querySelectorAll("input").forEach(i => { i.disabled = true; });
+      $("reqForm").reset();
+    } catch (err) { bad("We couldn't send that. Check your internet and try again."); }
+    $("reqSend").disabled = false;
+  });
+
+  // waits until the song reaches `sec`
+  const at = (sec, tk) => new Promise((res, rej) => {
+    (function poll() {
+      if (tk !== token) return rej(0);
+      const left = sec - S.pos();
+      if (left <= .004) return res();
+      setTimeout(poll, Math.min(Math.max(left * 1000 - 8, 4), 200));
+    })();
+  });
+
+  function prep(style) {
+    note.textContent = ""; tension(0); fxKill();
+    stage.classList.remove("party", "letterbox");
+    stage.classList.toggle("dance", style === "dance");
+    $("mute").hidden = false; $("skip").hidden = false;
+  }
+
+  // CHEER: synced to the debut track. Build 6.0 to 17.75, rush to the big drop at 20.40, 161.5 BPM.
+  async function playCheer() {
+    const list = cheerOf();
+    if (!list.length) return playDance();
+    const tk = ++token; prep("cheer"); cut();
+    stage.classList.add("letterbox");
+    bg("reel", .34, 2, { from: 0 });
+    await S.play("cheer", 0, [20.45, 44.23]);
+    if (tk !== token) return;
+    try {
+      await at(.3, tk);    moment("welcome"); look(.3, 3);
+      await at(6.0, tk);   moment("title", true); look(.55, 0); hit();
+      await at(9.03, tk);  moment("moment"); look(.4, 1);
+      await at(11.22, tk); moment("newteams"); look(.42, 1);
+      await at(12.68, tk); moment("newgoals"); look(.42, 1);
+      await at(14.14, tk); moment("best", true); hit(); look(.5, 0);
+      await at(14.88, tk); hit();
+      // first reveal: words from 15.25 and held, rush from 19.0, explosion on the big drop at 20.40
+      await at(15.25, tk); teamReveal(list[0], 0, "cheer", 15.25, 19.0, 20.4, tk); look(.2, 4);
+      await at(19.0, tk); look(.1, 6);
+      await at(20.4, tk);  look(.14, 4);
+      // later reveals land on the next big hits in the song
+      const LANDS = [20.4, 26.99, 32.84, 38.7];
+      let r = 20.4;
+      for (let i = 1; i < list.length; i++) {
+        r = LANDS[i] || r + 5.86; const l = r - 3.8, sk = r - .97;
+        await at(l, tk); teamReveal(list[i], i, "cheer", l, sk, r, tk); S.tone(.65, 520); look(.16, 6);
+        await at(sk, tk); look(.1, 6);
+        await at(r, tk); look(.14, 4);
+      }
+      await at(r + (list.length > 1 ? 2.97 : 5.62), tk);
+      fadeSmoke(1.2); R = null; showAll(list); burst(.6); bg("celebrate", .34, 2, { from: 0 }); $("skip").hidden = true;
+    } catch (e) { if (e) console.error(e); }
+  }
+
+  // DANCE: synced to Innerbloom (RUFUS DU SOL), cut from 7:02.57. 122 BPM, bass drop (7:21) on 18.41, full-beat bang (7:24.9) on 22.34; loop = 32 bars of the groove.
+  async function playDance() {
+    const list = danceOf();
+    if (!list.length) return summary();
+    const tk = ++token; prep("dance"); cut();
+    stage.classList.add("letterbox");
+    look(0, 2);
+    await S.play("dance", 0, [24.31, 87.26]);
+    if (tk !== token) return;
+    try {
+      await at(.3, tk);   moment("d-welcome");
+      await at(1.7, tk);  bg("dance", .3, 2, { from: 0 });
+      await at(6.62, tk); moment("d-power", true); hit(); look(.38, 1);
+      await at(8.58, tk); moment("d-precision");
+      await at(10.55, tk); moment("d-standard");
+      await at(12.51, tk); moment("d-elite"); look(.4, 1);
+      await at(14.48, tk); moment("best", true); hit(); look(.46, 0);
+      await at(15.46, tk); hit();
+      await at(16.44, tk); hit();
+      // words start just before the 7:21 bass drop (flash lands on it), logo lands on the full-beat bang at 7:24.9
+      await at(18.11, tk); teamReveal(list[0], 0, "dance", 18.11, 21.36, 22.34, tk); look(.2, 4);
+      await at(21.36, tk); look(.1, 6);
+      await at(22.34, tk); look(.14, 4);
+      let r = 22.34;
+      for (let i = 1; i < list.length; i++) {
+        const l = r + 3.93; r = l + 3.93;
+        await at(l, tk); teamReveal(list[i], i, "dance", l, r - 1.06, r, tk); S.tone(.65, 520); look(.16, 6);
+        await at(r - 1.06, tk); look(.1, 6);
+        await at(r, tk); look(.14, 4);
+      }
+      await at(r + 5.90, tk); fadeSmoke(1); summary(true);
+    } catch (e) { if (e) console.error(e); }
+  }
+
+  // ---------- summary ----------
+  const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
+  function buildSummary() {
+    $("sumName").textContent = `${P.firstName || ""} ${P.lastName || ""}`.trim();
+    const n = P.teams.length;
+    $("sumSub").textContent = n === 1 ? `Your team for the ${SEASON} season.` : `${WORDS[n] || n} teams, one big season.`;
+    $("sumTitle").textContent = `Your ${SEASON} placements`;
+    const box = $("cards"); box.replaceChildren(); let anyTrain = false;
+    cheerOf().concat(danceOf()).forEach(team => {
+      const t = TEAMS[team] || {};
+      const card = document.createElement("div"); card.className = "card";
+      const tile = document.createElement("div"); tile.className = "tile"; tile.append(logoNode(team));
+      const body = document.createElement("div"); body.className = "card-body";
+      const kind = document.createElement("p"); kind.className = "kind";
+      const dv = divisionOf(team);
+      kind.textContent = (t.discipline === "dance" ? "Dance" : "Cheer") + (dv ? " · " + dv : (t.level && !/^\[/.test(t.level) ? " · " + t.level : ""));
+      const h = document.createElement("h3"); h.textContent = team;
+      body.append(kind, h);
+      if (styleOf(team)) { const st = document.createElement("p"); st.className = "card-style"; st.textContent = styleOf(team); body.append(st); }
+      const dd = daysOf(team);
+      if (dd) { const dl = document.createElement("p"); dl.className = "card-days"; dl.textContent = "Proposed training: " + dd + (dd === "TBA" ? "" : "*"); body.append(dl); anyTrain = true; }
+      const tt = trainingOf(team);
+      if (tt.length) {
+        anyTrain = true;
+        const th = document.createElement("p"); th.className = "train-h"; th.textContent = "Proposed training";
+        const tr = document.createElement("p"); tr.className = "train";
+        tt.forEach(([d, time]) => { const s = document.createElement("span"), b = document.createElement("b"); b.textContent = d; s.append(b, time); tr.append(s); });
+        body.append(th, tr);
+      }
+      card.append(tile, body); box.append(card);
+    });
+    $("trainNote").hidden = !anyTrain;
+    $("replayCheer").hidden = !cheerOf().length;
+    $("replayDance").hidden = !danceOf().length;
+    // what's next: key dates and the info pack
+    const kd = String(SET.keyDates || "").split("\n").map(l => l.trim()).filter(Boolean), ul = $("keyDates"); ul.replaceChildren();
+    kd.forEach(l => { const li = document.createElement("li"), i = l.indexOf("|"); if (i > 0) { const b = document.createElement("b"); b.textContent = l.slice(0, i).trim(); li.append(b, l.slice(i + 1).trim()); } else li.textContent = l; ul.append(li); });
+    ul.hidden = !kd.length;
+    $("infoLink").hidden = !SET.infoUrl; if (SET.infoUrl) $("infoLink").href = SET.infoUrl;
+    $("nextUp").hidden = !kd.length && !SET.infoUrl;
+    renderSecond();
+    renderStatus();
+  }
+  // "Mon 4:30–6pm, Thu 5–6:30pm" set on the staff page becomes [["MON","4:30–6pm"],["THU","5–6:30pm"]]
+  // this athlete's own styles for that team, e.g. "Jazz & Lyrical" (typed in brackets on the placement sheet)
+  const styleOf = team => (P && P.styleOf && P.styleOf[team]) || "";
+  // proposed training days from teams.js; dance teams can have different days per style
+  const DAY_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  function daysOf(team) {
+    const d = (TEAMS[team] || {}).days; if (!d) return "";
+    let list;
+    if (typeof d === "string") list = d.split(/[,&]+/);
+    else { const st = styleOf(team).toLowerCase(), ks = Object.keys(d), mine = ks.filter(k => st.includes(k.toLowerCase())); list = (mine.length ? mine : ks).flatMap(k => String(d[k]).split(/[,&]+/)); }
+    list = [...new Set(list.map(x => x.trim()).filter(Boolean))].sort((a, b) => DAY_ORDER.indexOf(a) - DAY_ORDER.indexOf(b));
+    return list.length > 1 ? list.slice(0, -1).join(", ") + " & " + list[list.length - 1] : (list[0] || "");
+  }
+  function divisionOf(team) {
+    const dv = SET.division || {}, k = Object.keys(dv).find(x => x.toLowerCase().replace(/[^a-z0-9]/g, "") === team.toLowerCase().replace(/[^a-z0-9]/g, ""));
+    return k ? String(dv[k]) : "";
+  }
+  function trainingOf(team) {
+    const tr = SET.training || {}, key = Object.keys(tr).find(k => k.toLowerCase().replace(/\s+/g, "") === team.toLowerCase().replace(/\s+/g, ""));
+    if (!key) return [];
+    return String(tr[key]).split(/[,\n]+/).map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(\S+)\s+(.*)$/); return m ? [m[1].toUpperCase().slice(0, 3), m[2]] : ["", x]; });
+  }
+  // enrolment: the date staff pick, and whether it has passed (end of that day in Sydney)
+  // new athletes can have a stricter date than current athletes
+  // only new athletes get a cut-off date; current athletes never see one (whatever is in the current-athletes box)
+  const enrolDay = () => (P && P.isNew) ? SET.enrolByNew : "";
+  const enrolDate = () => { const v = enrolDay(); if (!v) return null; const d = new Date(v + "T23:59:59+11:00"); return isNaN(d) ? null : d; };
+  const enrolLabel = () => { const d = enrolDate(); return d ? new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" }).format(d) : ""; };
+  const enrolLate = () => { const d = enrolDate(); return !!d && Date.now() > d.getTime(); };
+  // 2027 EOD Allstars Enrolment (Jotform). A link saved on the staff page replaces this one.
+  const ENROL_FORM = "https://form.jotform.com/263536921689875";
+  function enrolUrl() {
+    const base = SET.enrolUrl || ENROL_FORM;
+    const f = k => encodeURIComponent(P[k] || "");
+    return base.replace(/\{first\}/gi, f("firstName")).replace(/\{last\}/gi, f("lastName")).replace(/\{code\}/gi, encodeURIComponent(P.code || "")).replace(/\{id\}/gi, f("athleteId"));
+  }
+  function renderSecond() {
+    const box = $("second"), on = false; // second cheer team requests switched off for now
+    box.hidden = !on; if (!on) return;
+    if (P.secondInterest) {
+      $("secondState").innerHTML = "<b>✓ Second cheer team interest sent.</b> This is not guaranteed. A coach will contact you if a suitable position becomes available.";
+      $("secondOpen").textContent = "Withdraw interest";
+    } else { $("secondState").textContent = ""; $("secondOpen").textContent = "Request a second cheer team"; }
+  }
+  function renderStatus(msg) {
+    updateHub();
+    const a = $("accept"), wrap = $("acceptWrap"), url = enrolUrl(), el = $("enrolLink"), when = enrolLabel(), late = enrolLate();
+    a.disabled = false; wrap.hidden = false; el.hidden = true; $("chat").hidden = true;
+    $("acceptText").textContent = "Enrol now";
+    $("deadline").textContent = !when ? "" : late ? `Enrolment was due ${when}. Please complete it as soon as possible.` : `Please accept and enrol by ${when}`;
+    $("deadline").classList.toggle("late", late);
+    if (P.status === "accepted") {
+      wrap.hidden = true;
+      if (url) { el.hidden = false; el.href = url; el.textContent = P.enrolChoice === "later" ? "Enrol now" : "Open the enrolment form"; }
+      if (P.enrolChoice === "later") {
+        $("deadline").textContent = "You're in! " + (when ? (late ? `Enrolment was due ${when}. Please enrol as soon as possible.` : `Please enrol by ${when}.`) : "Please complete enrolment when you can.");
+        note.textContent = msg || (when ? `Placement accepted. Please complete enrolment by ${when}, or your spot may be offered to another athlete.` : "Placement accepted. Tap Enrol now whenever you're ready to complete enrolment.");
+      } else {
+        $("deadline").textContent = "You're in! Welcome to the team.";
+        note.textContent = msg || (url ? "Placement accepted. Welcome to the team! If you haven't finished the enrolment form yet, open it here." : "You've accepted your placements. Welcome to the team!");
+      }
+    } else if (P.status === "chat") {
+      note.textContent = msg || "A coach will be in touch soon. You can still accept here any time.";
+    } else note.textContent = msg || "";
+  }
+  async function respond(status, choice) {
+    if (P.demo) { P.status = status; P.enrolChoice = choice || ""; renderStatus("Demo only. Nothing was saved."); if (status === "accepted") burst(); return true; }
+    $("accept").disabled = true; note.textContent = "Saving…";
+    try {
+      const d = await withTimeout(dbReady, 8000);
+      await withTimeout(d.respond(P.code, status, choice), 10000);
+      P.status = status; P.enrolChoice = choice || ""; renderStatus();
+      if (status === "accepted") burst();
+      return true;
+    } catch (e) {
+      $("accept").disabled = false;
+      note.textContent = "We couldn't save that. Check your internet and try again.";
+      return false;
+    }
+  }
+  function summary(keepSmoke) {
+    token++; tension(0);
+    if (keepSmoke !== true) fxKill(); else R = null;
+    stage.classList.remove("letterbox"); stage.classList.add("dance", "party");
+    stopShuffle(); show("s"); $("skip").hidden = true; $("mute").hidden = false;
+    bg("celebrate", .16, 8);
+    if (!S.track) {
+      const p = danceOf().length ? S.play("dance", 22.34, [24.31, 87.26]) : S.play("cheer", 20.45, [20.45, 44.23]);
+      p.then(() => S.tone(.45, 2600, .5));
+    } else S.tone(.45, 2600, .6);
+    burst();
+  }
+
+  $("play").addEventListener("click", playCheer);
+  $("toSummary").addEventListener("click", () => summary());
+  $("skip").addEventListener("click", () => summary());
+  $("mute").addEventListener("click", () => {
+    const m = !S.muted; S.setMuted(m);
+    $("mute").setAttribute("aria-label", m ? "Unmute music" : "Mute music");
+    $("muteLabel").textContent = m ? "Sound off" : "Sound on";
+    $("waves").style.display = m ? "none" : "";
+  });
+  $("replayCheer").addEventListener("click", playCheer);
+  $("replayDance").addEventListener("click", playDance);
+  // ---------- accept: lock in your spot (enrol now, or accept now and enrol later) ----------
+  $("accept").addEventListener("click", () => {
+    const when = enrolLabel();
+    $("lockTeams").textContent = P.teams.join(" · ");
+    $("lockLaterSub").textContent = when ? `Hold your spot and enrol by ${when}.` : "Hold your spot and enrol when you're ready.";
+    $("lockLaterText").textContent = when ? `Your spot is held until ${when}. If enrolment isn't completed by then, your place may be offered to another athlete.` : "Your spot is held for you. Please complete the enrolment form as soon as you can.";
+    $("lockLater").hidden = true; $("lockLaterOpen").setAttribute("aria-pressed", "false");
+    $("lockOk").checked = false; $("lockLaterSend").disabled = true; $("lockMsg").textContent = "";
+    openDlg("lockDlg");
+  });
+  $("lockNow").addEventListener("click", async () => {
+    // open the enrolment form straight from the tap so phones don't block it, then save the acceptance
+    const url = enrolUrl();
+    if (url) { const w = window.open(url, "_blank", "noopener"); if (!w) setTimeout(() => { note.textContent = "Tap \"Open the enrolment form\" to finish enrolling."; }, 1200); }
+    $("lockMsg").textContent = "Saving…";
+    if (await respond("accepted", "now")) closeDlg("lockDlg"); else $("lockMsg").textContent = "We couldn't save that. Check your internet and try again.";
+  });
+  $("lockLaterOpen").addEventListener("click", () => { const open = $("lockLater").hidden; $("lockLater").hidden = !open; $("lockLaterOpen").setAttribute("aria-pressed", String(open)); });
+  $("lockOk").addEventListener("change", () => { $("lockLaterSend").disabled = !$("lockOk").checked; });
+  $("lockLaterSend").addEventListener("click", async () => {
+    $("lockLaterSend").disabled = true; $("lockMsg").textContent = "Saving…";
+    if (await respond("accepted", "later")) closeDlg("lockDlg");
+    else { $("lockMsg").textContent = "We couldn't save that. Check your internet and try again."; $("lockLaterSend").disabled = false; }
+  });
+
+  // ---------- need help ----------
+  const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  $("helpOpen").addEventListener("click", () => {
+    $("helpForm").reset(); $("helpForm").hidden = false; $("helpDone").hidden = true;
+    $("helpWho").textContent = `For ${`${P.firstName || ""} ${P.lastName || ""}`.trim()}`;
+    $("helpEmail").value = P.parentEmail || "";
+    $("helpPackWrap").hidden = !SET.infoUrl; if (SET.infoUrl) $("helpPack").href = SET.infoUrl;
+    $("helpMsg").textContent = ""; $("helpSend").disabled = false;
+    openDlg("helpDlg");
+  });
+  $("helpForm").addEventListener("input", () => { $("helpMsg").textContent = ""; });
+  $("helpForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const topics = [...$("helpForm").querySelectorAll("input[name=topic]:checked")].map(i => i.value);
+    const note2 = $("helpNote").value.trim(), email = $("helpEmail").value.trim(), m = $("helpMsg");
+    if (!topics.length && !note2) return (m.textContent = "Tick a box or write a comment first.");
+    if (topics.includes("other") && !note2) return (m.textContent = "Tell us a little more in the comment box.");
+    if (!okEmail(email)) return (m.textContent = "Enter an email address we can reply to.");
+    $("helpSend").disabled = true; m.textContent = "Sending…";
+    try {
+      if (!P.demo) {
+        const d = await withTimeout(dbReady, 8000);
+        await withTimeout(d.help({ code: P.code, athlete: `${P.firstName || ""} ${P.lastName || ""}`.trim(), teams: P.teams.slice(0, 8), topics, note: note2, email }), 10000);
+      }
+      $("helpDoneTo").textContent = email; $("helpForm").hidden = true; $("helpDone").hidden = false;
+    } catch (err) { m.textContent = "We couldn't send that. Check your internet and try again."; $("helpSend").disabled = false; }
+  });
+  // ---------- second cheer team ----------
+  $("secondOpen").addEventListener("click", async () => {
+    if (!P.secondInterest) { $("secOk").checked = false; $("secSend").disabled = true; $("secMsg").textContent = ""; openDlg("secDlg"); return; }
+    if (!confirm("Withdraw your interest in a second cheer team?")) return;
+    await saveSecond(false);
+  });
+  $("secOk").addEventListener("change", () => { $("secSend").disabled = !$("secOk").checked; });
+  async function saveSecond(on) {
+    if (P.demo) { P.secondInterest = on; renderSecond(); closeDlg("secDlg"); note.textContent = "Demo only. Nothing was saved."; return true; }
+    try { const d = await withTimeout(dbReady, 8000); await withTimeout(d.second(P.code, on), 10000); P.secondInterest = on; renderSecond(); return true; }
+    catch (e) { return false; }
+  }
+  $("secForm").addEventListener("submit", async e => {
+    e.preventDefault(); if (!$("secOk").checked) return;
+    $("secSend").disabled = true; $("secMsg").textContent = "Saving…";
+    if (await saveSecond(true)) closeDlg("secDlg");
+    else { $("secMsg").textContent = "We couldn't save that. Check your internet and try again."; $("secSend").disabled = false; }
+  });
+  $("chat").addEventListener("click", () => respond("chat"));
+})();
+</script>
+<script type="module" src="db.js"></script>
+<!-- visitor count: eod-reveal.goatcounter.com -->
+<script data-goatcounter="https://eod-reveal.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

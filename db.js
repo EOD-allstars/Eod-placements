@@ -1,7 +1,7 @@
 // Family-side database access for the EOD Decision Day site.
 // Families never sign in: knowing a code is what unlocks a placement, and only after release.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, updateDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const db = getFirestore(initializeApp({
   apiKey: "AIzaSyBz7Tjw7siXLx7cnCIZXhLzxy2YNI7ICxY",
@@ -57,6 +57,16 @@ window.EODdb = {
   },
   async second(code, on) {
     await updateDoc(doc(db, "placements", code), { secondInterest: !!on, secondAt: serverTimestamp() });
+  },
+  // Extra class and private lesson requests. One per athlete per style: the id is "<code>_cheer", "<code>_dance" or "<code>_extra".
+  async lessonsFor(code) {
+    const out = {};
+    await Promise.all(["cheer", "dance", "extra"].map(async k => { try { const s = await getDoc(doc(db, "lessons", `${code}_${k}`)); out[k] = s.exists(); } catch (e) { out[k] = false; } }));
+    return out;
+  },
+  async lesson(id, l) {
+    await setDoc(doc(db, "lessons", id), { forCode: l.forCode, fromCode: l.fromCode, athlete: l.athlete, teams: l.teams, kind: l.kind, style: l.style, type: l.type,
+      days: l.days, times: l.times, coaches: l.coaches, classes: l.classes, note: l.note, status: "new", at: serverTimestamp() });
   },
   async requestCode(r) {
     await addDoc(collection(db, "requests"), { first: r.first, last: r.last, dob: r.dob, email: r.email, ...(r.phone ? { phone: r.phone } : {}), status: "new", at: serverTimestamp() });
