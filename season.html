@@ -2226,7 +2226,9 @@ const S = (() => {
   // enrolment: the date staff pick, and whether it has passed (end of that day in Sydney)
   // new athletes can have a stricter date than current athletes
   // only new athletes get a cut-off date; current athletes never see one (whatever is in the current-athletes box)
-  const enrolDay = () => (P && P.isNew) ? SET.enrolByNew : "";
+  // season page: everyone (new and current athletes) enrols by 20 January
+  const ENROL_BY = "2027-01-20";
+  const enrolDay = () => ENROL_BY;
   const enrolDate = () => { const v = enrolDay(); if (!v) return null; const d = new Date(v + "T23:59:59+11:00"); return isNaN(d) ? null : d; };
   const enrolLabel = () => { const d = enrolDate(); return d ? new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", weekday: "long", day: "numeric", month: "long" }).format(d) : ""; };
   const enrolLate = () => { const d = enrolDate(); return !!d && Date.now() > d.getTime(); };
@@ -2250,7 +2252,7 @@ const S = (() => {
     const a = $("accept"), wrap = $("acceptWrap"), url = enrolUrl(), el = $("enrolLink"), when = enrolLabel(), late = enrolLate();
     a.disabled = false; wrap.hidden = false; el.hidden = true; $("chat").hidden = true;
     $("acceptText").textContent = "Enrol now";
-    $("deadline").textContent = !when ? "" : late ? `Enrolment was due ${when}. Please complete it as soon as possible.` : `Please accept and enrol by ${when}`;
+    $("deadline").textContent = !when ? "" : late ? `Enrolment was due ${when}. Please complete it as soon as possible.` : `Enrolment due by ${when}`;
     $("deadline").classList.toggle("late", late);
     if (P.status === "accepted") {
       wrap.hidden = true;
