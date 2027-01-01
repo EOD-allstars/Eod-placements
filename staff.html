@@ -95,8 +95,13 @@ input::placeholder, textarea::placeholder { color: rgba(236,233,239,.35); }
 .chnote { grid-column: 1 / -1; } .chnote input { padding: 8px 12px; font-size: 14px; font-weight: 500; }
 .chbtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
 .chsel { font: 800 12px var(--display); color: var(--chrome); background: rgba(0,0,0,.45); border: 1.5px solid rgba(255,255,255,.35); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
-.chrow[data-fs="noresponse"] .chsel { border-color: var(--warn); color: var(--warn); }
-.chrow[data-fs="notreturning"] { opacity: .6; } .chrow[data-fs="notreturning"] .chsel { border-color: var(--bad); color: var(--bad); }
+.chrow[data-fs="unsure"] .chsel { border-color: var(--warn); color: var(--warn); }
+.chrow[data-fs="pending"] .chsel { border-color: var(--ok, #6fd39a); color: var(--ok, #6fd39a); }
+.chrow[data-fs="out"] { opacity: .65; } .chrow[data-fs="out"] .chsel { border-color: var(--bad); color: var(--bad); }
+.chgrp { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 14px; margin-top: 10px; border-top: 1px solid var(--line); background: rgba(255,255,255,.04); border-radius: 12px; cursor: pointer; color: inherit; border: 0; font: inherit; }
+.chgrp span { font: 800 14px var(--display); } .chgrp small { color: #8C858B; font-size: 12px; }
+.chwas { display: block; color: var(--warn); font-size: 11px; margin-top: 3px; }
+.unq { color: var(--warn); font-weight: 900; }
 .chtip { position: fixed; z-index: 40; background: #000; border: 1px solid var(--pink); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; max-width: 280px; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
 .chtip b { color: var(--pink-soft); }
 @media (max-width: 640px) { .chrow { grid-template-columns: minmax(0, 1fr); } .chbtns { justify-content: flex-start; } }
@@ -286,7 +291,7 @@ tr.gone td:last-child { opacity: 1; }
     <!-- teams sheet: every team, coloured by enrolled / accepted / not yet -->
     <section class="panel" id="tab-sheet" role="tabpanel" aria-labelledby="t-sheet" hidden>
       <div class="row" style="justify-content:space-between">
-        <div class="legend"><span class="lg"><i class="enrolled"></i>Enrolled <b id="shE">0</b></span><span class="lg"><i class="accepted"></i>Accepted <b id="shA">0</b></span><span class="lg"><i class="not"></i>Not accepted <b id="shN">0</b></span></div>
+        <div class="legend"><span class="lg"><i class="enrolled"></i>Enrolled <b id="shE">0</b></span><span class="lg"><i class="accepted"></i>Accepted <b id="shA">0</b></span><span class="lg"><i class="not"></i>Not accepted <b id="shN">0</b></span><span class="lg">** Pending acceptance</span><span class="lg"><b class="unq">?</b> Unsure</span></div>
         <div class="row"><input type="search" id="shQ" placeholder="Find athlete" aria-label="Find athlete" style="width:200px"><button class="btn ghost small" id="shUp" type="button">Upload enrolments</button><input type="file" id="shFile" accept=".csv,text/csv" hidden></div>
       </div>
       <p class="help" id="shHelp">Enrolled comes from the 2027 Enrolment form. In Jotform, download the submissions as a CSV and upload it here. Tap a name to mark it enrolled by hand.</p>
@@ -301,7 +306,7 @@ tr.gone td:last-child { opacity: 1; }
         <h2 style="margin:0">Not accepted yet <span class="sub" id="chTotal"></span></h2>
         <input type="search" id="chQ" placeholder="Search name or team" aria-label="Search" style="width:240px">
       </div>
-      <p class="help">Everyone who hasn't accepted their 2027 placement. Families who have enrolled, or who wanted a chat and are marked done in Need help, aren't listed. Reminder text opens your messages with a ready-to-send text, and its link opens straight to their placement. Each text or email you start is counted next to their name: hover or tap the number to see when.</p>
+      <p class="help">Everyone who hasn't accepted their 2027 placement. Use the status box: <b>Pending acceptance **</b> counts them as accepted on team lists, <b>Unsure</b> keeps them on team lists, and <b>No response / not enrolling</b> takes them off team lists (you can change it back at the bottom). Families who have enrolled, or who wanted a chat and are marked done in Need help, aren't listed. Reminder text opens your messages with a ready-to-send text, and its link opens straight to their placement. Each text or email you start is counted next to their name: hover or tap the number to see when.</p>
       <p class="msg" id="chMsg" aria-live="polite"></p>
       <div class="chlist" id="chList"></div>
       <div class="chtip" id="chTip" hidden></div>
@@ -612,14 +617,14 @@ const SHEET_GROUPS = {
 const ST_RANK = { enrolled: 0, accepted: 1, not: 2 };
 let sheetKind = "cheer", sheetLv = 0;
 const nameKey = s => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
-function sheetStatus(a, pl) { return a.enrolled ? "enrolled" : pl.status === "accepted" ? "accepted" : "not"; }
+function sheetStatus(a, pl) { return a.enrolled ? "enrolled" : (pl.status === "accepted" || pl.followStatus === "pending") ? "accepted" : "not"; }
 function renderSheet() {
   const teams = new Map(); const tot = { enrolled: 0, accepted: 0, not: 0 };
   roster.forEach(a => {
     const pl = a.code ? placements.get(a.code) : null;
     if (!pl || pl.leaving || !(pl.teams || []).length) return;
     const st = sheetStatus(a, pl); tot[st]++;
-    pl.teams.forEach((t, i) => { if (!teams.has(t)) teams.set(t, []); teams.get(t).push({ a, st, sty: (pl.styles || [])[i] || "" }); });
+    pl.teams.forEach((t, i) => { if (!teams.has(t)) teams.set(t, []); teams.get(t).push({ a, st, sty: (pl.styles || [])[i] || "", fs: a.enrolled || pl.status === "accepted" ? "" : pl.followStatus || "" }); });
   });
   $("shE").textContent = tot.enrolled; $("shA").textContent = tot.accepted; $("shN").textContent = tot.not;
   const known = new Set(Object.values(SHEET_GROUPS).flat().flatMap(g => g[1]));
@@ -639,7 +644,7 @@ function renderSheet() {
     h += "</tr></thead><tbody>";
     for (let r = 0; r < n; r++) {
       h += `<tr><td class="rn">${r + 2}</td>`;
-      cols.forEach(c => { const x = c[r]; h += x ? `<td class="${x.st}" data-id="${escHtml(x.a.id)}">${escHtml(fullName(x.a))}${x.sty && !x.sty.includes("&") ? ` <small>${escHtml(x.sty)}</small>` : ""}</td>` : "<td></td>"; });
+      cols.forEach(c => { const x = c[r]; h += x ? `<td class="${x.st}" data-id="${escHtml(x.a.id)}">${escHtml(fullName(x.a))}${x.fs === "pending" ? " **" : x.fs === "unsure" ? ' <b class="unq" title="Unsure, need to contact">?</b>' : ""}${x.sty && !x.sty.includes("&") ? ` <small>${escHtml(x.sty)}</small>` : ""}</td>` : "<td></td>"; });
       h += "</tr>";
     }
     out += h + "</tbody></table></div>";
@@ -695,34 +700,54 @@ const firstOf = v => { v = String(v || "").trim(); return v && !v.includes("@") 
 const reminderText = a => { const f = a.firstName ? cap(a.firstName.toLowerCase()) : "your athlete", hi = firstOf(a.parentName);
   return `Hi${hi ? " " + hi : ""}! Just a friendly reminder to accept ${f}'s 2027 team placement on The Pink Reveal 💗\n\nTap here and it'll open straight to ${f}'s placement:\n${codeLink(a)}\n\nAny questions, just let us know.\nEOD Allstars`; };
 const contactsOf = pl => Array.isArray(pl.contacts) ? pl.contacts : [];
-function chaseList() {
-  const q = $("chQ").value.trim().toLowerCase();
-  return roster.filter(a => { const pl = a.code && placements.get(a.code); return pl && !pl.leaving && (pl.teams || []).length && pl.status !== "accepted" && !a.enrolled && !(pl.status === "chat" && pl.chatDone); })
-    .filter(a => !q || (fullName(a) + " " + (placements.get(a.code).teams || []).join(" ")).toLowerCase().includes(q));
-}
+const FS_OPTS = [["", "Status"], ["pending", "Pending acceptance **"], ["unsure", "Unsure, need to contact"], ["out", "No response / not enrolling"]];
+const fsOf = pl => ["pending", "unsure", "out"].includes(pl.followStatus) ? pl.followStatus : "";
+const chaseBase = () => roster.filter(a => { const pl = a.code && placements.get(a.code); return pl && (pl.teams || []).length && pl.status !== "accepted" && !a.enrolled && !(pl.status === "chat" && pl.chatDone); });
+const chaseQ = list => { const q = $("chQ").value.trim().toLowerCase(); return list.filter(a => !q || (fullName(a) + " " + (placements.get(a.code).teams || []).join(" ")).toLowerCase().includes(q)); };
+function chaseList() { return chaseQ(chaseBase().filter(a => { const pl = placements.get(a.code); return !pl.leaving && fsOf(pl) !== "pending"; })); }
+let chOpen = { pending: true, out: false };
 function renderChase() {
-  const all = roster.filter(a => { const pl = a.code && placements.get(a.code); return pl && !pl.leaving && (pl.teams || []).length && pl.status !== "accepted" && !a.enrolled && !(pl.status === "chat" && pl.chatDone); });
-  $("chCnt").textContent = all.length; $("chCnt").hidden = !all.length; $("chTotal").textContent = `· ${all.length}`;
-  const list = chaseList(), box = $("chList"); box.innerHTML = "";
-  if (!list.length) { box.innerHTML = `<p class="sub" style="padding:16px">${all.length ? "No one matches that search." : "Everyone has accepted. 🎉"}</p>`; return; }
-  list.forEach(a => {
+  const base = chaseBase(), main = base.filter(a => { const pl = placements.get(a.code); return !pl.leaving && fsOf(pl) !== "pending"; });
+  const pend = base.filter(a => { const pl = placements.get(a.code); return !pl.leaving && fsOf(pl) === "pending"; });
+  const out = roster.filter(a => { const pl = a.code && placements.get(a.code); return pl && pl.leaving && (pl.teams || []).length && !a.enrolled; });
+  $("chCnt").textContent = main.length; $("chCnt").hidden = !main.length; $("chTotal").textContent = `· ${main.length}`;
+  const box = $("chList"); box.innerHTML = "";
+  const list = chaseQ(main);
+  if (!list.length) { const p = document.createElement("p"); p.className = "sub"; p.style.padding = "16px"; p.textContent = main.length ? "No one matches that search." : "Everyone has accepted or been sorted. 🎉"; box.append(p); }
+  list.forEach(a => box.append(chaseRow(a)));
+  [["pending", "Pending acceptance **", "Counted as accepted on team lists, marked **. They still need to tap accept, so reminders still work.", pend],
+   ["out", "No response / not enrolling", "Taken off team lists and counts. Change their status to put them back.", out]].forEach(([k, title, help, arr]) => {
+    const rows = chaseQ(arr); if (!arr.length) return;
+    const h = document.createElement("button"); h.type = "button"; h.className = "chgrp"; h.setAttribute("aria-expanded", chOpen[k]);
+    h.innerHTML = `<span>${chOpen[k] ? "▾" : "▸"} ${escHtml(title)} · ${arr.length}</span><small>${escHtml(help)}</small>`;
+    h.onclick = () => { chOpen[k] = !chOpen[k]; renderChase(); }; box.append(h);
+    if (chOpen[k]) rows.forEach(a => box.append(chaseRow(a, k === "out")));
+  });
+}
+function chaseRow(a, isOut) {
     const pl = placements.get(a.code), n = contactsOf(pl).length, row = document.createElement("div"); row.className = "chrow";
     const nm = document.createElement("div"); nm.className = "chname";
     const cnt = document.createElement("button"); cnt.type = "button"; cnt.className = "chn" + (n ? " has" : ""); cnt.textContent = n; cnt.setAttribute("aria-label", `Contacted ${n} time${n === 1 ? "" : "s"}`);
     cnt.addEventListener("mouseenter", () => showTip(cnt, pl)); cnt.addEventListener("mouseleave", hideTip); cnt.addEventListener("focus", () => showTip(cnt, pl)); cnt.addEventListener("blur", hideTip);
     cnt.addEventListener("click", e => { e.stopPropagation(); $("chTip").hidden ? showTip(cnt, pl) : hideTip(); });
-    const t = document.createElement("span"); t.textContent = fullName(a);
+    const t = document.createElement("span"); t.textContent = fullName(a) + (fsOf(pl) === "pending" ? " **" : "");
     nm.append(cnt, t, " ", statusChip(pl));
+    if (["noresponse", "notreturning"].includes(pl.followStatus)) { const w = document.createElement("small"); w.className = "chwas"; w.textContent = "Was marked " + (pl.followStatus === "noresponse" ? "No response" : "Not returning") + ". Choose a new status."; nm.append(w); }
     const tm = document.createElement("div"); tm.className = "chteams"; tm.textContent = (pl.teams || []).map(x => x === "LD" ? "Lady Diamonds" : x).join(" · ");
     const bt = document.createElement("div"); bt.className = "chbtns";
     const b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn small"; b1.textContent = "💬 Reminder text"; b1.onclick = () => sendReminder(a, pl);
     const b2 = document.createElement("button"); b2.type = "button"; b2.className = "btn ghost small"; b2.textContent = "✉️ Custom email"; b2.onclick = () => sendEmail(a, pl);
     const sel = document.createElement("select"); sel.className = "chsel"; sel.setAttribute("aria-label", "Follow up status for " + fullName(a));
-    [["", "Status"], ["noresponse", "No response"], ["notreturning", "Not returning"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; sel.append(o); });
-    sel.value = pl.followStatus || ""; sel.dataset.v = sel.value; row.dataset.fs = sel.value;
+    FS_OPTS.forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; sel.append(o); });
+    const cur = pl.leaving ? "out" : fsOf(pl) === "out" ? "" : fsOf(pl); sel.value = cur; row.dataset.fs = cur;
     sel.addEventListener("change", async () => { const v = sel.value;
-      try { await setDoc(doc(db, "placements", a.code), { followStatus: v || deleteField(), followStatusBy: meName() }, { merge: true }); pl.followStatus = v; row.dataset.fs = v; say("chMsg", `${fullName(a)}: ${v ? sel.selectedOptions[0].textContent : "status cleared"}.`, "ok"); }
-      catch (e) { sel.value = pl.followStatus || ""; say("chMsg", "Couldn't save the status. Try again.", "err"); } });
+      const upd = { followStatus: v || deleteField(), followStatusBy: meName() };
+      if (v === "out") { upd.leaving = true; upd.leavingBy = meName(); } else if (pl.leaving) { upd.leaving = deleteField(); upd.leavingBy = deleteField(); }
+      try { await setDoc(doc(db, "placements", a.code), upd, { merge: true });
+        pl.followStatus = v; if (v === "out") { pl.leaving = true; pl.leavingBy = meName(); } else { delete pl.leaving; delete pl.leavingBy; }
+        say("chMsg", v === "out" ? `${fullName(a)} taken off team lists. Find them under No response / not enrolling to change it back.` : v === "pending" ? `${fullName(a)} marked pending acceptance **. Counted as accepted on team lists.` : v === "unsure" ? `${fullName(a)} marked unsure. They stay on team lists.` : `${fullName(a)}: status cleared.`, "ok");
+        renderChase(); renderSheet(); renderFollow(); renderAthletes(); }
+      catch (e) { sel.value = cur; say("chMsg", "Couldn't save the status. Try again.", "err"); } });
     const b3 = document.createElement("button"); b3.type = "button"; b3.className = "btn ghost small"; b3.textContent = "🔗 Copy link";
     b3.onclick = async () => { try { await navigator.clipboard.writeText(acceptLink(a)); b3.textContent = "Copied ✓"; say("chMsg", `${fullName(a)}'s link copied. It opens straight to their accept page.`, "ok"); }
       catch (e) { say("chMsg", acceptLink(a), ""); } setTimeout(() => { b3.textContent = "🔗 Copy link"; }, 1800); };
@@ -733,8 +758,7 @@ function renderChase() {
       try { await setDoc(doc(db, "placements", a.code), { followNote: v || deleteField(), followNoteBy: meName() }, { merge: true }); pl.followNote = v; say("chMsg", `Note saved for ${fullName(a)}.`, "ok"); }
       catch (e) { say("chMsg", "Couldn't save the note. Try again.", "err"); } });
     nt.append(inp);
-    row.append(nm, tm, bt, nt); box.append(row);
-  });
+    row.append(nm, tm, bt, nt); return row;
 }
 function showTip(el, pl) {
   const c = contactsOf(pl), tip = $("chTip");
