@@ -47,3 +47,6 @@ window.EOD_TIMETABLE = {
   "Tiny Intermediate": [["Thu", "4:00", "6:00", "Team training", "", "Dance 02"]],
   "Kitten Krew": [["Thu", "4:00", "6:00", "Team training", "", "Dance 02"]],
 };
+
+// The site calls Lady Diamonds "LD"
+window.EOD_TIMETABLE["LD"] = window.EOD_TIMETABLE["Lady Diamonds"];
