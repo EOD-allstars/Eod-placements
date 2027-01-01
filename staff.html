@@ -127,6 +127,11 @@ input::placeholder, textarea::placeholder { color: rgba(236,233,239,.35); }
 .sgrid td.enrolled { background: #FF6FB5; color: #2a0617; } .sgrid td.accepted { background: linear-gradient(180deg,#ECECF0,#C9C9CF); color: #17161A; } .sgrid td.not { background: #000; color: #F1F1F1; }
 .sgrid td[data-id] { cursor: pointer; } .sgrid td.dim { opacity: .15; }
 .stabs { display: flex; background: #0E0D11; border-bottom: 1px solid #2A2830; padding-left: 40px; }
+.txchk { border-left: 4px solid #8C858B; padding: 8px 12px; margin: 10px 0; background: rgba(255,255,255,.03); border-radius: 0 10px 10px 0; }
+.txchk.bad { border-color: #FF8FA8; } .txchk.warn { border-color: #FFC56B; } .txchk.info { border-color: #7DB7FF; }
+.txchk h3 { margin: 0 0 2px; font-size: 15px; } .txchk table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+.txchk td { padding: 5px 6px; border-top: 1px solid rgba(255,255,255,.07); vertical-align: top; } .txchk td:last-child { color: #B9AEB6; }
+.txprev { margin: 10px 0; } .txprev summary { cursor: pointer; font-weight: 700; color: #F7A8D3; } .txprev pre { white-space: pre-wrap; font: 500 13px/1.5 var(--display, Arial); background: rgba(255,255,255,.05); border-radius: 12px; padding: 12px; }
 .slv { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #2A2830; overflow-x: auto; }
 .slv button { border: 1px solid #3A3640; background: #000; color: #ECE9EF; border-radius: 999px; padding: 7px 14px; font: 700 13px Arial, sans-serif; cursor: pointer; white-space: nowrap; }
 .slv button span { color: #8C858B; font-weight: 400; margin-left: 4px; } .slv button.on { background: #FF6FB5; border-color: #FF6FB5; color: #1A0712; } .slv button.on span { color: #3d0a24; }
@@ -278,6 +283,7 @@ tr.gone td:last-child { opacity: 1; }
       <button class="tab" role="tab" id="t-follow" aria-controls="tab-follow" aria-selected="false" type="button">Follow up<b class="cnt" id="chCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-requests" aria-controls="tab-requests" aria-selected="false" type="button">Code requests<b class="cnt" id="rqCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-help" aria-controls="tab-help" aria-selected="false" type="button">Need help<b class="cnt" id="hpCnt" hidden></b></button>
+      <button class="tab" role="tab" id="t-texts" aria-controls="tab-texts" aria-selected="false" type="button">Season texts<b class="cnt" id="txCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-lessons" aria-controls="tab-lessons" aria-selected="false" type="button">Privates<b class="cnt" id="lsCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-setup" aria-selected="false" type="button">Setup</button>
     </div>
@@ -429,6 +435,24 @@ tr.gone td:last-child { opacity: 1; }
       <div class="stack" id="rqList" style="gap:10px"></div>
     </section>
 
+    <!-- season texts: one text per family with their season page link -->
+    <section class="panel" id="tab-texts" role="tabpanel" aria-labelledby="t-texts" hidden>
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Season texts <span class="sub" id="txTotal"></span></h2>
+        <input type="search" id="txQ" placeholder="Search family" aria-label="Search" style="width:220px">
+      </div>
+      <p class="help">One text per family, sent from your own phone. Siblings share one text, and their link shows every child. Tap <b>Text next family</b>: Messages opens with the text ready, you tap send, then come back and tap it again for the next family. Each family is ticked off when you open their text, so two people can share the job without doubling up. Tap <b>Not sent</b> if you didn't send one.</p>
+      <div class="txnext" id="txNext"></div>
+      <details class="txprev"><summary>Preview the text</summary><pre id="txPrev"></pre></details>
+      <details class="txprev" id="txCheckBox"><summary>Check the list before sending <span id="txWarn"></span></summary>
+        <div id="txCheck"></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost small" id="txCsv" type="button">Download full list (CSV)</button></div>
+      </details>
+      <p class="msg" id="txMsg" aria-live="polite"></p>
+      <div class="slv" id="txKind"></div>
+      <div class="stack" id="txList" style="gap:8px"></div>
+    </section>
+
     <!-- private lesson and extra class requests -->
     <section class="panel" id="tab-lessons" role="tabpanel" aria-labelledby="t-lessons" hidden>
       <div class="row" style="justify-content:space-between">
@@ -552,7 +576,7 @@ async function loadAll() {
   if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
   oldRelease = s.exists() && !!s.data().releaseAt;
   renderAthletes(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow(); renderSheet(); renderChase();
-  loadRequests(); loadHelp(); loadLessons(); syncSiblings();
+  loadRequests(); loadHelp(); loadLessons(); syncSiblings(); renderTexts();
   loadEntries();
 }
 // how many times each code has been typed in on the reveal page (from GoatCounter)
@@ -802,7 +826,7 @@ async function sendEmail(a, pl) {
 $("chQ").addEventListener("input", renderChase);
 
 // ---------- tabs ----------
-const TABS = ["athletes", "sheet", "follow", "requests", "help", "lessons", "setup"], SUBS = ["add", "teams", "info", "settings", "cards"];
+const TABS = ["athletes", "sheet", "follow", "requests", "help", "texts", "lessons", "setup"], SUBS = ["add", "teams", "info", "settings", "cards"];
 let setupSub = "add";
 function openTab(t) {
   TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); if (u !== "setup") $("tab-" + u).hidden = u !== t; });
@@ -1601,6 +1625,103 @@ async function syncSiblings() {
     if (want.join() !== have.join()) { ops.push([doc(db, "placements", a.code), { sibs: want.length ? want : deleteField() }]); pl.sibs = want; } });
   if (ops.length) try { await commitAll(ops); } catch (e) {}
 }
+
+// ---------- season texts ----------
+let txKind = "todo";
+function families() {
+  const by = new Map();
+  roster.forEach(a => { const pl = a.code && placements.get(a.code); if (!pl || pl.leaving || !(pl.teams || []).length) return;
+    const k = String(a.parentEmail || "").trim().toLowerCase() || "id:" + a.id; if (!by.has(k)) by.set(k, []); by.get(k).push(a); });
+  return [...by.values()].map(kids => { kids.sort((x, y) => (x.firstName || "").localeCompare(y.firstName || ""));
+    const ph = kids.map(a => mobileOf(a.parentPhone)).find(Boolean) || "", sent = kids.map(a => placements.get(a.code)).find(p => p.seasonTextAt);
+    return { kids, ph, email: kids.map(a => a.parentEmail).find(Boolean) || "", parent: kids.map(a => a.parentName).find(Boolean) || "", sent: sent ? { at: sent.seasonTextAt, by: sent.seasonTextBy } : null, last: kids[0].lastName || "" }; })
+    .sort((a, b) => a.last.localeCompare(b.last) || (a.kids[0].firstName || "").localeCompare(b.kids[0].firstName || ""));
+}
+const famNames = f => { const n = f.kids.map(a => cap(String(a.firstName || "").toLowerCase())); return n.length > 1 ? n.slice(0, -1).join(", ") + " & " + n[n.length - 1] : n[0]; };
+function familyText(f) { const hi = firstOf(f.parent);
+  return `Hi${hi ? " " + hi : ""}! Your family's 2027 timetable is ready 💗\n\nView your timetable, enrol, and apply for extra classes and private lessons here:\n${seasonLink(f.kids[0])}\n\nThe EOD app is coming soon. Families who have enrolled will have access when it's released.\n\nEnrolment is due by Wednesday 20 January.\n\nEOD Allstars`; }
+async function markText(f, on) {
+  const ops = f.kids.map(a => [doc(db, "placements", a.code), on ? { seasonTextAt: Date.now(), seasonTextBy: meName() } : { seasonTextAt: deleteField(), seasonTextBy: deleteField() }]);
+  await commitAll(ops); f.kids.forEach(a => { const p = placements.get(a.code); if (on) { p.seasonTextAt = Date.now(); p.seasonTextBy = meName(); } else { delete p.seasonTextAt; delete p.seasonTextBy; } });
+}
+async function sendFamilyText(f) {
+  const msg = familyText(f); try { await navigator.clipboard.writeText(msg); } catch (e) {}
+  try { await markText(f, true); } catch (e) { say("txMsg", "Couldn't save that it was sent. Check your internet.", "err"); }
+  renderTexts(); say("txMsg", `Text for the ${f.last || famNames(f)} family opened. Tap send in Messages, then come back for the next one.`, "ok");
+  location.href = `sms:${f.ph}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?"}body=${encodeURIComponent(msg)}`;
+}
+function renderTexts() {
+  const all = families(), withPh = all.filter(f => f.ph), todo = withPh.filter(f => !f.sent), done = withPh.filter(f => f.sent), noPh = all.filter(f => !f.ph);
+  $("txCnt").textContent = todo.length; $("txCnt").hidden = !todo.length; $("txTotal").textContent = `· ${all.length} families`;
+  const nb = $("txNext"); nb.replaceChildren();
+  if (todo.length) { const f = todo[0], b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.cssText = "font-size:18px;padding:16px 22px;width:100%";
+    b.textContent = `💬 Text next family: ${famNames(f)} ${f.last}`; b.onclick = () => sendFamilyText(f);
+    const p = document.createElement("p"); p.className = "sub"; p.style.margin = "6px 0 0"; p.textContent = `${todo.length} to go · ${done.length} sent · ${noPh.length} with no mobile (email them instead)`; nb.append(b, p); }
+  else { const p = document.createElement("p"); p.className = "sub"; p.textContent = withPh.length ? `All ${done.length} families with a mobile have been texted. 🎉 ${noPh.length} have no mobile.` : "No families yet."; nb.append(p); }
+  $("txPrev").textContent = all[0] ? familyText(all[0]) : ""; renderCheck();
+  $("txKind").innerHTML = [["todo", "To send", todo.length], ["done", "Sent", done.length], ["noph", "No mobile", noPh.length]].map(([k, l, n]) => `<button type="button" class="${k === txKind ? "on" : ""}" data-k="${k}">${l} <span>${n}</span></button>`).join("");
+  const q = $("txQ").value.trim().toLowerCase(), list = (txKind === "todo" ? todo : txKind === "done" ? done : noPh).filter(f => !q || (famNames(f) + " " + f.last + " " + f.parent + " " + f.email + " " + f.ph).toLowerCase().includes(q));
+  const box = $("txList"); box.replaceChildren();
+  if (!list.length) { const p = document.createElement("p"); p.className = "sub"; p.textContent = "No families here."; box.append(p); return; }
+  list.forEach(f => {
+    const c = document.createElement("div"); c.className = "rq" + (f.sent ? " sent" : "");
+    const info = document.createElement("div"); const t = document.createElement("h3"); t.textContent = `${famNames(f)} ${f.last}`;
+    if (f.sent) { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "8px"; k.textContent = "Sent" + (f.sent.by ? " · " + f.sent.by : "") + " · " + new Date(f.sent.at).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); t.append(k); }
+    const sub = document.createElement("p"); sub.className = "sub"; sub.textContent = [f.parent, f.ph, f.email].filter(Boolean).join(" · "); info.append(t, sub);
+    const acts = document.createElement("div"); acts.className = "row"; acts.style.gap = "6px";
+    if (f.ph) { const b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (f.sent ? " ghost" : ""); b.textContent = f.sent ? "Text again" : "💬 Text"; b.onclick = () => sendFamilyText(f); acts.append(b); }
+    const cp = document.createElement("button"); cp.type = "button"; cp.className = "btn ghost small"; cp.textContent = "Copy message";
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(familyText(f)); cp.textContent = "Copied ✓"; } catch (e) { say("txMsg", familyText(f), ""); } };
+    acts.append(cp);
+    if (f.email) { const em = document.createElement("a"); em.className = "btn ghost small"; em.style.textDecoration = "none"; em.textContent = "Email"; em.href = `mailto:${encodeURIComponent(f.email)}?subject=${encodeURIComponent("Your family's 2027 EOD timetable")}&body=${encodeURIComponent(familyText(f))}`;
+      em.addEventListener("click", () => { markText(f, true).then(renderTexts).catch(() => {}); }); acts.append(em); }
+    if (f.sent) { const u = document.createElement("button"); u.type = "button"; u.className = "btn ghost small"; u.textContent = "Not sent"; u.onclick = async () => { try { await markText(f, false); renderTexts(); } catch (e) { say("txMsg", "Couldn't save. Try again.", "err"); } }; acts.append(u); }
+    info.append(acts); c.append(info); box.append(c);
+  });
+}
+function checkFamilies() {
+  const all = families(), out = [];
+  const add = (level, title, help, rows) => { if (rows.length) out.push({ level, title, help, rows }); };
+  const inList = new Set(all.flatMap(f => f.kids.map(a => a.id)));
+  // athletes not getting a text at all
+  add("warn", "Not in the list (won't get a text)", "Only athletes with a code and teams, who aren't marked not continuing, are included.",
+    roster.filter(a => !inList.has(a.id)).map(a => { const pl = a.code && placements.get(a.code); return [fullName(a), !a.code ? "No code" : !pl ? "No placement published" : pl.leaving ? "Not continuing / no response" : "No teams"]; }));
+  add("bad", "No mobile number", "They won't get a text. Use the Email button under No mobile, or call them.",
+    all.filter(f => !f.ph).map(f => [`${famNames(f)} ${f.last}`, f.email || "No email either"]));
+  add("warn", "Mobile number looks wrong", "There's a phone on file but it isn't an Australian mobile (04xx xxx xxx), so it was skipped.",
+    all.filter(f => !f.ph && f.kids.some(a => String(a.parentPhone || "").trim())).map(f => [`${famNames(f)} ${f.last}`, f.kids.map(a => a.parentPhone).filter(Boolean).join(", ")]));
+  add("warn", "Siblings with different phone numbers", "Grouped as siblings by parent email. Only the first number gets the text.",
+    all.filter(f => new Set(f.kids.map(a => mobileOf(a.parentPhone)).filter(Boolean)).size > 1).map(f => [`${famNames(f)} ${f.last}`, `Texting ${f.ph}. Others: ${[...new Set(f.kids.map(a => mobileOf(a.parentPhone)).filter(Boolean))].filter(p => p !== f.ph).join(", ")}`]));
+  // possible siblings not grouped: same mobile in two different families
+  const byPh = new Map(); all.forEach(f => new Set(f.kids.map(k => mobileOf(k.parentPhone)).filter(Boolean)).forEach(ph => { if (!byPh.has(ph)) byPh.set(ph, []); byPh.get(ph).push(f); }));
+  add("bad", "Same mobile, different families", "These families share a phone number but have different parent emails, so they'd get 2 texts and the season page won't show them as siblings. If they're one family, fix the parent email in your athlete list (Setup, then Add athletes).",
+    [...byPh.values()].filter(l => l.length > 1).map(l => [l.map(f => `${famNames(f)} ${f.last}`).join(" + "), `${[...byPh.entries()].find(e => e[1] === l)[0]} · ${l.map(f => f.email || "no email").join(" / ")}`]));
+  add("warn", "Siblings with different surnames", "Grouped because they share a parent email. Usually fine (blended families), but check it isn't a typo.",
+    all.filter(f => new Set(f.kids.map(a => String(a.lastName || "").toLowerCase())).size > 1).map(f => [f.kids.map(fullName).join(" + "), f.email]));
+  add("info", "No parent name", "The text will just say \"Hi!\".", all.filter(f => f.ph && !firstOf(f.parent)).map(f => [`${famNames(f)} ${f.last}`, f.ph]));
+  add("info", "Sibling families (one text each)", "Check these are the right children together.", all.filter(f => f.kids.length > 1).map(f => [f.kids.map(fullName).join(" + "), [f.parent, f.ph].filter(Boolean).join(" · ")]));
+  return out;
+}
+function renderCheck() {
+  const res = checkFamilies(), box = $("txCheck"); box.replaceChildren();
+  const bad = res.filter(r => r.level !== "info").reduce((n, r) => n + r.rows.length, 0);
+  $("txWarn").textContent = bad ? ` · ${bad} to check` : " · looks good ✓"; $("txWarn").style.color = bad ? "#FFC56B" : "#8FE0B2";
+  res.forEach(r => {
+    const d = document.createElement("div"); d.className = "txchk " + r.level;
+    const h = document.createElement("h3"); h.textContent = `${r.title} · ${r.rows.length}`; const p = document.createElement("p"); p.className = "sub"; p.textContent = r.help;
+    const t = document.createElement("table"); r.rows.forEach(([a, b]) => { const tr = t.insertRow(); tr.insertCell().textContent = a; tr.insertCell().textContent = b; });
+    d.append(h, p, t); box.append(d);
+  });
+  if (!res.length) { const p = document.createElement("p"); p.className = "sub"; p.textContent = "Nothing to check."; box.append(p); }
+}
+$("txCsv").addEventListener("click", () => {
+  const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+  const rows = [["Family", "Children", "Teams", "Parent name", "Mobile (texted)", "Parent email", "Season link", "Sent", "Sent by"]].concat(families().map(f => [f.last, f.kids.map(fullName).join(" + "), f.kids.map(a => `${a.firstName}: ${teamsText(placements.get(a.code), " / ")}`).join(" | "), f.parent, f.ph || "NO MOBILE", f.email, seasonLink(f.kids[0]), f.sent ? new Date(f.sent.at).toLocaleString("en-AU") : "", f.sent ? f.sent.by : ""]));
+  download("EOD-season-text-list.csv", rows.map(r => r.map(q).join(",")).join("\n"));
+});
+$("txKind").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; txKind = b.dataset.k; renderTexts(); });
+$("txQ").addEventListener("input", renderTexts);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && roster.length) renderTexts(); });
 
 // ---------- private lesson and extra class requests ----------
 let lessons = [], lsKind = "all";
