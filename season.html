@@ -1995,13 +1995,14 @@ const S = (() => {
     $("hubNote").hidden = ok; if (!ok) $("hubNote").textContent = "Accept your placements to apply for extra classes and private lessons.";
   }
   // extra classes
-  const EXTRAS = ["Ballet", "Flyers", "Extra tumbling", "Extension program", "Strength"];
+  const EXTRAS = [["Ballet", ""], ["Athletic Lab", "Strength and conditioning"], ["Dance Extension Program", "Dance technique and skills"], ["Tumbling Extension Program", "Saturday · Walkovers | Handsprings | Tucks, lays, fulls"]];
   let xSel = 0;
   function drawX() {
     const k = HB.kids[xSel], n = k.first, sent = HB.done[k.code] && HB.done[k.code].extra, picked = new Set();
     $("xBody").innerHTML = `<button class="dlg-x" type="button" data-close aria-label="Close">✕</button><h3 id="xTitle">Extra classes</h3><div class="pills" id="xWho"></div>` +
       (sent ? `<div class="ok"><div class="ring">✓</div><p><b>Interest already sent for ${esc(n)}.</b><br>We'll be in touch once we've checked availability and ${esc(n)}'s timetable.</p></div><button class="btn ghost" type="button" data-close>Close</button>`
-      : `<p class="dlg-sub">Tick the extra classes ${esc(n)} would like to do in ${SEASON}.</p>` + EXTRAS.map(o => `<button class="opt" type="button" data-x="${esc(o)}"><span class="bx"></span>${esc(o)}</button>`).join("") +
+      : `<p class="dlg-sub">Tick the extra classes ${esc(n)} would like to do in ${SEASON}.</p>` + EXTRAS.map(([o, d]) => `<button class="opt" type="button" data-x="${esc(o)}"><span class="bx"></span><span class="cn"><span>${esc(o)}</span>${d ? `<i>${esc(d)}</i>` : ""}</span></button>`).join("") +
+        `<p class="dlg-sub" style="margin-top:10px"><b style="color:#F7A8D3">Flyers:</b> flyers classes will be allocated at the start of Term 1.</p>` +
         `<p class="firm"><b>This is an expression of interest, not a booking.</b> Places depend on class availability and on the class not clashing with ${esc(n)}'s team training. We'll be in touch to confirm.</p>
         <label>Anything we should know? (optional)<textarea id="xNote" maxlength="500"></textarea></label><p class="dlg-msg" id="xMsg" aria-live="polite"></p><button class="btn" id="xSend" type="button">Submit interest</button>`);
     kidPills($("xWho"), xSel, v => { xSel = v; drawX(); });
@@ -2022,7 +2023,7 @@ const S = (() => {
   const PV_TYPES = { cheer: ["Tumbling", "Flexibility", "Strength"], dance: ["Technique", "Skills", "Flexibility", "Strength", "Solos", "Ballet", "Acro"] };
   const PV_COACH = {
     dance: [["Liv", "Intermediate & Premier + solos"], ["Emily Hobson", "Novice & Intermediate"], ["Maddi", "Novice & Intermediate"], ["Mil", "Novice, Intermediate & Tiny Premier"], ["Tahliya", "Novice"], ["Dom", "Solos, ballet, acro & flexibility"]],
-    cheer: [["Garth", "Levels 2–5"], ["Emily Hobson", "Levels 1–3"], ["Emily Hull", "Levels 1–3"], ["Junior coach", "Novice & beginner"]] };
+    cheer: [["Garth", "Levels 2–5"], ["Emily Hobson", "Levels 1–3"], ["Emily Hull", "Levels 1–3"], ["Junior coach", "Novice & Level 1"]] };
   const PV_DAYS = [["Mon", "M"], ["Tue", "T"], ["Wed", "W"], ["Thu", "T"], ["Fri", "F"], ["Sat", "S"]], PV_TIMES = ["2:30", "3:00", "3:30", "Between 4–7pm", "Between 7–9pm", "Any time"];
   let pvKid = null, pvStyle = null;
   const pvX = `<button class="dlg-x" type="button" data-close aria-label="Close">✕</button>`;
@@ -2057,10 +2058,14 @@ const S = (() => {
       <p class="plab">Preferred times</p><div class="pills" id="pvTimes">${PV_TIMES.map(t => `<button type="button" class="pill" data-v="${t}">${t}</button>`).join("")}</div>
       <p class="plab">Coach preference</p><p class="dlg-sub">Please only select coaches that are relevant to ${esc(n)}'s current team level. You can choose more than one.${style === "dance" ? "<br>All dance coaches teach tech, skills, flexibility & strength." : ""}<br><b style="color:#F7A8D3">A preferred coach is not guaranteed. We'll match ${esc(n)} with the best suited coach.</b></p>
       <div id="pvCoach" style="display:flex;flex-direction:column;gap:6px"></div>
+      <p class="plab">Group privates</p>
+      <button type="button" class="opt" id="pvGroup"><span class="bx"></span><span class="cn"><span>Happy to do a group private</span></span></button>
+      <p class="dlg-sub" style="margin-top:6px">Group privates increase your chances of getting a private. Groups are 3 or 4 athletes, and we choose them based on athletes in the same teams, similar abilities, age and overall fit.</p>
       <label>Anything we should know? (optional)<textarea id="pvNote" maxlength="500" placeholder="e.g. working on back tucks, solo for comp"></textarea></label>
       <p class="dlg-msg" id="pvMsg" aria-live="polite"></p><button class="btn" id="pvSend" type="button">Submit request</button>
       <button class="linkish" type="button" id="pvBack">‹ Back</button>`;
     $("pvBack").onclick = () => pvChooseStyle(HB.kids.indexOf(k));
+    $("pvGroup").onclick = () => $("pvGroup").classList.toggle("on");
     $("pvType").querySelectorAll(".pill").forEach(b => b.onclick = () => { S2.type = b.dataset.v; $("pvType").querySelectorAll(".pill").forEach(x => x.classList.toggle("on", x === b)); });
     const week = () => { const any = S2.days.has("Any"); $("pvWeek").innerHTML = PV_DAYS.map(([v, l]) => `<button type="button" class="wd ${any || S2.days.has(v) ? "on" : ""}" data-v="${v}"><b>${l}</b><small>${v}</small></button>`).join(""); $("pvAny").classList.toggle("on", any);
       $("pvWeek").querySelectorAll(".wd").forEach(b => b.onclick = () => { const v = b.dataset.v; if (S2.days.has("Any")) { S2.days.clear(); PV_DAYS.forEach(([d]) => S2.days.add(d)); } S2.days.has(v) ? S2.days.delete(v) : S2.days.add(v); if (PV_DAYS.every(([d]) => S2.days.has(d))) { S2.days.clear(); S2.days.add("Any"); } week(); }); };
@@ -2073,7 +2078,9 @@ const S = (() => {
       $("pvMsg").textContent = miss; if (miss) return;
       $("pvSend").disabled = true; $("pvMsg").textContent = "Sending…";
       const days = S2.days.has("Any") ? ["Any"] : PV_DAYS.map(d => d[0]).filter(d => S2.days.has(d));
-      try { await sendLesson(`${k.code}_${style}`, { forCode: k.code, fromCode: P.code, athlete: kidName(k), teams: k.teams, kind: "private", style, type: S2.type, days, times: [...S2.times], coaches: [...S2.coach], classes: [], note: ($("pvNote").value || "").trim().slice(0, 500) }); }
+      const group = $("pvGroup").classList.contains("on");
+      const note = ($("pvNote").value || "").trim().slice(0, 500);
+      try { await sendLesson(`${k.code}_${style}`, { forCode: k.code, fromCode: P.code, athlete: kidName(k), teams: k.teams, kind: "private", style, type: S2.type, days, times: [...S2.times], coaches: [...S2.coach], classes: group ? ["Group private OK"] : [], note }); }
       catch (e) { $("pvSend").disabled = false; $("pvMsg").textContent = e && e.code === "permission-denied" ? `A ${style} private has already been requested for ${n}.` : "We couldn't send that. Check your internet and try again."; return; }
       HB.done[k.code][style] = true; pvDone(k, style, S2, days);
     };

@@ -1966,7 +1966,7 @@ function renderLessons() {
     const tm = document.createElement("p"); tm.className = "sub"; tm.textContent = (l.teams || []).join(", ") + (l.at ? " · " + l.at.toDate().toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "") + (l.fromCode && l.fromCode !== l.forCode ? " · sent from a sibling's page" : "");
     info.append(t, tm);
     const d = document.createElement("p"); d.style.margin = "8px 0 0";
-    d.textContent = l.kind === "extra" ? (l.classes || []).join(", ") : [l.type, "Days: " + (l.days || []).join(", "), "Times: " + (l.times || []).join(", "), "Coach: " + (l.coaches || []).join(", ")].join(" · ");
+    d.textContent = l.kind === "extra" ? (l.classes || []).join(", ") : [l.type, "Days: " + (l.days || []).join(", "), "Times: " + (l.times || []).join(", "), "Coach: " + (l.coaches || []).join(", "), ...((l.classes || []).includes("Group private OK") ? ["👯 Happy to do a group private"] : [])].join(" · ");
     info.append(d);
     if (l.note) { const n = document.createElement("p"); n.style.margin = "6px 0 0"; n.style.whiteSpace = "pre-wrap"; n.textContent = "“" + l.note + "”"; info.append(n); }
     const a = roster.find(r => r.code === l.forCode); if (a && (a.parentEmail || a.parentPhone)) { const em = document.createElement("p"); em.className = "sub"; em.textContent = [a.parentName, a.parentEmail, a.parentPhone].filter(Boolean).join(" · "); info.append(em); }
@@ -1991,7 +1991,7 @@ $("lsQ").addEventListener("input", renderLessons);
 $("lsReload").addEventListener("click", loadLessons);
 $("lsCsv").addEventListener("click", () => {
   const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-  const rows = [["Athlete", "Code", "Teams", "Request", "Lesson type", "Days", "Times", "Coaches", "Extra classes", "Family note", "Status", "Staff note", "Parent email", "Parent phone", "Sent"]].concat(
+  const rows = [["Athlete", "Code", "Teams", "Request", "Lesson type", "Days", "Times", "Coaches", "Extra classes / group private", "Family note", "Status", "Staff note", "Parent email", "Parent phone", "Sent"]].concat(
     lessons.filter(l => lsKind === "all" || lsK(l) === lsKind).map(l => { const a = roster.find(r => r.code === l.forCode) || {};
       return [l.athlete, l.forCode, (l.teams || []).join(" / "), l.kind === "extra" ? "Extra classes" : (l.style === "cheer" ? "Cheer private" : "Dance private"), l.type, (l.days || []).join(" / "), (l.times || []).join(" / "), (l.coaches || []).join(" / "), (l.classes || []).join(" / "), l.note, (LS_STATUS.find(s => s[0] === (l.status || "new")) || [])[1], l.staffNote, a.parentEmail, a.parentPhone, l.at ? l.at.toDate().toLocaleString("en-AU") : ""]; }));
   download(`EOD-privates-${lsKind}.csv`, rows.map(r => r.map(q).join(",")).join("\n"));
