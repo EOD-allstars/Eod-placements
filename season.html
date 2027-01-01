@@ -1895,7 +1895,11 @@ const S = (() => {
       const h12 = t => { const v = m24(t), h = Math.floor(v / 60) % 12 || 12; return `${h}:${String(v % 60).padStart(2, "0")}`; };
       const ampm = t => (m24(t) >= 720 ? "pm" : "am");
       out.push({ day: c.day, time: `${h12(c.start)}–${c.end ? h12(c.end) + ampm(c.end) : ""}`, short: `${h12(c.start)}–${c.end ? h12(c.end) : ""}`, sort: m24(c.start), team: c.name, sub: "", disc: c.disc === "dance" ? "dance" : "cheer", room: c.floor || "", extra: true }); });
-    return out;
+    const seen = new Map(), merged = [];
+    out.forEach(c => { const key = [c.day, c.short || c.time, c.room].join("|");
+      if (c.room && seen.has(key)) { const m = seen.get(key); if (!m.team.split(" / ").includes(c.team)) m.team += " / " + c.team; return; }
+      seen.set(key, c); merged.push(c); });
+    return merged;
   }
   function weekOf(list) {
     const by = {}; list.forEach(c => (by[c.day] = by[c.day] || []).push(c));
