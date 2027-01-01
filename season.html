@@ -94,7 +94,7 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 }
 .scene.on { opacity: 1; transform: none; visibility: visible; pointer-events: auto; }
 /* season page: the placements sit above the grain and vignette, so only the background looks grainy */
-#s.scene { z-index: 6; }
+#s.scene { z-index: 7; }
 .scene.off { opacity: 0; transform: scale(1.03); visibility: visible; }
 .cut .scene { transition: none !important; }
 .tension .scene.on { animation: jitter .11s linear infinite; }
@@ -449,14 +449,25 @@ button:disabled { opacity: .6; cursor: default; }
 .second p { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .second p b { color: var(--pink-soft); }
 .second .linkish { font-size: 12.5px; }
-.hub { background: rgba(20,19,24,.72); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.hub { background: none; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
 .hub h3 { margin: 0; font-family: var(--wide); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--pink-soft); font-weight: 400; }
-.hubg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.htile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px; border-radius: 14px; background: #1A1820; border: 1px solid rgba(255,255,255,.1); color: #FFFFFF; font: inherit; cursor: pointer; min-height: 104px; }
-.htile svg { width: 24px; height: 24px; color: var(--pink-soft); margin-bottom: 2px; }
-.htile b { font-weight: 900; font-size: 15px; text-transform: none; letter-spacing: 0; } .htile small { text-transform: none; letter-spacing: 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); font-weight: 600; }
+.hubg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kbar { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.kpill { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 8px 10px; border-radius: 14px; border: 2px solid var(--kc); background: rgba(255,255,255,.04); color: #FFFFFF; font: 900 15px var(--display); cursor: pointer; }
+.kpill .ki { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--kc); color: #fff; font-size: 12px; font-weight: 900; }
+.kpill.on { background: var(--kc); box-shadow: 0 6px 18px rgba(0,0,0,.35); } .kpill.on .ki { background: #fff; color: var(--kc); }
+.htile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 16px 14px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,79,168,.22), rgba(255,79,168,.05) 60%), #1A1820; border: 1.5px solid rgba(255,79,168,.55); color: #FFFFFF; font: inherit; cursor: pointer; min-height: 150px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.htile svg { width: 34px; height: 34px; color: #FF7CC0; margin-bottom: 4px; }
+#hTT { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 14px; padding: 18px 16px; background: linear-gradient(180deg, #FF7CC0, #D92C86); border-color: transparent; }
+#hTT svg { color: #FFFFFF; width: 40px; height: 40px; margin: 0; flex: none; } #hTT b { font-size: 20px; } #hTT small { color: #FFE3F1; }
+#hTT > b, #hTT > small { display: block; } #hTT .htx { display: flex; flex-direction: column; gap: 3px; }
+.htile b { font-weight: 900; font-size: 18px; text-transform: none; letter-spacing: 0; } .htile small { text-transform: none; letter-spacing: 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); font-weight: 600; }
 .htile em { position: absolute; top: 9px; right: 9px; font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: rgba(255,79,168,.18); color: var(--pink-soft); }
 .htile.soon { opacity: .75; } .htile.locked { opacity: .5; }
+#hApp { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; background: #17151B; border-color: rgba(255,255,255,.14); box-shadow: none; }
+#hApp svg { width: 26px; height: 26px; margin: 0; flex: none; } #hApp b { font-size: 16px; } #hApp small { display: none; } #hApp em { top: 50%; transform: translateY(-50%); right: 14px; }
+#s .replays { display: none !important; }
+#s .sum-head #sumTitle { font-size: clamp(28px, 8vw, 40px); }
 .hubnote { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; }
 .dlg-box.wide { width: min(100%, 480px); display: flex; flex-direction: column; gap: 12px; }
 .ttwho, .pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -469,6 +480,8 @@ button:disabled { opacity: .6; cursor: default; }
 .ttc i { width: 3px; align-self: stretch; border-radius: 2px; background: var(--pink); flex: none; } .ttc i.d { background: #C9C4CE; }
 .ttc .tm { width: 94px; flex: none; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .ttc small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+.ttc.kid { padding: 7px 9px; border-radius: 12px; gap: 9px; } .ttc.kid .tm { width: auto; min-width: 88px; white-space: nowrap; font-size: 12px; }
+.kav { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #fff; }
 .ttc .who { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,79,168,.16); color: var(--pink-soft); margin-left: auto; white-space: nowrap; }
 .opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; border-radius: 13px; background: #1E1C23; border: 1px solid rgba(255,255,255,.1); color: #ECE9EF; font: 700 14px var(--display); cursor: pointer; }
 .opt .bx { width: 21px; height: 21px; border-radius: 7px; border: 1.6px solid #6B5A66; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 900; }
@@ -919,17 +932,16 @@ button:disabled { opacity: .6; cursor: default; }
       <p id="sumSub"></p>
     </div>
     <div class="hub" id="hub">
-      <h3>Your 2027 season</h3>
       <div class="hubg">
-        <button class="htile" id="hTT" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><b>Timetable</b><small>Your 2027 weekly schedule</small></button>
-        <button class="htile soon" id="hApp" type="button"><em>Coming soon</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><b>EOD app</b><small>Dates, policies and forms in one place</small></button>
+        <button class="htile" id="hTT" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span class="htx"><b id="hTTb">View your schedule</b><small id="hTTs">Your 2027 weekly timetable · save it to your phone</small></span></button>
         <button class="htile" id="hX" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><b>Extra classes</b><small>Ballet, flyers, extra tumbling, extension, strength</small></button>
         <button class="htile" id="hP" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg><b>Private lessons</b><small>Apply for a weekly private</small></button>
+        <button class="htile soon" id="hApp" type="button"><em>Coming soon</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><b>EOD app</b><small>Dates, policies and forms in one place</small></button>
       </div>
       <p class="hubnote" id="hubNote" hidden>Accept your placements to apply for extra classes and private lessons.</p>
     </div>
-    <div class="cards" id="cards"></div>
-    <p class="fine" id="trainNote" hidden>*Training days are subject to change. The final timetable will be confirmed before the season starts.</p>
+    <div class="cards" id="cards" hidden style="display:none"></div>
+    <p class="fine" id="trainNote" hidden style="display:none !important">*Training days are subject to change. The final timetable will be confirmed before the season starts.</p>
     <div class="nextup" id="nextUp" hidden>
       <h3>What's next</h3>
       <ul id="keyDates"></ul>
@@ -1886,53 +1898,75 @@ const S = (() => {
   }
   function kidPills(box, sel, onPick, withAll) {
     const opts = HB.kids.map((k, i) => [i, k.first || kidName(k)]); if (withAll && HB.kids.length > 1) opts.push(["all", "Whole family"]);
-    box.innerHTML = HB.kids.length > 1 ? opts.map(([v, l]) => `<button type="button" class="pill ${String(sel) === String(v) ? "on" : ""}" data-v="${v}">${esc(l)}</button>`).join("") : "";
-    box.querySelectorAll(".pill").forEach(b => b.onclick = () => onPick(b.dataset.v === "all" ? "all" : +b.dataset.v));
+    box.innerHTML = HB.kids.length > 1 ? opts.map(([v, l]) => { const on = String(sel) === String(v), c = v === "all" ? ["#FF4FA8", "#FF4FA8"] : kidCol(HB.kids[v].first);
+      return `<button type="button" class="kpill ${on ? "on" : ""}" data-v="${v}" style="--kc:${c[0]}">${v === "all" ? "" : `<span class="ki">${esc(l[0])}</span>`}${esc(l)}</button>`; }).join("") : "";
+    box.classList.toggle("kbar", HB.kids.length > 1);
+    box.querySelectorAll(".kpill").forEach(b => b.onclick = () => onPick(b.dataset.v === "all" ? "all" : +b.dataset.v));
+  }
+  // header: all siblings' names once they've loaded
+  function seasonHeader() {
+    const one = () => { $("sumName").textContent = `Your ${SEASON} season`; $("sumTitle").textContent = `${P.firstName || ""} ${P.lastName || ""}`.trim(); $("hTTb").textContent = `View ${P.firstName || "your"}'s schedule`; };
+    one();
+    loadKids().then(ks => { if (!ks || ks.length < 2) return one();
+      const firsts = ks.map(k => k.first), last = ks[0].last || "";
+      $("sumTitle").textContent = (firsts.length > 2 ? firsts.slice(0, -1).join(", ") + " & " + firsts[firsts.length - 1] : firsts.join(" & ")) + (last ? " " + last : "");
+      $("hTTb").textContent = "View your family's schedule"; $("hTTs").textContent = "Everyone's 2027 timetable in one place · save it to your phone"; }).catch(one);
   }
   // timetable
+  const KC = [["#E0338A", "#FDE4F1"], ["#7C4DFF", "#EEE7FF"], ["#0E9F8E", "#DCF5F1"], ["#F07F1A", "#FDEBDA"], ["#2F6FE0", "#E2ECFD"], ["#C2287A", "#F9DDEB"]];
+  const kidCol = name => KC[Math.max(0, HB.kids.findIndex(k => k.first === name)) % KC.length];
   let ttSel = 0;
   function ttList() {
-    if (ttSel === "all") return HB.kids.flatMap(k => classesOf(k).map(c => ({ ...c, who: k.first })));
+    if (ttSel === "all") return HB.kids.flatMap(k => classesOf(k).map(c => ({ ...c, who: k.first, kc: kidCol(k.first) })));
     return classesOf(HB.kids[ttSel]);
   }
   function drawTT() {
     kidPills($("ttWho"), ttSel, v => { ttSel = v; drawTT(); }, true);
     const wk = weekOf(ttList());
     $("ttTitle").textContent = ttSel === "all" ? "Family timetable" : `${HB.kids[ttSel].first}'s timetable`;
-    $("ttBody").innerHTML = wk.length ? wk.map(([d, cs]) => `<div class="ttday"><b>${esc(d.toUpperCase())}</b><div class="ttl">` + cs.map(c => `<div class="ttc"><i class="${c.disc === "dance" ? "d" : ""}"></i><span class="tm">${esc(c.time)}</span><span>${esc(c.team)}${c.sub ? `<small>${esc(c.sub)}</small>` : ""}</span>${c.who ? `<span class="who">${esc(c.who)}</span>` : ""}</div>`).join("") + `</div></div>`).join("") : `<p>Training times will be added soon.</p>`;
+    $("ttBody").innerHTML = wk.length ? wk.map(([d, cs]) => `<div class="ttday"><b>${esc(d.toUpperCase())}</b><div class="ttl">` + cs.map(c => c.kc ? `<div class="ttc kid" style="background:${c.kc[1]}"><span class="kav" style="background:${c.kc[0]}">${esc(c.who[0])}</span><span class="tm" style="color:#2A2730">${esc(c.time)}</span><span style="color:#2A2730">${esc(c.team)}${c.sub ? `<small style="color:#6E6571">${esc(c.sub)}</small>` : ""}</span></div>`
+        : `<div class="ttc"><i class="${c.disc === "dance" ? "d" : ""}"></i><span class="tm">${esc(c.time)}</span><span>${esc(c.team)}${c.sub ? `<small>${esc(c.sub)}</small>` : ""}</span>${c.who ? `<span class="who">${esc(c.who)}</span>` : ""}</div>`).join("") + `</div></div>`).join("") : `<p>Training times will be added soon.</p>`;
     $("ttSave").hidden = !wk.length;
   }
-  $("hTT").addEventListener("click", async () => { await loadKids(); ttSel = 0; drawTT(); openDlg("ttDlg"); });
+  $("hTT").addEventListener("click", async () => { await loadKids(); ttSel = HB.kids.length > 1 ? "all" : 0; drawTT(); openDlg("ttDlg"); });
   const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   $("ttSave").addEventListener("click", async () => {
     try { await document.fonts.ready; } catch (e) {}
     const logo = await loadImg("eod-logo.png");
     const wk = weekOf(ttList()), all = ttSel === "all", DAYS = { Mon: "MONDAY", Tue: "TUESDAY", Wed: "WEDNESDAY", Thu: "THURSDAY", Fri: "FRIDAY", Sat: "SATURDAY", Sun: "SUNDAY" };
-    const W = 1240, RH = 62, rows = wk.reduce((n, d) => n + d[1].length, 0), top = 460;
+    const W = 1240, RH = all ? 74 : 62, rows = wk.reduce((n, d) => n + d[1].length, 0), top = 460;
     const H2 = top + rows * RH + wk.length * 86 + 330;
     const c = document.createElement("canvas"); c.width = W; c.height = H2; const x = c.getContext("2d");
     x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, W, H2);
     const g = x.createLinearGradient(0, 0, 0, 380); g.addColorStop(0, "#F8C6E0"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, W, 380);
     if (logo) { const lw = 190, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, W / 2 - lw / 2, 60, lw, lh); }
     x.textAlign = "center";
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
     const spaced = (t, px, y, col, font) => { x.font = font; x.fillStyle = col; if ("letterSpacing" in x) { x.letterSpacing = px + "px"; x.fillText(t, W / 2, y); x.letterSpacing = "0px"; } else x.fillText(t.split("").join(" "), W / 2, y); };
     spaced(`${SEASON} TRAINING SCHEDULE`, 6, 228, "#E0609F", "800 21px Montserrat, Arial");
     const nm = (all ? `${HB.kids[0].last || ""} family` : kidName(HB.kids[ttSel])).toUpperCase();
     let fs = 104; x.font = `400 ${fs}px Anton, Impact, Arial Black`; while (x.measureText(nm).width > W - 160 && fs > 50) { fs -= 4; x.font = `400 ${fs}px Anton, Impact, Arial Black`; }
     x.fillStyle = "#E86BAE"; x.fillText(nm, W / 2, 330);
-    x.fillStyle = "#6E6571"; x.font = "600 22px Montserrat, Arial"; x.fillText(all ? HB.kids.map(k => k.first).join(" · ") : HB.kids[ttSel].teams.join(" · "), W / 2, 372);
+    if (all) { // colour key: one pill per child
+      x.font = "800 24px Montserrat, Arial"; const pw = HB.kids.map(k => x.measureText(k.first).width + 86), tot = pw.reduce((a, b) => a + b, 0) + (pw.length - 1) * 16; let px = W / 2 - tot / 2;
+      HB.kids.forEach((k, i) => { const [cc] = kidCol(k.first); rr(px, 346, pw[i], 50, 25); x.fillStyle = cc; x.fill(); x.beginPath(); x.arc(px + 27, 371, 16, 0, Math.PI * 2); x.fillStyle = "#FFFFFF"; x.fill();
+        x.fillStyle = cc; x.font = "900 18px Montserrat, Arial"; x.textAlign = "center"; x.fillText(k.first[0], px + 27, 378); x.fillStyle = "#FFFFFF"; x.font = "800 24px Montserrat, Arial"; x.textAlign = "left"; x.fillText(k.first, px + 54, 380); px += pw[i] + 16; });
+      x.textAlign = "center";
+    } else { x.fillStyle = "#6E6571"; x.font = "600 22px Montserrat, Arial"; x.fillText(HB.kids[ttSel].teams.join(" · "), W / 2, 372); }
     let y = top; x.textAlign = "left";
-    const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
     const bar = cc => /tumbl/i.test(cc.sub) ? "#F3A6CF" : cc.disc === "dance" ? (/hip hop/i.test(cc.sub) && !cc.team.match(/Novice|Inter|Premier/) ? "#2A2730" : "#9C96A2") : "#C2287A";
     wk.forEach(([d, cs]) => {
-      const h = cs.length * RH + 46; rr(90, y, W - 180, h, 26); x.fillStyle = "#FFF7FB"; x.fill(); x.strokeStyle = "#F4D3E5"; x.lineWidth = 2; x.stroke();
+      const h = cs.length * RH + (all ? 40 : 46); rr(90, y, W - 180, h, 26); x.fillStyle = "#FFF7FB"; x.fill(); x.strokeStyle = "#F4D3E5"; x.lineWidth = 2; x.stroke();
       x.fillStyle = "#E0609F"; x.font = "800 21px Montserrat, Arial"; if ("letterSpacing" in x) x.letterSpacing = "4px"; x.fillText(DAYS[d] || d.toUpperCase(), 128, y + 52); if ("letterSpacing" in x) x.letterSpacing = "0px";
       cs.forEach((cc, i) => { const yy = y + 54 + i * RH;
-        x.fillStyle = bar(cc); rr(344, yy - 24, 7, 32, 3.5); x.fill();
-        x.fillStyle = "#2A2730"; x.font = "800 25px Montserrat, Arial"; x.fillText(cc.short || cc.time, 370, yy);
+        if (cc.kc) { rr(330, yy - 38, W - 180 - 260, 60, 18); x.fillStyle = cc.kc[1]; x.fill(); x.beginPath(); x.arc(364, yy - 8, 20, 0, Math.PI * 2); x.fillStyle = cc.kc[0]; x.fill();
+          x.fillStyle = "#FFFFFF"; x.font = "900 20px Montserrat, Arial"; x.textAlign = "center"; x.fillText(cc.who[0], 364, yy); x.textAlign = "left"; }
+        else { x.fillStyle = bar(cc); rr(344, yy - 24, 7, 32, 3.5); x.fill(); }
+        const tx = cc.kc ? 400 : 370, lx = cc.kc ? 580 : 560;
+        x.fillStyle = "#2A2730"; x.font = "800 25px Montserrat, Arial"; x.fillText(cc.short || cc.time, tx, yy);
         const label = cc.sub ? `${cc.team} ${cc.sub}` : cc.team;
-        x.font = "700 25px Montserrat, Arial"; let lab = label + (cc.who ? ` (${cc.who})` : ""); while (x.measureText(lab).width > 470 && lab.length > 8) lab = lab.slice(0, -2); if (lab !== label + (cc.who ? ` (${cc.who})` : "")) lab += "…";
-        x.fillText(lab, 560, yy);
+        x.font = "700 25px Montserrat, Arial"; const maxw = cc.kc ? 420 : 470; let lab = label; while (x.measureText(lab).width > maxw && lab.length > 8) lab = lab.slice(0, -2); if (lab !== label) lab += "…";
+        x.fillText(lab, lx, yy);
         if (cc.room) { x.textAlign = "right"; x.fillStyle = "#8C848F"; x.font = "600 18px Montserrat, Arial"; x.fillText(cc.room, W - 124, yy); x.textAlign = "left"; } });
       y += h + 40; });
     const off = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].filter(d => !wk.some(w => w[0] === d)).map(d => DAYS[d]);
@@ -2164,7 +2198,8 @@ const S = (() => {
     $("sumName").textContent = `${P.firstName || ""} ${P.lastName || ""}`.trim();
     const n = P.teams.length;
     $("sumSub").textContent = n === 1 ? `Your team for the ${SEASON} season.` : `${WORDS[n] || n} teams, one big season.`;
-    $("sumTitle").textContent = `Your ${SEASON} placements`;
+    $("sumSub").textContent = "Timetable, extra classes, private lessons and enrolment";
+    if (typeof seasonHeader === "function") seasonHeader();
     const box = $("cards"); box.replaceChildren(); let anyTrain = false;
     cheerOf().concat(danceOf()).forEach(team => {
       const t = TEAMS[team] || {};
