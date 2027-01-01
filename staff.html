@@ -127,6 +127,16 @@ input::placeholder, textarea::placeholder { color: rgba(236,233,239,.35); }
 .sgrid td.enrolled { background: #FF6FB5; color: #2a0617; } .sgrid td.accepted { background: linear-gradient(180deg,#ECECF0,#C9C9CF); color: #17161A; } .sgrid td.not { background: #000; color: #F1F1F1; }
 .sgrid td[data-id] { cursor: pointer; } .sgrid td.dim { opacity: .15; }
 .stabs { display: flex; background: #0E0D11; border-bottom: 1px solid #2A2830; padding-left: 40px; }
+.clsform { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 8px; align-items: end; }
+@media (max-width: 760px) { .clsform { grid-template-columns: 1fr 1fr; } .clsform label:first-child { grid-column: 1 / -1; } }
+.clscard { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); border-radius: 14px; padding: 12px 14px; }
+.clscard .ch { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.clscard h3 { margin: 0; font-size: 17px; } .clscard .when { color: #FF8CC6; font-weight: 800; font-size: 13px; }
+.clscard .mem { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.clscard .mem span { background: rgba(255,255,255,.07); border-radius: 999px; padding: 4px 6px 4px 11px; font-size: 13px; display: inline-flex; gap: 4px; align-items: center; }
+.clscard .mem button { background: none; border: 0; color: #B9AEB6; font-size: 15px; cursor: pointer; padding: 0 4px; }
+.clscard .up { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 10px; }
+.clscard textarea { min-height: 70px; }
 .txchk { border-left: 4px solid #8C858B; padding: 8px 12px; margin: 10px 0; background: rgba(255,255,255,.03); border-radius: 0 10px 10px 0; }
 .txchk.bad { border-color: #FF8FA8; } .txchk.warn { border-color: #FFC56B; } .txchk.info { border-color: #7DB7FF; }
 .txchk h3 { margin: 0 0 2px; font-size: 15px; } .txchk table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
@@ -285,6 +295,7 @@ tr.gone td:last-child { opacity: 1; }
       <button class="tab" role="tab" id="t-help" aria-controls="tab-help" aria-selected="false" type="button">Need help<b class="cnt" id="hpCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-texts" aria-controls="tab-texts" aria-selected="false" type="button">Season texts<b class="cnt" id="txCnt" hidden></b></button>
       <button class="tab" role="tab" id="t-lessons" aria-controls="tab-lessons" aria-selected="false" type="button">Privates<b class="cnt" id="lsCnt" hidden></b></button>
+      <button class="tab" role="tab" id="t-classes" aria-controls="tab-classes" aria-selected="false" type="button">Classes</button>
       <button class="tab" role="tab" id="t-setup" aria-selected="false" type="button">Setup</button>
     </div>
     <div class="tabs subtabs" id="setupNav" role="tablist" aria-label="Setup sections" hidden>
@@ -454,6 +465,23 @@ tr.gone td:last-child { opacity: 1; }
     </section>
 
     <!-- private lesson and extra class requests -->
+    <!-- extra classes: staff place athletes in classes like Flyers or Strength -->
+    <section class="panel" id="tab-classes" role="tabpanel" aria-labelledby="t-classes" hidden>
+      <h2 style="margin:0">Classes <span class="sub" id="clTotal"></span></h2>
+      <p class="help">Add classes like Flyers or Strength, then upload who's in each one. They show on each athlete's timetable on their season page, on top of their team training. Their teams don't change.</p>
+      <details class="txprev" id="clAddBox" open><summary id="clAddSum">Add a class</summary>
+        <div class="clsform" style="margin-top:10px">
+          <label for="clName">Class name<input id="clName" placeholder="e.g. Flyers" maxlength="40"></label>
+          <label for="clDay">Day<select id="clDay"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option></select></label>
+          <label for="clStart">Starts<input id="clStart" type="time" value="17:45"></label>
+          <label for="clEnd">Ends<input id="clEnd" type="time" value="18:15"></label>
+          <label for="clFloor">Floor<select id="clFloor"><option value="">None</option><option>Cheer 01</option><option>Cheer 02</option><option>Dance 01</option><option>Dance 02</option><option>Dance 03</option></select></label>
+        </div>
+        <div class="row" style="margin-top:8px"><label class="check" for="clDance"><input type="checkbox" id="clDance"> Dance class</label><button class="btn" id="clSave" type="button">Save class</button><button class="btn ghost" id="clCancel" type="button" hidden>Cancel</button><p class="msg" id="clMsg" aria-live="polite"></p></div>
+      </details>
+      <div class="stack" id="clList" style="gap:10px;margin-top:12px"></div>
+    </section>
+
     <section class="panel" id="tab-lessons" role="tabpanel" aria-labelledby="t-lessons" hidden>
       <div class="row" style="justify-content:space-between">
         <h2 style="margin:0">Privates &amp; extra classes <span class="sub" id="lsTotal"></span></h2>
@@ -570,13 +598,13 @@ async function loadAll() {
   const ps = await getDocs(collection(db, "placements"));
   placements = new Map(ps.docs.map(d => [d.id, d.data()]));
   const s = await getDoc(doc(db, "settings", "public"));
-  if (s.exists()) { const d = s.data(); settings = { ...settings, releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", enrolByNew: d.enrolByNew || "", infoUrl: d.infoUrl || "", keyDates: d.keyDates || "", training: d.training || {}, division: d.division || {} }; }
+  if (s.exists()) { const d = s.data(); settings = { ...settings, releaseAt: d.releaseAt ? d.releaseAt.toDate() : null, confirmBy: d.confirmBy || "", enrolUrl: d.enrolUrl || "", enrolBy: d.enrolBy || "", enrolByNew: d.enrolByNew || "", infoUrl: d.infoUrl || "", keyDates: d.keyDates || "", training: d.training || {}, division: d.division || {}, classes: d.classes || {} }; }
   // the countdown times live in their own document, which families can't read until the countdown starts
   const c = await getDoc(doc(db, "settings", "countdown"));
   if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
   oldRelease = s.exists() && !!s.data().releaseAt;
   renderAthletes(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow(); renderSheet(); renderChase();
-  loadRequests(); loadHelp(); loadLessons(); syncSiblings(); renderTexts();
+  loadRequests(); loadHelp(); loadLessons(); syncSiblings(); renderTexts(); renderClasses();
   loadEntries();
 }
 // how many times each code has been typed in on the reveal page (from GoatCounter)
@@ -826,7 +854,7 @@ async function sendEmail(a, pl) {
 $("chQ").addEventListener("input", renderChase);
 
 // ---------- tabs ----------
-const TABS = ["athletes", "sheet", "follow", "requests", "help", "texts", "lessons", "setup"], SUBS = ["add", "teams", "info", "settings", "cards"];
+const TABS = ["athletes", "sheet", "follow", "requests", "help", "texts", "lessons", "classes", "setup"], SUBS = ["add", "teams", "info", "settings", "cards"];
 let setupSub = "add";
 function openTab(t) {
   TABS.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); if (u !== "setup") $("tab-" + u).hidden = u !== t; });
@@ -1625,6 +1653,127 @@ async function syncSiblings() {
     if (want.join() !== have.join()) { ops.push([doc(db, "placements", a.code), { sibs: want.length ? want : deleteField() }]); pl.sibs = want; } });
   if (ops.length) try { await commitAll(ops); } catch (e) {}
 }
+
+
+// ---------- classes: extra classes like Flyers or Strength, placed by staff ----------
+const CL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+let clEdit = null, clOpen = null, clPend = {};
+const t12 = t => { const m = String(t || "").match(/^(\d+):(\d+)/); if (!m) return ""; let h = +m[1]; const ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12; return `${h}:${m[2]}${ap}`; };
+const clWhen = c => `${c.day} ${t12(c.start)}–${t12(c.end)}${c.floor ? " · " + c.floor : ""}`;
+const clAll = () => Object.entries(settings.classes || {}).map(([id, c]) => ({ id, ...c })).sort((a, b) => CL_DAYS.indexOf(a.day) - CL_DAYS.indexOf(b.day) || String(a.start).localeCompare(String(b.start)) || String(a.name).localeCompare(String(b.name)));
+const clMembers = id => roster.filter(a => a.code && placements.has(a.code) && (placements.get(a.code).classes || []).includes(id));
+function renderClasses() {
+  const list = clAll(); $("clTotal").textContent = list.length ? `· ${list.length}` : "";
+  const box = $("clList"); box.replaceChildren();
+  if (!list.length) { box.innerHTML = '<p class="sub">No classes yet. Add one above.</p>'; return; }
+  list.forEach(c => {
+    const mem = clMembers(c.id), d = document.createElement("div"); d.className = "clscard";
+    d.innerHTML = `<div class="ch"><div><h3>${escHtml(c.name)} <span class="sub">· ${mem.length} athlete${mem.length === 1 ? "" : "s"}</span></h3><div class="when">${escHtml(clWhen(c))}${c.disc === "dance" ? " · Dance" : ""}</div></div>
+      <div class="row" style="gap:6px"><button class="btn small" data-a="up" type="button">Upload class list</button><button class="btn small ghost" data-a="csv" type="button">Download</button><button class="btn small ghost" data-a="edit" type="button">Edit</button><button class="btn small ghost" data-a="del" type="button">Delete</button></div></div>
+      <div class="mem">${mem.map(a => `<span>${escHtml(fullName(a))}<button type="button" data-rm="${escHtml(a.code)}" aria-label="Remove ${escHtml(fullName(a))}">×</button></span>`).join("") || '<p class="sub" style="margin:0">Nobody in this class yet.</p>'}</div>
+      <div class="row" style="margin-top:8px;gap:6px"><input list="clNames" data-add placeholder="Add an athlete by name" style="max-width:280px"><button class="btn small ghost" data-a="add1" type="button">Add</button></div>
+      <div class="up" ${clOpen === c.id ? "" : "hidden"}>
+        <p class="help" style="margin:0 0 6px">Upload a CSV with an <b>Athlete ID</b> column (or an <b>Athlete</b> name column, or First name and Last name). The lists I send you work as they are.</p>
+        <div class="row"><label class="btn ghost small" style="flex-direction:row">Choose CSV file<input type="file" accept=".csv,text/csv" data-file hidden></label></div>
+        <label>Or paste rows here<textarea data-paste placeholder="Athlete ID,Athlete&#10;C046,Amarni Dunn"></textarea></label>
+        <div data-prev></div>
+      </div>
+      <p class="msg" data-msg aria-live="polite"></p>`;
+    d.dataset.id = c.id; box.append(d);
+    if (clPend[c.id]) clPreview(d, c);
+  });
+  let dl = $("clNames"); if (!dl) { dl = document.createElement("datalist"); dl.id = "clNames"; document.body.append(dl); }
+  dl.innerHTML = roster.filter(a => a.code && placements.has(a.code) && !placements.get(a.code).leaving).map(a => `<option value="${escHtml(fullName(a))} (${escHtml(a.id)})">`).join("");
+}
+function clMatch(text) {
+  const rows = parseCSV(text); if (!rows.length) return { found: [], miss: [] };
+  const h = rows[0].map(x => x.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  const idC = h.findIndex(x => ["athleteid", "id", "athletecode", "code"].includes(x)), nmC = h.findIndex(x => ["athlete", "name", "athletename", "athletesname"].includes(x)),
+    fC = h.findIndex(x => ["firstname", "first"].includes(x)), lC = h.findIndex(x => ["lastname", "last", "surname"].includes(x));
+  const hasHead = idC >= 0 || nmC >= 0 || fC >= 0; const body = hasHead ? rows.slice(1) : rows;
+  const nm = v => String(v || "").toLowerCase().replace(/[^a-z]/g, "");
+  const found = new Map(), miss = [];
+  body.forEach(r => {
+    const id = idC >= 0 ? (r[idC] || "").trim() : (!hasHead ? (r[0] || "").trim() : "");
+    const name = nmC >= 0 ? r[nmC] : fC >= 0 ? `${r[fC] || ""} ${lC >= 0 ? r[lC] || "" : ""}` : (!hasHead ? r[1] || "" : "");
+    let a = id && roster.find(x => x.id.toLowerCase() === id.toLowerCase() || (x.code || "").toLowerCase() === id.toLowerCase());
+    if (!a && name) { const m = roster.filter(x => nm(fullName(x)) === nm(name)); if (m.length === 1) a = m[0]; }
+    const label = String(name || id).trim(); if (!label) return;
+    if (!a) return miss.push([label, "Not in the athlete list"]);
+    if (!a.code || !placements.has(a.code)) return miss.push([fullName(a), "No published placement yet"]);
+    found.set(a.code, a);
+  });
+  return { found: [...found.values()], miss };
+}
+function clPreview(card, c) {
+  const pend = clPend[c.id], box = card.querySelector("[data-prev]"); if (!pend) { box.replaceChildren(); return; }
+  const cur = new Set(clMembers(c.id).map(a => a.code)), inNew = new Set(pend.found.map(a => a.code));
+  const add = pend.found.filter(a => !cur.has(a.code)), off = clMembers(c.id).filter(a => !inNew.has(a.code));
+  box.innerHTML = `<div class="txchk info"><h3>${pend.found.length} athlete${pend.found.length === 1 ? "" : "s"} found</h3><p class="sub" style="margin:2px 0">${pend.found.map(a => escHtml(fullName(a))).join(", ") || "None"}</p></div>`
+    + (pend.miss.length ? `<div class="txchk bad"><h3>Couldn't place ${pend.miss.length}</h3><table>${pend.miss.map(m => `<tr><td>${escHtml(m[0])}</td><td>${escHtml(m[1])}</td></tr>`).join("")}</table></div>` : "")
+    + (cur.size ? `<label class="check"><input type="radio" name="clm-${c.id}" value="replace" checked> Replace the list (${add.length} added, ${off.length} taken off${off.length ? ": " + off.map(a => escHtml(fullName(a))).join(", ") : ""})</label><label class="check"><input type="radio" name="clm-${c.id}" value="add"> Add to the list (${add.length} added, nobody taken off)</label>` : "")
+    + `<div class="row"><button class="btn" data-a="save" type="button" ${pend.found.length ? "" : "disabled"}>Save class list</button><button class="btn ghost" data-a="nosave" type="button">Cancel</button></div>`;
+}
+async function clSetMembers(c, codes, addOnly) {
+  const want = new Set(codes), ops = [];
+  roster.forEach(a => { if (!a.code || !placements.has(a.code)) return; const pl = placements.get(a.code), have = Array.isArray(pl.classes) ? pl.classes : [];
+    const inIt = have.includes(c.id), should = want.has(a.code) || (addOnly && inIt);
+    if (inIt === should) return; const next = should ? [...have, c.id] : have.filter(x => x !== c.id);
+    ops.push([doc(db, "placements", a.code), { classes: next.length ? next : deleteField() }, a.code, next]); });
+  if (!ops.length) return 0;
+  await commitAll(ops.map(o => [o[0], o[1]]));
+  ops.forEach(o => { const pl = placements.get(o[2]); if (o[3].length) pl.classes = o[3]; else delete pl.classes; });
+  return ops.length;
+}
+function clResetForm() { clEdit = null; $("clName").value = ""; $("clSave").textContent = "Save class"; $("clCancel").hidden = true; $("clAddSum").textContent = "Add a class"; }
+$("clCancel").addEventListener("click", clResetForm);
+$("clSave").addEventListener("click", async () => {
+  const name = $("clName").value.trim(), day = $("clDay").value, start = $("clStart").value, end = $("clEnd").value, floor = $("clFloor").value;
+  if (!name) return say("clMsg", "Give the class a name.", "err");
+  if (!start || !end || end <= start) return say("clMsg", "Check the start and end times.", "err");
+  const id = clEdit || (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) + "-" + day.toLowerCase() + "-" + Math.random().toString(36).slice(2, 6));
+  const c = { name, day, start, end, floor, disc: $("clDance").checked ? "dance" : "cheer" };
+  say("clMsg", "Saving…");
+  try { await setDoc(doc(db, "settings", "public"), { classes: { [id]: c }, updatedAt: serverTimestamp() }, { merge: true });
+    settings.classes = { ...(settings.classes || {}), [id]: c }; say("clMsg", `${clEdit ? "Updated" : "Added"} ${name}.`, "ok"); if (!clEdit) clOpen = id; clResetForm(); renderClasses(); }
+  catch (e) { say("clMsg", "Couldn't save. Check your internet and try again.", "err"); }
+});
+$("clList").addEventListener("click", async e => {
+  const card = e.target.closest(".clscard"); if (!card) return; const c = clAll().find(x => x.id === card.dataset.id); if (!c) return;
+  const msg = t => { const m = card.querySelector("[data-msg]"); m.textContent = t[0]; m.className = "msg " + (t[1] || ""); };
+  const rm = e.target.closest("[data-rm]");
+  if (rm) { const a = roster.find(x => x.code === rm.dataset.rm); try { await clSetMembers(c, clMembers(c.id).map(x => x.code).filter(x => x !== rm.dataset.rm)); renderClasses(); } catch (err) { msg([`Couldn't remove ${a ? fullName(a) : ""}. Try again.`, "err"]); } return; }
+  const b = e.target.closest("[data-a]"); if (!b) return; const act = b.dataset.a;
+  if (act === "up") { clOpen = clOpen === c.id ? null : c.id; renderClasses(); }
+  else if (act === "csv") download(`EOD-class-${c.name.replace(/[^A-Za-z0-9]+/g, "-")}.csv`, [["Athlete ID", "Athlete", "Teams", "Class", "When"]].concat(clMembers(c.id).map(a => [a.id, fullName(a), (placements.get(a.code).teams || []).join(" / "), c.name, clWhen(c)])).map(r => r.map(csvCell).join(",")).join("\n"));
+  else if (act === "edit") { clEdit = c.id; $("clName").value = c.name; $("clDay").value = c.day; $("clStart").value = c.start; $("clEnd").value = c.end; $("clFloor").value = c.floor || ""; $("clDance").checked = c.disc === "dance";
+    $("clSave").textContent = "Save changes"; $("clCancel").hidden = false; $("clAddSum").textContent = `Editing ${c.name}`; $("clAddBox").open = true; $("clAddBox").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (act === "del") {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; setTimeout(() => { b.textContent = "Delete"; delete b.dataset.sure; }, 4000); return; }
+    msg(["Deleting…"]);
+    try { await clSetMembers(c, []); await setDoc(doc(db, "settings", "public"), { classes: { [c.id]: deleteField() } }, { merge: true }); delete settings.classes[c.id]; renderClasses(); }
+    catch (err) { msg(["Couldn't delete. Try again.", "err"]); } }
+  else if (act === "add1") {
+    const v = card.querySelector("[data-add]").value.trim(); const m = v.match(/\(([^)]+)\)\s*$/);
+    const a = m ? roster.find(x => x.id === m[1]) : roster.find(x => fullName(x).toLowerCase() === v.toLowerCase());
+    if (!a || !a.code || !placements.has(a.code)) return msg(["Pick an athlete from the list.", "err"]);
+    try { await clSetMembers(c, [a.code], true); renderClasses(); } catch (err) { msg(["Couldn't add. Try again.", "err"]); } }
+  else if (act === "nosave") { delete clPend[c.id]; renderClasses(); }
+  else if (act === "save") {
+    const pend = clPend[c.id]; const mode = (card.querySelector(`input[name="clm-${c.id}"]:checked`) || {}).value || "replace";
+    b.disabled = true; msg(["Saving…"]);
+    try { const n = await clSetMembers(c, pend.found.map(a => a.code), mode === "add"); delete clPend[c.id]; clOpen = null; renderClasses();
+      const cc = [...$("clList").children].find(x => x.dataset.id === c.id); if (cc) { const m2 = cc.querySelector("[data-msg]"); m2.textContent = `Saved. ${clMembers(c.id).length} athletes in ${c.name}.`; m2.className = "msg ok"; } }
+    catch (err) { b.disabled = false; msg(["Couldn't save. Nothing was changed. Try again.", "err"]); } }
+});
+$("clList").addEventListener("change", async e => {
+  const f = e.target.closest("[data-file]"); if (!f || !f.files[0]) return; const card = e.target.closest(".clscard"), c = clAll().find(x => x.id === card.dataset.id);
+  clPend[c.id] = clMatch(await f.files[0].text()); clPreview(card, c);
+});
+$("clList").addEventListener("input", e => {
+  const t = e.target.closest("[data-paste]"); if (!t) return; const card = t.closest(".clscard"), c = clAll().find(x => x.id === card.dataset.id);
+  clPend[c.id] = t.value.trim() ? clMatch(t.value) : null; if (!clPend[c.id]) delete clPend[c.id]; clPreview(card, c);
+});
 
 // ---------- season texts ----------
 let txKind = "todo";
