@@ -93,6 +93,8 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
   transition: opacity .8s ease, transform 1.2s cubic-bezier(.2,.8,.2,1);
 }
 .scene.on { opacity: 1; transform: none; visibility: visible; pointer-events: auto; }
+/* season page: the placements sit above the grain and vignette, so only the background looks grainy */
+#s.scene { z-index: 6; }
 .scene.off { opacity: 0; transform: scale(1.03); visibility: visible; }
 .cut .scene { transition: none !important; }
 .tension .scene.on { animation: jitter .11s linear infinite; }
@@ -916,8 +918,6 @@ button:disabled { opacity: .6; cursor: default; }
       <h2 id="sumTitle">Your placements</h2>
       <p id="sumSub"></p>
     </div>
-    <div class="cards" id="cards"></div>
-    <p class="fine" id="trainNote" hidden>*Training days are subject to change. The final timetable will be confirmed before the season starts.</p>
     <div class="hub" id="hub">
       <h3>Your 2027 season</h3>
       <div class="hubg">
@@ -928,6 +928,8 @@ button:disabled { opacity: .6; cursor: default; }
       </div>
       <p class="hubnote" id="hubNote" hidden>Accept your placements to apply for extra classes and private lessons.</p>
     </div>
+    <div class="cards" id="cards"></div>
+    <p class="fine" id="trainNote" hidden>*Training days are subject to change. The final timetable will be confirmed before the season starts.</p>
     <div class="nextup" id="nextUp" hidden>
       <h3>What's next</h3>
       <ul id="keyDates"></ul>
@@ -1775,7 +1777,8 @@ const S = (() => {
     return s;
   }
   const preset = new URLSearchParams(location.search).get("code");
-  let goAccept = new URLSearchParams(location.search).get("go") === "accept";
+  // the season page skips the reveal and opens straight to the placements summary
+  let goAccept = true;
   if (preset) $("athleteCode").value = normCode(preset);
   // a link with ?code= (from a staff reminder) opens straight to that athlete once the reveal time has loaded
   if (preset) { let tries = 0; const auto = setInterval(() => { tries++; if (SET.releaseAt || tries > 40) { clearInterval(auto); if (SET.releaseAt) $("codeForm").requestSubmit(); } }, 300); }
@@ -1818,7 +1821,7 @@ const S = (() => {
     flashGo(); show("start"); bg("opening", .38, 3);
     P.teams.forEach(loadLogo);
     S.prefetch(cheerOf().length ? "cheer" : "dance");
-    if (goAccept) { goAccept = false; summary(); }
+    if (goAccept) summary();
     if (cheerOf().length) warm("reel");
     setTimeout(() => { warm("celebrate"); if (danceOf().length) { warm("dance"); S.prefetch("dance"); } }, 4000);
   });
@@ -1870,9 +1873,9 @@ const S = (() => {
       const tk = Object.keys(TT).find(x => nrm(x) === nrm(team));
       const st = (k.styleOf[team] || "").toLowerCase();
       if (!tk) { const dd = (TEAMS[team] || {}).days; if (typeof dd === "string" && dd !== "TBA") dd.split(/[,&]+/).map(x => x.trim()).filter(Boolean).forEach(d => out.push({ day: d, time: "Time TBA", sort: 9999, team, sub: "", disc })); return; }
-      TT[tk].forEach(([d, a, b, name, style]) => {
+      TT[tk].forEach(([d, a, b, name, style, room]) => {
         if (style && st && !style.toLowerCase().split(/\s*&\s*/).some(x => st.includes(x))) return;
-        out.push({ day: d, time: `${a}–${ap(b, d)}`, sort: tmin(a, d), team, sub: name === "Team training" ? "" : name, disc });
+        out.push({ day: d, time: `${a}–${ap(b, d)}`, short: `${a}–${b || ""}`, sort: tmin(a, d), team, sub: name === "Team training" ? "" : name, disc, room: room || "" });
       });
     });
     return out;
@@ -1900,25 +1903,43 @@ const S = (() => {
     $("ttSave").hidden = !wk.length;
   }
   $("hTT").addEventListener("click", async () => { await loadKids(); ttSel = 0; drawTT(); openDlg("ttDlg"); });
+  const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   $("ttSave").addEventListener("click", async () => {
     try { await document.fonts.ready; } catch (e) {}
-    const wk = weekOf(ttList()), rows = wk.reduce((s, d) => s + d[1].length, 0), W = 1080, H2 = 520 + rows * 86 + wk.length * 56 + 140;
+    const logo = await loadImg("eod-logo.png");
+    const wk = weekOf(ttList()), all = ttSel === "all", DAYS = { Mon: "MONDAY", Tue: "TUESDAY", Wed: "WEDNESDAY", Thu: "THURSDAY", Fri: "FRIDAY", Sat: "SATURDAY", Sun: "SUNDAY" };
+    const W = 1240, RH = 62, rows = wk.reduce((n, d) => n + d[1].length, 0), top = 460;
+    const H2 = top + rows * RH + wk.length * 86 + 330;
     const c = document.createElement("canvas"); c.width = W; c.height = H2; const x = c.getContext("2d");
-    const g = x.createLinearGradient(0, 0, 0, H2); g.addColorStop(0, "#2A0F1F"); g.addColorStop(.35, "#120C11"); g.addColorStop(1, "#08070A"); x.fillStyle = g; x.fillRect(0, 0, W, H2);
-    x.textAlign = "center"; x.fillStyle = "#F7A8D3"; x.font = "800 30px Montserrat, Arial"; x.fillText(`EOD ALLSTARS · ${SEASON} TIMETABLE`, W / 2, 130);
-    const nm = ttSel === "all" ? `${HB.kids[0].last || ""} family`.trim() : kidName(HB.kids[ttSel]);
-    x.fillStyle = "#FFFFFF"; x.font = "900 84px Montserrat, Arial"; x.fillText(nm.toUpperCase(), W / 2, 250);
-    const tms = ttSel === "all" ? HB.kids.map(k => k.first).join("  ·  ") : HB.kids[ttSel].teams.join("  ·  ");
-    x.fillStyle = "#F7A8D3"; x.font = "700 26px Montserrat, Arial"; x.fillText(tms.toUpperCase().slice(0, 70), W / 2, 310);
-    let y = 380; x.textAlign = "left";
-    wk.forEach(([d, cs]) => { const h = cs.length * 86 + 30; x.fillStyle = "rgba(255,255,255,.06)"; x.beginPath(); x.roundRect ? x.roundRect(60, y, W - 120, h, 30) : x.rect(60, y, W - 120, h); x.fill();
-      x.fillStyle = "#F7A8D3"; x.font = "800 28px Montserrat, Arial"; x.fillText(d.toUpperCase(), 96, y + 60);
-      cs.forEach((cc, i) => { const yy = y + 60 + i * 86; x.fillStyle = cc.disc === "dance" ? "#C9C4CE" : "#FF4FA8"; x.fillRect(200, yy - 30, 7, 44);
-        x.fillStyle = "#FFFFFF"; x.font = "800 28px Montserrat, Arial"; x.fillText(cc.time, 226, yy); x.font = "800 30px Montserrat, Arial"; x.fillText(cc.team, 480, yy);
-        x.fillStyle = "#9F98A6"; x.font = "700 22px Montserrat, Arial"; x.fillText([cc.sub, cc.who].filter(Boolean).join("  ·  "), 480, yy + 30); });
-      y += h + 24; });
-    x.textAlign = "center"; x.fillStyle = "#FF4FA8"; x.font = "800 24px Montserrat, Arial"; x.fillText("PROPOSED TIMETABLE · TIMES MAY CHANGE", W / 2, H2 - 60);
-    const url = c.toDataURL("image/png"), name = `EOD-${SEASON}-timetable.png`;
+    x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, W, H2);
+    const g = x.createLinearGradient(0, 0, 0, 380); g.addColorStop(0, "#F8C6E0"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, W, 380);
+    if (logo) { const lw = 190, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, W / 2 - lw / 2, 60, lw, lh); }
+    x.textAlign = "center";
+    const spaced = (t, px, y, col, font) => { x.font = font; x.fillStyle = col; if ("letterSpacing" in x) { x.letterSpacing = px + "px"; x.fillText(t, W / 2, y); x.letterSpacing = "0px"; } else x.fillText(t.split("").join(" "), W / 2, y); };
+    spaced(`${SEASON} TRAINING SCHEDULE`, 6, 228, "#E0609F", "800 21px Montserrat, Arial");
+    const nm = (all ? `${HB.kids[0].last || ""} family` : kidName(HB.kids[ttSel])).toUpperCase();
+    let fs = 104; x.font = `400 ${fs}px Anton, Impact, Arial Black`; while (x.measureText(nm).width > W - 160 && fs > 50) { fs -= 4; x.font = `400 ${fs}px Anton, Impact, Arial Black`; }
+    x.fillStyle = "#E86BAE"; x.fillText(nm, W / 2, 330);
+    x.fillStyle = "#6E6571"; x.font = "600 22px Montserrat, Arial"; x.fillText(all ? HB.kids.map(k => k.first).join(" · ") : HB.kids[ttSel].teams.join(" · "), W / 2, 372);
+    let y = top; x.textAlign = "left";
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+    const bar = cc => /tumbl/i.test(cc.sub) ? "#F3A6CF" : cc.disc === "dance" ? (/hip hop/i.test(cc.sub) && !cc.team.match(/Novice|Inter|Premier/) ? "#2A2730" : "#9C96A2") : "#C2287A";
+    wk.forEach(([d, cs]) => {
+      const h = cs.length * RH + 46; rr(90, y, W - 180, h, 26); x.fillStyle = "#FFF7FB"; x.fill(); x.strokeStyle = "#F4D3E5"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = "#E0609F"; x.font = "800 21px Montserrat, Arial"; if ("letterSpacing" in x) x.letterSpacing = "4px"; x.fillText(DAYS[d] || d.toUpperCase(), 128, y + 52); if ("letterSpacing" in x) x.letterSpacing = "0px";
+      cs.forEach((cc, i) => { const yy = y + 54 + i * RH;
+        x.fillStyle = bar(cc); rr(344, yy - 24, 7, 32, 3.5); x.fill();
+        x.fillStyle = "#2A2730"; x.font = "800 25px Montserrat, Arial"; x.fillText(cc.short || cc.time, 370, yy);
+        const label = cc.sub ? `${cc.team} ${cc.sub}` : cc.team;
+        x.font = "700 25px Montserrat, Arial"; let lab = label + (cc.who ? ` (${cc.who})` : ""); while (x.measureText(lab).width > 470 && lab.length > 8) lab = lab.slice(0, -2); if (lab !== label + (cc.who ? ` (${cc.who})` : "")) lab += "…";
+        x.fillText(lab, 560, yy);
+        if (cc.room) { x.textAlign = "right"; x.fillStyle = "#8C848F"; x.font = "600 18px Montserrat, Arial"; x.fillText(cc.room, W - 124, yy); x.textAlign = "left"; } });
+      y += h + 40; });
+    const off = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].filter(d => !wk.some(w => w[0] === d)).map(d => DAYS[d]);
+    x.textAlign = "center";
+    if (off.length) spaced("NO TRAINING " + (off.length > 1 ? off.slice(0, -1).join(", ") + " OR " + off[off.length - 1] : off[0]), 4, y + 20, "#8C848F", "700 20px Montserrat, Arial");
+    x.fillStyle = "#8C848F"; x.font = "600 17px Montserrat, Arial"; x.fillText("Draft timetable · times may change · EOD Allstars", W / 2, H2 - 60);
+    const url = c.toDataURL("image/png"), name = `EOD-${SEASON}-timetable-${nm.replace(/[^A-Z0-9]+/g, "-")}.png`;
     try { const blob = await (await fetch(url)).blob(), f = new File([blob], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
     $("ttBody").innerHTML = `<img src="${url}" alt="Timetable" style="width:100%;border-radius:12px"><p class="dlg-sub" style="text-align:center">Press and hold the picture, then tap Save to Photos</p>`; $("ttSave").hidden = true;
   });
@@ -1988,13 +2009,14 @@ const S = (() => {
         <li>Each athlete can apply for <b>one private per style</b>: one cheer (tumbling) and one dance. Requests for extra privates will only be considered once all privates have been allocated, if space is still available.</li>
         <li>The more availability you give us, the better your chances. Multiple restrictions on preferred days and times limit what is available to you.</li>
         <li>We will try to coordinate times around your athlete's current schedule.</li>
-        <li>EOD allocates all privates based on your preferences, your class schedule, coach availability and floor space.</li></ul>
+        <li>EOD allocates all privates based on your preferences, your class schedule, coach availability and floor space.</li>
+        <li>Choosing a preferred coach does not guarantee a spot with that coach. We will match your athlete with the best suited coach available.</li></ul>
         <label class="dlg-check" style="flex-direction:row;gap:9px;margin-top:8px;color:#fff"><input type="checkbox" id="pvOk"> I understand my preferred time may not be available</label></div>
       <p class="plab">Lesson type</p><div class="pills" id="pvType">${PV_TYPES[style].map(t => `<button type="button" class="pill" data-v="${t}">${t}</button>`).join("")}</div>
       <p class="plab">Preferred days</p><div class="week" id="pvWeek"></div>
       <button class="anyd" type="button" id="pvAny"><span class="sw"><i></i></span><span><b>Any day</b><small>Gives you the best chance of a spot</small></span></button>
       <p class="plab">Preferred times</p><div class="pills" id="pvTimes">${PV_TIMES.map(t => `<button type="button" class="pill" data-v="${t}">${t}</button>`).join("")}</div>
-      <p class="plab">Coach preference</p><p class="dlg-sub">Please only select coaches that are relevant to ${esc(n)}'s current team level. You can choose more than one.${style === "dance" ? "<br>All dance coaches teach tech, skills, flexibility & strength." : ""}</p>
+      <p class="plab">Coach preference</p><p class="dlg-sub">Please only select coaches that are relevant to ${esc(n)}'s current team level. You can choose more than one.${style === "dance" ? "<br>All dance coaches teach tech, skills, flexibility & strength." : ""}<br><b style="color:#F7A8D3">A preferred coach is not guaranteed. We'll match ${esc(n)} with the best suited coach.</b></p>
       <div id="pvCoach" style="display:flex;flex-direction:column;gap:6px"></div>
       <label>Anything we should know? (optional)<textarea id="pvNote" maxlength="500" placeholder="e.g. working on back tucks, solo for comp"></textarea></label>
       <p class="dlg-msg" id="pvMsg" aria-live="polite"></p><button class="btn" id="pvSend" type="button">Submit request</button>
