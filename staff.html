@@ -469,6 +469,12 @@ tr.gone td:last-child { opacity: 1; }
     <section class="panel" id="tab-classes" role="tabpanel" aria-labelledby="t-classes" hidden>
       <h2 style="margin:0">Classes <span class="sub" id="clTotal"></span></h2>
       <p class="help">Add classes like Flyers or Strength, then upload who's in each one. They show on each athlete's timetable on their season page, on top of their team training. Their teams don't change.</p>
+      <details class="txprev" id="clBulkBox"><summary>Upload lots of classes at once</summary>
+        <p class="help" style="margin:8px 0 6px">One CSV with a row per athlete: <b>Athlete ID</b> (or <b>Athlete</b> name), <b>Class</b>, <b>Day</b>, <b>Start</b>, <b>End</b>. Times can be 18:15 or 6:15pm. Classes that aren't here yet are added, and each class's list is replaced with the rows in the file.</p>
+        <div class="row"><label class="btn ghost small" style="flex-direction:row" for="clBulkFile">Choose CSV file<input id="clBulkFile" type="file" accept=".csv,text/csv" hidden></label></div>
+        <div id="clBulkPrev"></div>
+        <p class="msg" id="clBulkMsg" aria-live="polite"></p>
+      </details>
       <details class="txprev" id="clAddBox" open><summary id="clAddSum">Add a class</summary>
         <div class="clsform" style="margin-top:10px">
           <label for="clName">Class name<input id="clName" placeholder="e.g. Flyers" maxlength="40"></label>
@@ -1773,6 +1779,69 @@ $("clList").addEventListener("change", async e => {
 $("clList").addEventListener("input", e => {
   const t = e.target.closest("[data-paste]"); if (!t) return; const card = t.closest(".clscard"), c = clAll().find(x => x.id === card.dataset.id);
   clPend[c.id] = t.value.trim() ? clMatch(t.value) : null; if (!clPend[c.id]) delete clPend[c.id]; clPreview(card, c);
+});
+
+// ---------- classes: bulk upload (Athlete, Class, Day, Start, End) ----------
+let clBulk = null;
+function clTime(v) {
+  const m = String(v || "").trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/); if (!m) return "";
+  let h = +m[1]; const mi = m[2] || "00";
+  if (m[3] === "pm" && h < 12) h += 12; if (m[3] === "am" && h === 12) h = 0;
+  if (!m[3] && h < 8) h += 12; // 5:15 with no am/pm means the afternoon
+  return `${String(h).padStart(2, "0")}:${mi}`;
+}
+function clDay(v) { const x = String(v || "").trim().slice(0, 3).toLowerCase(); return CL_DAYS.find(d => d.toLowerCase() === x) || ""; }
+function clBulkParse(text) {
+  const rows = parseCSV(text); if (rows.length < 2) return { err: "The file needs a heading row and at least one athlete." };
+  const h = rows[0].map(x => x.toLowerCase().replace(/[^a-z]/g, ""));
+  const col = names => h.findIndex(x => names.includes(x));
+  const iId = col(["athleteid", "id", "code"]), iNm = col(["athlete", "name", "athletename"]), iC = col(["class", "classname"]), iD = col(["day"]), iS = col(["start", "starts", "from"]), iE = col(["end", "ends", "to", "finish"]), iF = col(["floor"]);
+  if (iC < 0 || iD < 0 || iS < 0 || iE < 0 || (iId < 0 && iNm < 0)) return { err: "The first row needs: Athlete ID (or Athlete), Class, Day, Start, End." };
+  const nm = v => String(v || "").toLowerCase().replace(/[^a-z]/g, "");
+  const groups = new Map(), miss = [], bad = [];
+  rows.slice(1).forEach(r => {
+    const id = iId >= 0 ? (r[iId] || "").trim() : "", name = iNm >= 0 ? (r[iNm] || "").trim() : "";
+    const c = { name: (r[iC] || "").trim(), day: clDay(r[iD]), start: clTime(r[iS]), end: clTime(r[iE]), floor: iF >= 0 ? (r[iF] || "").trim() : "" };
+    if (!c.name || !c.day || !c.start || !c.end || c.end <= c.start) return bad.push(name || id);
+    let a = id && roster.find(x => x.id.toLowerCase() === id.toLowerCase());
+    if (!a && name) { const m = roster.filter(x => nm(fullName(x)) === nm(name)); if (m.length === 1) a = m[0]; }
+    if (!a) return miss.push([name || id, "Not in the athlete list"]);
+    if (!a.code || !placements.has(a.code)) return miss.push([fullName(a), "No published placement yet"]);
+    const key = [c.name.toLowerCase(), c.day, c.start, c.end].join("|");
+    if (!groups.has(key)) groups.set(key, { c, codes: new Set() });
+    groups.get(key).codes.add(a.code);
+  });
+  const list = [...groups.values()].map(g => ({ ...g, have: clAll().find(x => x.name.toLowerCase() === g.c.name.toLowerCase() && x.day === g.c.day && x.start === g.c.start && x.end === g.c.end) }));
+  list.sort((a, b) => CL_DAYS.indexOf(a.c.day) - CL_DAYS.indexOf(b.c.day) || a.c.start.localeCompare(b.c.start));
+  return { list, miss, bad };
+}
+function clBulkShow() {
+  const box = $("clBulkPrev"); if (!clBulk) { box.replaceChildren(); return; }
+  if (clBulk.err) { box.innerHTML = `<div class="txchk bad"><h3>${escHtml(clBulk.err)}</h3></div>`; return; }
+  const n = clBulk.list.reduce((t, g) => t + g.codes.size, 0);
+  box.innerHTML = `<div class="txchk info"><h3>${clBulk.list.length} classes · ${n} places</h3><table>${clBulk.list.map(g => `<tr><td>${escHtml(g.c.name)} · ${escHtml(clWhen(g.c))}</td><td>${g.codes.size} athletes${g.have ? " · replaces its list" : " · new class"}</td></tr>`).join("")}</table></div>`
+    + (clBulk.miss.length ? `<div class="txchk bad"><h3>Couldn't place ${clBulk.miss.length}</h3><table>${clBulk.miss.map(m => `<tr><td>${escHtml(m[0])}</td><td>${escHtml(m[1])}</td></tr>`).join("")}</table></div>` : "")
+    + (clBulk.bad.length ? `<div class="txchk warn"><h3>${clBulk.bad.length} rows with a missing class, day or time</h3><p class="sub" style="margin:2px 0">${clBulk.bad.map(escHtml).join(", ")}</p></div>` : "")
+    + `<div class="row"><button class="btn" id="clBulkSave" type="button" ${n ? "" : "disabled"}>Save all classes</button><button class="btn ghost" id="clBulkNo" type="button">Cancel</button></div>`;
+}
+$("clBulkFile").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; clBulk = clBulkParse(await f.text()); say("clBulkMsg", ""); clBulkShow(); e.target.value = ""; });
+$("clBulkPrev").addEventListener("click", async e => {
+  if (e.target.id === "clBulkNo") { clBulk = null; clBulkShow(); return; }
+  if (e.target.id !== "clBulkSave") return;
+  e.target.disabled = true; say("clBulkMsg", "Saving…");
+  try {
+    const add = {};
+    clBulk.list.forEach(g => { if (!g.have) { const id = g.c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 20) + "-" + g.c.day.toLowerCase() + "-" + g.c.start.replace(":", "") + "-" + Math.random().toString(36).slice(2, 5); g.id = id; add[id] = { ...g.c, disc: "cheer" }; } else g.id = g.have.id; });
+    if (Object.keys(add).length) { await setDoc(doc(db, "settings", "public"), { classes: add, updatedAt: serverTimestamp() }, { merge: true }); settings.classes = { ...(settings.classes || {}), ...add }; }
+    const want = new Map(clBulk.list.map(g => [g.id, g.codes])), ops = [];
+    roster.forEach(a => { if (!a.code || !placements.has(a.code)) return; const pl = placements.get(a.code), have = Array.isArray(pl.classes) ? pl.classes : [];
+      let next = have.filter(id => !want.has(id)); want.forEach((codes, id) => { if (codes.has(a.code)) next.push(id); });
+      if (next.slice().sort().join() === have.slice().sort().join()) return;
+      ops.push([doc(db, "placements", a.code), { classes: next.length ? next : deleteField() }, a.code, next]); });
+    if (ops.length) await commitAll(ops.map(o => [o[0], o[1]]));
+    ops.forEach(o => { const pl = placements.get(o[2]); if (o[3].length) pl.classes = o[3]; else delete pl.classes; });
+    const n = clBulk.list.length; clBulk = null; clBulkShow(); renderClasses(); say("clBulkMsg", `Saved ${n} classes. ${ops.length} athletes updated.`, "ok");
+  } catch (err) { e.target.disabled = false; say("clBulkMsg", "Couldn't save everything. Check your internet and try again.", "err"); }
 });
 
 // ---------- season texts ----------
