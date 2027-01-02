@@ -314,6 +314,7 @@ tr.gone td:last-child { opacity: 1; }
       </div>
       <p class="help" id="shHelp">Enrolled comes from the 2027 Enrolment form. In Jotform, download the submissions as a CSV and upload it here. Tap a name to mark it enrolled by hand.</p>
       <p class="msg" id="shMsg" aria-live="polite"></p>
+      <div id="shDiff"></div>
       <div class="tsheet"><div class="stabs" id="shTabs"><button type="button" data-k="cheer" class="on">Cheer</button><button type="button" data-k="dance">Dance</button></div><div class="slv" id="shLv"></div><div class="sgrid" id="shGrid"></div></div>
       <div class="shpop" id="shPop" hidden><b id="shPopName"></b><span id="shPopSt"></span><div class="row"><button class="btn small" id="shPopGo" type="button"></button><button class="btn ghost small" id="shPopX" type="button">Close</button></div></div>
     </section>
@@ -774,6 +775,7 @@ $("shFile").addEventListener("change", async e => {
   const head = rows[0].map(x => x.toLowerCase());
   const fi = head.findIndex(x => x.includes("athlete") && x.includes("first")), li = head.findIndex(x => x.includes("athlete") && x.includes("last"));
   const ni = head.findIndex(x => x.includes("athlete") && x.includes("name"));
+  enrolDetails(rows, head);
   const names = rows.slice(1).map(r => fi >= 0 && li >= 0 ? `${r[fi]} ${r[li]}` : ni >= 0 ? r[ni] : "").map(x => x.trim()).filter(Boolean);
   if (!names.length) { say("shMsg", "Couldn't find the athlete name column. Upload the 2027 Enrolment form CSV from Jotform.", "err"); return; }
   const byKey = new Map(roster.map(a => [nameKey(fullName(a)), a]));
@@ -783,8 +785,50 @@ $("shFile").addEventListener("change", async e => {
     const pl = a.code && placements.get(a.code); if (pl) { ops.push([doc(db, "placements", a.code), { enrolled: true }]); pl.enrolled = true; } });
   say("shMsg", "Saving…");
   try { await commitAll(ops); renderSheet(); renderChase();
-    say("shMsg", `${ops.length} newly marked enrolled${already ? `, ${already} already were` : ""}.` + (miss.size ? ` ${miss.size} name${miss.size === 1 ? "" : "s"} didn't match anyone: ${[...miss].join(", ")}. Tap them in the sheet to mark by hand.` : ""), miss.size ? "" : "ok"); }
+    say("shMsg", `${ops.filter(o => o[1].enrolledBy).length} newly marked enrolled${already ? `, ${already} already were` : ""}.` + (miss.size ? ` ${miss.size} name${miss.size === 1 ? "" : "s"} didn't match anyone: ${[...miss].join(", ")}. Tap them in the sheet to mark by hand.` : ""), miss.size ? "" : "ok"); }
   catch (err) { say("shMsg", "Couldn't save the enrolments. Try again.", "err"); }
+});
+
+// ---------- enrolment details check: parent name, email and mobile from the Jotform CSV ----------
+let shDiff = [];
+function enrolDetails(rows, head) {
+  const find = (...w) => head.findIndex(x => w.every(t => x.includes(t)));
+  const iF = find("athlete", "first"), iL = find("athlete", "last"), iN = iF < 0 ? find("athlete", "name") : -1;
+  const iE = find("parent", "email"), iM = find("parent", "mobile") >= 0 ? find("parent", "mobile") : find("parent", "phone");
+  const iAF = find("account holder", "first"), iAL = find("account holder", "last"), iAN = iAF < 0 ? find("account holder", "name") : -1;
+  const byKey = new Map(roster.map(a => [nameKey(fullName(a)), a])), seen = new Set(); shDiff = [];
+  const same = (x, y) => String(x || "").trim().toLowerCase() === String(y || "").trim().toLowerCase();
+  rows.slice(1).forEach(r => {
+    const nm = iF >= 0 ? `${r[iF] || ""} ${r[iL] || ""}` : iN >= 0 ? r[iN] : ""; const a = byKey.get(nameKey(nm)); if (!a || seen.has(a.id)) return; seen.add(a.id);
+    const pn = (iAF >= 0 ? `${r[iAF] || ""} ${r[iAL] || ""}` : iAN >= 0 ? r[iAN] || "" : "").replace(/\s+/g, " ").trim();
+    const em = iE >= 0 ? (r[iE] || "").trim() : "", mo = iM >= 0 ? mobileOf(r[iM]) : "";
+    const ch = [];
+    if (pn && !same(pn.split(" ")[0], String(a.parentName || "").split(" ")[0])) ch.push({ f: "parentName", label: "Parent", from: a.parentName || "", to: pn, on: !a.parentName });
+    if (em && !same(em, a.parentEmail)) ch.push({ f: "parentEmail", label: "Email", from: a.parentEmail || "", to: em, on: !a.parentEmail });
+    if (mo && mo !== mobileOf(a.parentPhone)) ch.push({ f: "parentPhone", label: "Mobile", from: a.parentPhone || "", to: mo, on: !mobileOf(a.parentPhone) });
+    if (ch.length) shDiff.push({ a, ch });
+  });
+  shDiff.sort((x, y) => fullName(x.a).localeCompare(fullName(y.a)));
+  renderDiff();
+}
+function renderDiff() {
+  const box = $("shDiff"); if (!shDiff.length) { box.innerHTML = ""; return; }
+  const n = shDiff.reduce((t, d) => t + d.ch.length, 0);
+  box.innerHTML = `<div class="txchk warn"><h3>Details to check · ${shDiff.length} athletes</h3><p class="sub" style="margin:2px 0">From their enrolment form. Ticked ones are blank on the site now. Unticked ones are different from what's on the site: tick them only if the enrolment is right. Changing an email also changes who counts as siblings.</p><table>` +
+    shDiff.map((d, i) => d.ch.map((c, j) => `<tr><td>${j ? "" : `<b>${escHtml(fullName(d.a))}</b>`}</td><td>${c.label}</td><td style="color:#9a929c">${escHtml(c.from || "blank")}</td><td>→ <b>${escHtml(c.to)}</b></td><td><input type="checkbox" data-d="${i}:${j}" ${c.on ? "checked" : ""} aria-label="Update ${escHtml(c.label)} for ${escHtml(fullName(d.a))}"></td></tr>`).join("")).join("") +
+    `</table><div class="row" style="margin-top:8px"><button class="btn small" id="shDiffGo" type="button">Update ticked details</button><button class="btn ghost small" id="shDiffNo" type="button">Dismiss</button></div></div>`;
+}
+$("shDiff").addEventListener("change", e => { const c = e.target.closest("[data-d]"); if (!c) return; const [i, j] = c.dataset.d.split(":").map(Number); shDiff[i].ch[j].on = c.checked; });
+$("shDiff").addEventListener("click", async e => {
+  if (e.target.id === "shDiffNo") { shDiff = []; renderDiff(); return; }
+  if (e.target.id !== "shDiffGo") return;
+  const ops = [], done = [];
+  shDiff.forEach(d => { const upd = {}; d.ch.filter(c => c.on).forEach(c => { upd[c.f] = c.to; }); if (Object.keys(upd).length) { ops.push([doc(db, "roster", d.a.id), { ...upd, updatedAt: serverTimestamp() }]); done.push([d.a, upd]); } });
+  if (!ops.length) { say("shMsg", "Nothing ticked.", ""); return; }
+  e.target.disabled = true;
+  try { await commitAll(ops); done.forEach(([a, u]) => Object.assign(a, u)); shDiff = shDiff.map(d => ({ a: d.a, ch: d.ch.filter(c => !c.on) })).filter(d => d.ch.length);
+    renderDiff(); await syncSiblings(); try { renderAthletes(); renderTexts(); } catch (err) {} say("shMsg", `Updated details for ${done.length} athletes.`, "ok"); }
+  catch (err) { e.target.disabled = false; say("shMsg", "Couldn't save. Nothing was changed. Try again.", "err"); }
 });
 
 // ---------- follow up (not accepted) ----------
