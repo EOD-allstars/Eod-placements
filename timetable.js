@@ -36,7 +36,7 @@ window.EOD_TIMETABLE = {
   "Sparkle": [["Sat", "10:45", "12:00", "Team training", "", "Cheer 01"]],
   "Sparkle Dance": [["Sat", "12:00", "1:00", "Dance", "", "Dance 02"]],
   "Tiny Diamonds": [["Tue", "3:45", "5:00", "Team training", "", "Cheer 01"], ["Fri", "3:45", "5:15", "Team training", "", "Cheer 02"]],
-  "Tiny Premier": [["Wed", "4:00", "5:00", "Jazz", "Jazz", "Dance 01"], ["Thu", "4:00", "6:00", "Hip Hop & Lyrical", "Lyrical & Hip Hop", "Dance 01"], ["Sat", "11:15", "12:00", "Skills", "", "Dance 02"]],
+  "Tiny Premier": [["Wed", "4:00", "5:00", "Jazz", "Jazz", "Dance 01"], ["Thu", "4:00", "6:00", "Hip Hop & Lyrical", "Lyrical & Hip Hop", "Dance 01"]],
   "Youth Intermediate": [["Mon", "6:15", "7:00", "Lyrical", "Lyrical", "Dance 01"], ["Mon", "7:00", "8:00", "Jazz", "Jazz", "Dance 01"], ["Mon", "8:00", "9:00", "Hip Hop", "Hip Hop", "Dance 01"]],
   "Youth Novice": [["Mon", "7:30", "8:15", "Hip Hop", "Hip Hop", "Dance 02"], ["Mon", "8:15", "9:00", "Technique", "", "Dance 02"], ["Wed", "7:00", "8:00", "Lyrical", "Lyrical", "Dance 02"], ["Wed", "8:00", "9:00", "Jazz", "Jazz", "Dance 02"]],
   "Youth Premier": [["Tue", "6:45", "8:15", "Jazz", "Jazz", "Dance 02"], ["Tue", "8:15", "9:00", "Technique", "", "Dance 02"], ["Thu", "6:00", "7:00", "Strength & Flex", "", "Dance 02"], ["Thu", "8:00", "9:00", "Lyrical", "Lyrical", "Dance 02"]],
