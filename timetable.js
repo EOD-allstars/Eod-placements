@@ -24,7 +24,7 @@ window.EOD_TIMETABLE = {
   "Mini Novice": [["Wed", "4:00", "5:30", "Jazz & Lyrical", "Jazz & Lyrical", "Dance 02"], ["Wed", "5:30", "6:15", "Technique", "", "Dance 02"]],
   "Mini Premier": [["Mon", "4:00", "5:00", "Jazz", "Jazz", "Dance 01"], ["Mon", "5:00", "6:15", "Lyrical", "Lyrical", "Dance 01"], ["Mon", "6:15", "7:00", "Ballet", "", "Dance 03"], ["Wed", "6:00", "7:00", "JKT", "", "Dance 01"], ["Wed", "7:00", "7:45", "Strength & Flex", "", "Dance 03"]],
   "Miss Purrrfect": [["Tue", "7:30", "9:00", "Team training", "", "Cheer 02"], ["Thu", "7:30", "9:00", "Team training", "", "Cheer 01"]],
-  "Notorious": [["Tue", "8:15", "9:00", "Hip Hop", "", "Dance 01"]],
+  "Notorious": [["Tue", "8:15", "9:15", "Hip Hop", "", "Dance 01"]],
   "Open Premier": [["Tue", "4:00", "5:00", "Lyrical", "Lyrical", "Dance 01"], ["Tue", "5:00", "6:00", "JKT", "", "Dance 01"], ["Tue", "6:00", "6:45", "Strength & Flex", "", "Dance 01"], ["Tue", "6:45", "8:15", "Jazz", "Jazz", "Dance 01"]],
   "Pink Assassins": [["Tue", "4:00", "5:30", "Team training", "", "Cheer 02"], ["Wed", "4:00", "6:00", "Team training", "", "Cheer 02"]],
   "Pink Couture": [["Thu", "7:30", "9:00", "Team training", "", "Cheer 02"], ["Fri", "6:45", "8:15", "Team training", "", "Cheer 02"]],
