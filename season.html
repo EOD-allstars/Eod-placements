@@ -470,6 +470,12 @@ button:disabled { opacity: .6; cursor: default; }
 #hTT > b, #hTT > small { display: block; } #hTT .htx { display: flex; flex-direction: column; gap: 3px; }
 .htile b { font-weight: 900; font-size: 18px; text-transform: none; letter-spacing: 0; } .htile small { text-transform: none; letter-spacing: 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); font-weight: 600; }
 .htile em { position: absolute; top: 9px; right: 9px; font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: rgba(255,79,168,.18); color: var(--pink-soft); }
+.ctbtn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px auto 0; padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); color: #fff; font: 800 14px Montserrat, Arial, sans-serif; cursor: pointer; }
+.ctbtn svg { width: 18px; height: 18px; color: #FF7CC0; }
+.ctopt { padding: 14px; border-radius: 14px; background: #1E1C23; border: 1px solid rgba(255,255,255,.1); }
+.ctopt b { display: block; font-size: 15px; color: #fff; }
+.ctopt .em { display: block; margin-top: 6px; font-size: 15px; font-weight: 800; color: #FF9ACF; user-select: all; -webkit-user-select: all; word-break: break-all; }
+.ctopt p { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: #CFC8D2; }
 .htile.soon { opacity: .75; } .htile.locked { opacity: .5; }
 #hApp { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; background: #17151B; border-color: rgba(255,255,255,.14); box-shadow: none; }
 #hApp svg { width: 26px; height: 26px; margin: 0; flex: none; } #hApp b { font-size: 16px; } #hApp small { display: none; } #hApp em { top: 50%; transform: translateY(-50%); right: 14px; }
@@ -946,6 +952,7 @@ button:disabled { opacity: .6; cursor: default; }
         <button class="htile" id="hP" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg><b>Private lessons</b><small>Apply for a weekly private</small></button>
         <button class="htile soon" id="hApp" type="button"><em>Coming soon</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><b>EOD app</b><small>Dates, policies and forms in one place</small></button>
       </div>
+      <button class="ctbtn" id="ctOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Contact us</button>
       <p class="hubnote" id="hubNote" hidden>Accept your placements to apply for extra classes and private lessons.</p>
     </div>
     <div class="cards" id="cards" hidden style="display:none"></div>
@@ -1037,6 +1044,17 @@ button:disabled { opacity: .6; cursor: default; }
     </div>
   </div>
 
+  <div class="dlg" id="ctDlg" role="dialog" aria-modal="true" aria-labelledby="ctTitle" hidden>
+    <div class="dlg-box wide">
+      <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
+      <h3 id="ctTitle">Contact us</h3>
+      <p class="dlg-sub">Pick the email that fits your question and we'll get back to you.</p>
+      <div class="ctopt"><b>Something wrong with your schedule?</b><span class="em">admin@eodallstars.com.au</span></div>
+      <div class="ctopt"><b>General enquiries &amp; questions</b><span class="em">info@evolutionofdance.net</span></div>
+      <div class="ctopt"><b>Fees &amp; accounts</b><span class="em">fees@evolutionofdance.net</span>
+        <p>Tuition details for each family will be sent out over the coming weeks. Please use this email for other fee or account questions only.</p></div>
+    </div>
+  </div>
   <div class="dlg" id="xDlg" role="dialog" aria-modal="true" aria-labelledby="xTitle" hidden>
     <div class="dlg-box wide" id="xBody"></div>
   </div>
@@ -1114,7 +1132,8 @@ const S = (() => {
   let ctx = null, master, filt, gain, src = null, cur = null, t0 = 0, off = 0, muted = false;
   const urls = { cheer: "cheer-track.mp3", dance: "dance-track.mp3" };
   const raw = {}, buf = {};
-  Object.entries(urls).forEach(([k, u]) => { raw[k] = fetch(u).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null); });
+  const SILENT = true; // the season page has no music
+  Object.entries(urls).forEach(([k, u]) => { raw[k] = SILENT ? Promise.resolve(null) : fetch(u).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null); });
   function ensure() {
     if (!AC) return false;
     if (!ctx) {
@@ -1145,7 +1164,7 @@ const S = (() => {
   async function play(k, at = 0, loop) {
     stop(.08);
     const startClock = performance.now() / 1000;
-    if (!ensure()) { cur = { k, fake: true, t0: startClock, at }; return; }
+    if (SILENT || !ensure()) { cur = { k, fake: true, t0: startClock, at }; return; }
     const b = await decode(k);
     if (!b) { cur = { k, fake: true, t0: performance.now() / 1000, at }; return; }
     const s = ctx.createBufferSource(); s.buffer = b;
@@ -1838,6 +1857,7 @@ const S = (() => {
     $("startSub").textContent = back ? "Welcome back. Watch your reveal again or go straight to your placements." : "Your placement is ready.";
     $("toSummary").hidden = !back;
     if (!P.demo && !P.openedAt) dbReady.then(d => d.opened(P.code));
+    if (!P.demo) loadKids().then(ks => dbReady.then(d => { if (!d.seasonOpened) return; (ks || []).forEach(k => { if (k.code === P.code ? !P.seasonOpenedAt : !k.seasonOpened) d.seasonOpened(k.code); }); })).catch(() => {});
     buildSummary();
     flashGo(); show("start"); bg("opening", .38, 3);
     P.teams.forEach(loadLogo);
@@ -1863,7 +1883,7 @@ const S = (() => {
   function normPl(p) {
     const st = Array.isArray(p.styles) ? p.styles : [], so = {};
     const teams = (p.teams || []).map((t, i) => { const n = window.EOD_TEAM ? window.EOD_TEAM(t) : t; if (st[i]) so[n] = String(st[i]); return n; });
-    return { code: p.code, first: p.firstName || "", last: p.lastName || "", teams, styleOf: so, classes: Array.isArray(p.classes) ? p.classes : [], adj: Array.isArray(p.ttAdj) ? p.ttAdj : [], status: p.status || "", enrolChoice: p.enrolChoice || "" };
+    return { code: p.code, first: p.firstName || "", last: p.lastName || "", teams, styleOf: so, classes: Array.isArray(p.classes) ? p.classes : [], adj: Array.isArray(p.ttAdj) ? p.ttAdj : [], status: p.status || "", enrolChoice: p.enrolChoice || "", seasonOpened: !!p.seasonOpenedAt };
   }
   const kidName = k => `${k.first} ${k.last}`.trim();
   function loadKids() { return HB.kidsP || (HB.kidsP = loadKids0()); }
@@ -2009,6 +2029,7 @@ const S = (() => {
     try { const blob = await (await fetch(url)).blob(), f = new File([blob], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
     $("ttBody").innerHTML = `<img src="${url}" alt="Timetable" style="width:100%;border-radius:12px"><p class="dlg-sub" style="text-align:center">Press and hold the picture, then tap Save to Photos</p>`; $("ttSave").hidden = true;
   });
+  $("ctOpen").addEventListener("click", () => openDlg("ctDlg"));
   $("hApp").addEventListener("click", () => { $("hubNote").hidden = false; $("hubNote").textContent = "The EOD app is coming soon. We'll let you know when it's ready."; });
   // shared: saving a request
   async function sendLesson(id, data) {
@@ -2159,7 +2180,7 @@ const S = (() => {
     note.textContent = ""; tension(0); fxKill();
     stage.classList.remove("party", "letterbox");
     stage.classList.toggle("dance", style === "dance");
-    $("mute").hidden = false; $("skip").hidden = false;
+    $("mute").hidden = true; $("skip").hidden = false;
   }
 
   // CHEER: synced to the debut track. Build 6.0 to 17.75, rush to the big drop at 20.40, 161.5 BPM.
@@ -2386,7 +2407,7 @@ const S = (() => {
     token++; tension(0);
     if (keepSmoke !== true) fxKill(); else R = null;
     stage.classList.remove("letterbox"); stage.classList.add("dance", "party");
-    stopShuffle(); show("s"); $("skip").hidden = true; $("mute").hidden = false;
+    stopShuffle(); show("s"); $("skip").hidden = true; $("mute").hidden = true;
     bg("celebrate", .16, 8);
     if (!S.track) {
       const p = danceOf().length ? S.play("dance", 22.34, [24.31, 87.26]) : S.play("cheer", 20.45, [20.45, 44.23]);

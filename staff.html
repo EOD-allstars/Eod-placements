@@ -453,11 +453,17 @@ tr.gone td:last-child { opacity: 1; }
         <input type="search" id="txQ" placeholder="Search family" aria-label="Search" style="width:220px">
       </div>
       <p class="help">One text per family, sent from your own phone. Siblings share one text, and their link shows every child. Tap <b>Text next family</b>: Messages opens with the text ready, you tap send, then come back and tap it again for the next family. Each family is ticked off when you open their text, so two people can share the job without doubling up. Tap <b>Not sent</b> if you didn't send one.</p>
+      <div class="slv" id="txBatch" hidden style="margin-bottom:8px"></div>
       <div class="txnext" id="txNext"></div>
       <details class="txprev"><summary>Preview the text</summary><pre id="txPrev"></pre></details>
       <details class="txprev" id="txCheckBox"><summary>Check the list before sending <span id="txWarn"></span></summary>
         <div id="txCheck"></div>
         <div class="row" style="margin-top:10px"><button class="btn ghost small" id="txCsv" type="button">Download full list (CSV)</button></div>
+      </details>
+      <details class="txprev" id="txBatchBox"><summary>Text batches</summary>
+        <p class="help" style="margin:8px 0 6px">Upload a CSV with <b>Athlete ID</b> and <b>Batch</b> (Tiny, Mini, Youth, 13-15, 16+ or Complex), plus an optional <b>Why complex</b> column. Siblings are texted together in the family's batch, and a family goes in Complex if any child is.</p>
+        <div class="row"><label class="btn ghost small" style="flex-direction:row" for="txBatchFile">Choose CSV file<input id="txBatchFile" type="file" accept=".csv,text/csv" hidden></label></div>
+        <p class="msg" id="txBatchMsg" aria-live="polite"></p>
       </details>
       <p class="msg" id="txMsg" aria-live="polite"></p>
       <div class="slv" id="txKind"></div>
@@ -474,6 +480,12 @@ tr.gone td:last-child { opacity: 1; }
         <div class="row"><label class="btn ghost small" style="flex-direction:row" for="clBulkFile">Choose CSV file<input id="clBulkFile" type="file" accept=".csv,text/csv" hidden></label></div>
         <div id="clBulkPrev"></div>
         <p class="msg" id="clBulkMsg" aria-live="polite"></p>
+      </details>
+      <details class="txprev" id="adjBox"><summary>Timetable notes for individual athletes <span class="sub" id="adjCount"></span></summary>
+        <p class="help" style="margin:8px 0 6px">For athletes whose classes overlap. One CSV row per change: <b>Athlete ID</b> (or <b>Athlete</b>), <b>Day</b>, <b>Class</b> (as it shows on their timetable, e.g. Junior Premier JKT), then any of <b>Start</b>, <b>End</b>, <b>Note</b> and <b>Hide</b> (Yes to take that class off their timetable). Uploading replaces the notes for the athletes in the file.</p>
+        <div class="row"><label class="btn ghost small" style="flex-direction:row" for="adjFile">Choose CSV file<input id="adjFile" type="file" accept=".csv,text/csv" hidden></label><button class="btn ghost small" id="adjCsv" type="button">Download current notes</button></div>
+        <div id="adjPrev"></div><p class="msg" id="adjMsg" aria-live="polite"></p>
+        <div class="stack" id="adjList" style="gap:6px;margin-top:8px"></div>
       </details>
       <details class="txprev" id="clAddBox" open><summary id="clAddSum">Add a class</summary>
         <div class="clsform" style="margin-top:10px">
@@ -610,7 +622,7 @@ async function loadAll() {
   if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
   oldRelease = s.exists() && !!s.data().releaseAt;
   renderAthletes(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow(); renderSheet(); renderChase();
-  loadRequests(); loadHelp(); loadLessons(); syncSiblings(); renderTexts(); renderClasses();
+  loadRequests(); loadHelp(); loadLessons(); syncSiblings(); renderTexts(); renderClasses(); renderAdj();
   loadEntries();
 }
 // how many times each code has been typed in on the reveal page (from GoatCounter)
@@ -1844,15 +1856,90 @@ $("clBulkPrev").addEventListener("click", async e => {
   } catch (err) { e.target.disabled = false; say("clBulkMsg", "Couldn't save everything. Check your internet and try again.", "err"); }
 });
 
+// ---------- per-athlete timetable notes (overlaps): placements/{code}.ttAdj = [{day, cls, start, end, note, hide}] ----------
+let adjPend = null;
+function adjDesc(a) { return [a.day, a.cls, a.hide ? "hidden" : "", a.start || a.end ? `${a.start ? t12(a.start) : "…"}–${a.end ? t12(a.end) : "…"}` : "", a.note ? `“${a.note}”` : ""].filter(Boolean).join(" · "); }
+function renderAdj() {
+  const rows = roster.filter(a => a.code && placements.has(a.code) && (placements.get(a.code).ttAdj || []).length);
+  $("adjCount").textContent = rows.length ? `· ${rows.length} athletes` : "";
+  $("adjList").innerHTML = rows.map(a => `<div class="clscard" style="padding:8px 12px"><div class="ch"><b>${escHtml(fullName(a))}</b><button class="btn small ghost" type="button" data-adjclear="${escHtml(a.code)}">Clear</button></div>${placements.get(a.code).ttAdj.map(x => `<div class="sub">${escHtml(adjDesc(x))}</div>`).join("")}</div>`).join("");
+}
+function adjParse(text) {
+  const rows = parseCSV(text); if (rows.length < 2) return { err: "The file needs a heading row and at least one row." };
+  const h = rows[0].map(x => x.toLowerCase().replace(/[^a-z]/g, "")), col = n => h.findIndex(x => n.includes(x));
+  const iId = col(["athleteid", "id", "code"]), iNm = col(["athlete", "name"]), iD = col(["day"]), iC = col(["class", "classname"]), iS = col(["start", "from"]), iE = col(["end", "to", "finish"]), iN = col(["note", "notes"]), iH = col(["hide", "hidden"]);
+  if (iD < 0 || iC < 0 || (iId < 0 && iNm < 0)) return { err: "The first row needs: Athlete ID (or Athlete), Day, Class." };
+  const nm = v => String(v || "").toLowerCase().replace(/[^a-z]/g, ""), by = new Map(), miss = [];
+  rows.slice(1).forEach(r => {
+    const id = iId >= 0 ? (r[iId] || "").trim() : "", name = iNm >= 0 ? (r[iNm] || "").trim() : "";
+    let a = id && roster.find(x => x.id.toLowerCase() === id.toLowerCase());
+    if (!a && name) { const m = roster.filter(x => nm(fullName(x)) === nm(name)); if (m.length === 1) a = m[0]; }
+    if (!a || !a.code || !placements.has(a.code)) return miss.push(name || id);
+    const x = { day: clDay(r[iD]), cls: (r[iC] || "").trim() };
+    if (!x.day || !x.cls) return miss.push(name || id);
+    const st = iS >= 0 ? clTime(r[iS]) : "", en = iE >= 0 ? clTime(r[iE]) : "", no = iN >= 0 ? (r[iN] || "").trim().slice(0, 80) : "", hi = iH >= 0 && /^(y|yes|true|1|x)/i.test((r[iH] || "").trim());
+    if (st) x.start = st; if (en) x.end = en; if (no) x.note = no; if (hi) x.hide = true;
+    if (!by.has(a.code)) by.set(a.code, { a, list: [] }); by.get(a.code).list.push(x);
+  });
+  return { by: [...by.values()], miss };
+}
+function adjShow() {
+  const box = $("adjPrev"); if (!adjPend) { box.replaceChildren(); return; }
+  if (adjPend.err) { box.innerHTML = `<div class="txchk bad"><h3>${escHtml(adjPend.err)}</h3></div>`; return; }
+  box.innerHTML = `<div class="txchk info"><h3>${adjPend.by.length} athletes</h3><table>${adjPend.by.map(g => `<tr><td>${escHtml(fullName(g.a))}</td><td>${g.list.map(x => escHtml(adjDesc(x))).join("<br>")}</td></tr>`).join("")}</table></div>`
+    + (adjPend.miss.length ? `<div class="txchk bad"><h3>Couldn't use ${adjPend.miss.length} rows</h3><p class="sub" style="margin:2px 0">${adjPend.miss.map(escHtml).join(", ")}</p></div>` : "")
+    + `<div class="row"><button class="btn" id="adjSave" type="button" ${adjPend.by.length ? "" : "disabled"}>Save notes</button><button class="btn ghost" id="adjNo" type="button">Cancel</button></div>`;
+}
+$("adjFile").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; adjPend = adjParse(await f.text()); say("adjMsg", ""); adjShow(); e.target.value = ""; });
+$("adjPrev").addEventListener("click", async e => {
+  if (e.target.id === "adjNo") { adjPend = null; adjShow(); return; }
+  if (e.target.id !== "adjSave") return;
+  e.target.disabled = true; say("adjMsg", "Saving…");
+  try { await commitAll(adjPend.by.map(g => [doc(db, "placements", g.a.code), { ttAdj: g.list }]));
+    adjPend.by.forEach(g => { placements.get(g.a.code).ttAdj = g.list; }); const n = adjPend.by.length; adjPend = null; adjShow(); renderAdj(); say("adjMsg", `Saved notes for ${n} athletes.`, "ok"); }
+  catch (err) { e.target.disabled = false; say("adjMsg", "Couldn't save. Check your internet and try again.", "err"); }
+});
+$("adjList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-adjclear]"); if (!b) return; const code = b.dataset.adjclear;
+  try { await setDoc(doc(db, "placements", code), { ttAdj: deleteField() }, { merge: true }); delete placements.get(code).ttAdj; renderAdj(); } catch (err) { say("adjMsg", "Couldn't clear. Try again.", "err"); }
+});
+$("adjCsv").addEventListener("click", () => {
+  const rows = [["Athlete ID", "Athlete", "Day", "Class", "Start", "End", "Note", "Hide"]];
+  roster.forEach(a => { const pl = a.code && placements.get(a.code); (pl && pl.ttAdj || []).forEach(x => rows.push([a.id, fullName(a), x.day, x.cls, x.start || "", x.end || "", x.note || "", x.hide ? "Yes" : ""])); });
+  download("EOD-timetable-notes.csv", rows.map(r => r.map(csvCell).join(",")).join("\n"));
+});
+
+// ---------- season text batches ----------
+$("txBatch").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; txBatch = b.dataset.b; renderTexts(); });
+$("txBatchFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = "";
+  const rows = parseCSV(await f.text()), h = (rows[0] || []).map(x => x.toLowerCase().replace(/[^a-z]/g, "")), iId = h.findIndex(x => ["athleteid", "id"].includes(x)), iB = h.indexOf("batch"), iW = h.findIndex(x => x.startsWith("whycomplex") || x === "why");
+  if (iId < 0 || iB < 0) return say("txBatchMsg", "The first row needs Athlete ID and Batch.", "err");
+  const ops = [], miss = [];
+  rows.slice(1).forEach(r => { const id = (r[iId] || "").trim(), bt = TX_BATCHES.find(b => b.toLowerCase() === String(r[iB] || "").trim().toLowerCase()); const a = roster.find(x => x.id === id);
+    if (!a || !a.code || !placements.has(a.code) || !bt) { if (id) miss.push(id); return; }
+    const why = iW >= 0 ? String(r[iW] || "").trim().slice(0, 200) : ""; ops.push([doc(db, "placements", a.code), { textBatch: bt, textBatchWhy: why || deleteField() }, a.code, bt, why]); });
+  if (!ops.length) return say("txBatchMsg", "No athletes matched.", "err");
+  say("txBatchMsg", "Saving…");
+  try { await commitAll(ops.map(o => [o[0], o[1]])); ops.forEach(o => { const pl = placements.get(o[2]); pl.textBatch = o[3]; if (o[4]) pl.textBatchWhy = o[4]; else delete pl.textBatchWhy; });
+    say("txBatchMsg", `Saved batches for ${ops.length} athletes.${miss.length ? " Skipped " + miss.length + ": " + miss.slice(0, 10).join(", ") : ""}`, "ok"); renderTexts(); }
+  catch (err) { say("txBatchMsg", "Couldn't save. Check your internet and try again.", "err"); }
+});
+
 // ---------- season texts ----------
 let txKind = "todo";
+const tsMs = t => !t ? 0 : typeof t === "number" ? t : t.toMillis ? t.toMillis() : t.seconds ? t.seconds * 1000 : +new Date(t) || 0;
+const TX_BATCHES = ["Tiny", "Mini", "Youth", "13-15", "16+", "Complex"];
+let txBatch = "";
 function families() {
   const by = new Map();
   roster.forEach(a => { const pl = a.code && placements.get(a.code); if (!pl || pl.leaving || !(pl.teams || []).length) return;
     const k = String(a.parentEmail || "").trim().toLowerCase() || "id:" + a.id; if (!by.has(k)) by.set(k, []); by.get(k).push(a); });
   return [...by.values()].map(kids => { kids.sort((x, y) => (x.firstName || "").localeCompare(y.firstName || ""));
     const ph = kids.map(a => mobileOf(a.parentPhone)).find(Boolean) || "", sent = kids.map(a => placements.get(a.code)).find(p => p.seasonTextAt);
-    return { kids, ph, email: kids.map(a => a.parentEmail).find(Boolean) || "", parent: kids.map(a => a.parentName).find(Boolean) || "", sent: sent ? { at: sent.seasonTextAt, by: sent.seasonTextBy } : null, last: kids[0].lastName || "" }; })
+    const bs = kids.map(a => placements.get(a.code).textBatch).filter(Boolean), batch = bs.includes("Complex") ? "Complex" : bs[0] || "";
+    const op = kids.map(a => placements.get(a.code).seasonOpenedAt).filter(Boolean).map(tsMs).sort((x, y) => x - y)[0] || 0;
+    return { kids, ph, email: kids.map(a => a.parentEmail).find(Boolean) || "", parent: kids.map(a => a.parentName).find(Boolean) || "", sent: sent ? { at: sent.seasonTextAt, by: sent.seasonTextBy } : null, last: kids[0].lastName || "", batch, opened: op }; })
     .sort((a, b) => a.last.localeCompare(b.last) || (a.kids[0].firstName || "").localeCompare(b.kids[0].firstName || ""));
 }
 const famNames = f => { const n = f.kids.map(a => cap(String(a.firstName || "").toLowerCase())); return n.length > 1 ? n.slice(0, -1).join(", ") + " & " + n[n.length - 1] : n[0]; };
@@ -1869,23 +1956,32 @@ async function sendFamilyText(f) {
   location.href = `sms:${f.ph}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?"}body=${encodeURIComponent(msg)}`;
 }
 function renderTexts() {
-  const all = families(), withPh = all.filter(f => f.ph), todo = withPh.filter(f => !f.sent), done = withPh.filter(f => f.sent), noPh = all.filter(f => !f.ph);
-  $("txCnt").textContent = todo.length; $("txCnt").hidden = !todo.length; $("txTotal").textContent = `· ${all.length} families`;
+  const every = families(), allTodo = every.filter(f => f.ph && !f.sent);
+  $("txCnt").textContent = allTodo.length; $("txCnt").hidden = !allTodo.length; $("txTotal").textContent = `· ${every.length} families · ${every.filter(f => f.opened).length} opened`;
+  const hasB = every.some(f => f.batch);
+  $("txBatch").hidden = !hasB;
+  if (hasB) $("txBatch").innerHTML = [["", "All"]].concat(TX_BATCHES.map(b => [b, b]), [["none", "No batch"]]).filter(([k]) => k !== "none" || every.some(f => !f.batch)).map(([k, l]) => { const fs = every.filter(f => k === "" ? true : k === "none" ? !f.batch : f.batch === k), left = fs.filter(f => f.ph && !f.sent).length;
+    return `<button type="button" class="${k === txBatch ? "on" : ""}" data-b="${k}">${l} <span>${!fs.length ? "0" : left ? left + " to send" : "done ✓"}</span></button>`; }).join("");
+  const all = every.filter(f => !txBatch ? true : txBatch === "none" ? !f.batch : f.batch === txBatch);
+  const withPh = all.filter(f => f.ph), todo = withPh.filter(f => !f.sent), done = withPh.filter(f => f.sent), noPh = all.filter(f => !f.ph), notOpen = done.filter(f => !f.opened);
   const nb = $("txNext"); nb.replaceChildren();
   if (todo.length) { const f = todo[0], b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.cssText = "font-size:18px;padding:16px 22px;width:100%";
-    b.textContent = `💬 Text next family: ${famNames(f)} ${f.last}`; b.onclick = () => sendFamilyText(f);
-    const p = document.createElement("p"); p.className = "sub"; p.style.margin = "6px 0 0"; p.textContent = `${todo.length} to go · ${done.length} sent · ${noPh.length} with no mobile (email them instead)`; nb.append(b, p); }
-  else { const p = document.createElement("p"); p.className = "sub"; p.textContent = withPh.length ? `All ${done.length} families with a mobile have been texted. 🎉 ${noPh.length} have no mobile.` : "No families yet."; nb.append(p); }
+    b.textContent = `💬 Text next family${txBatch && txBatch !== "none" ? " (" + txBatch + ")" : ""}: ${famNames(f)} ${f.last}`; b.onclick = () => sendFamilyText(f);
+    const p = document.createElement("p"); p.className = "sub"; p.style.margin = "6px 0 0"; p.textContent = `${todo.length} to go · ${done.length} sent · ${done.filter(f => f.opened).length} opened · ${noPh.length} with no mobile (email them instead)`; nb.append(b, p); }
+  else { const p = document.createElement("p"); p.className = "sub"; p.textContent = withPh.length ? `All ${done.length} families${txBatch ? " in this batch" : ""} with a mobile have been texted. 🎉 ${done.filter(f => f.opened).length} have opened it. ${noPh.length} have no mobile.` : "No families here."; nb.append(p); }
   $("txPrev").textContent = all[0] ? familyText(all[0]) : ""; renderCheck();
-  $("txKind").innerHTML = [["todo", "To send", todo.length], ["done", "Sent", done.length], ["noph", "No mobile", noPh.length]].map(([k, l, n]) => `<button type="button" class="${k === txKind ? "on" : ""}" data-k="${k}">${l} <span>${n}</span></button>`).join("");
-  const q = $("txQ").value.trim().toLowerCase(), list = (txKind === "todo" ? todo : txKind === "done" ? done : noPh).filter(f => !q || (famNames(f) + " " + f.last + " " + f.parent + " " + f.email + " " + f.ph).toLowerCase().includes(q));
+  $("txKind").innerHTML = [["todo", "To send", todo.length], ["done", "Sent", done.length], ["unopened", "Sent, not opened", notOpen.length], ["noph", "No mobile", noPh.length]].map(([k, l, n]) => `<button type="button" class="${k === txKind ? "on" : ""}" data-k="${k}">${l} <span>${n}</span></button>`).join("");
+  const q = $("txQ").value.trim().toLowerCase(), list = (txKind === "todo" ? todo : txKind === "done" ? done : txKind === "unopened" ? notOpen : noPh).filter(f => !q || (famNames(f) + " " + f.last + " " + f.parent + " " + f.email + " " + f.ph).toLowerCase().includes(q));
   const box = $("txList"); box.replaceChildren();
   if (!list.length) { const p = document.createElement("p"); p.className = "sub"; p.textContent = "No families here."; box.append(p); return; }
   list.forEach(f => {
     const c = document.createElement("div"); c.className = "rq" + (f.sent ? " sent" : "");
     const info = document.createElement("div"); const t = document.createElement("h3"); t.textContent = `${famNames(f)} ${f.last}`;
     if (f.sent) { const k = document.createElement("span"); k.className = "chip ok"; k.style.marginLeft = "8px"; k.textContent = "Sent" + (f.sent.by ? " · " + f.sent.by : "") + " · " + new Date(f.sent.at).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); t.append(k); }
+    if (f.opened) { const k = document.createElement("span"); k.className = "chip"; k.style.cssText = "margin-left:8px;background:rgba(80,200,140,.18);color:#8FE3B8"; k.textContent = "👀 Opened " + new Date(f.opened).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); t.append(k); }
+    if (f.batch && !txBatch) { const k = document.createElement("span"); k.className = "chip"; k.style.marginLeft = "8px"; k.textContent = f.batch; t.append(k); }
     const sub = document.createElement("p"); sub.className = "sub"; sub.textContent = [f.parent, f.ph, f.email].filter(Boolean).join(" · "); info.append(t, sub);
+    const why = f.kids.map(a => placements.get(a.code).textBatchWhy).filter(Boolean); if (why.length && f.batch === "Complex") { const w = document.createElement("p"); w.className = "sub"; w.style.cssText = "margin:2px 0 0;color:#FFB26B"; w.textContent = "Why complex: " + [...new Set(why)].join("; "); info.append(w); }
     const acts = document.createElement("div"); acts.className = "row"; acts.style.gap = "6px";
     if (f.ph) { const b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (f.sent ? " ghost" : ""); b.textContent = f.sent ? "Text again" : "💬 Text"; b.onclick = () => sendFamilyText(f); acts.append(b); }
     const cp = document.createElement("button"); cp.type = "button"; cp.className = "btn ghost small"; cp.textContent = "Copy message";
@@ -1934,7 +2030,7 @@ function renderCheck() {
 }
 $("txCsv").addEventListener("click", () => {
   const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-  const rows = [["Family", "Children", "Teams", "Parent name", "Mobile (texted)", "Parent email", "Season link", "Sent", "Sent by"]].concat(families().map(f => [f.last, f.kids.map(fullName).join(" + "), f.kids.map(a => `${a.firstName}: ${teamsText(placements.get(a.code), " / ")}`).join(" | "), f.parent, f.ph || "NO MOBILE", f.email, seasonLink(f.kids[0]), f.sent ? new Date(f.sent.at).toLocaleString("en-AU") : "", f.sent ? f.sent.by : ""]));
+  const rows = [["Family", "Children", "Teams", "Parent name", "Mobile (texted)", "Parent email", "Season link", "Sent", "Sent by", "Batch", "Opened"]].concat(families().map(f => [f.last, f.kids.map(fullName).join(" + "), f.kids.map(a => `${a.firstName}: ${teamsText(placements.get(a.code), " / ")}`).join(" | "), f.parent, f.ph || "NO MOBILE", f.email, seasonLink(f.kids[0]), f.sent ? new Date(f.sent.at).toLocaleString("en-AU") : "", f.sent ? f.sent.by : "", f.batch, f.opened ? new Date(f.opened).toLocaleString("en-AU") : ""]));
   download("EOD-season-text-list.csv", rows.map(r => r.map(q).join(",")).join("\n"));
 });
 $("txKind").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; txKind = b.dataset.k; renderTexts(); });

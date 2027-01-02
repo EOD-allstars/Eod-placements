@@ -44,6 +44,9 @@ window.EODdb = {
       throw e;
     }
   },
+  async seasonOpened(code) {
+    try { await updateDoc(doc(db, "placements", code), { seasonOpenedAt: serverTimestamp() }); } catch (e) {}
+  },
   async opened(code) {
     try { await updateDoc(doc(db, "placements", code), { openedAt: serverTimestamp() }); } catch (e) {}
   },
