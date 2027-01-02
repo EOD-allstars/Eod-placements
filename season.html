@@ -2409,6 +2409,7 @@ const S = (() => {
     if (keepSmoke !== true) fxKill(); else R = null;
     stage.classList.remove("letterbox"); stage.classList.add("dance", "party");
     stopShuffle(); show("s"); $("skip").hidden = true; $("mute").hidden = true;
+    if (/[?&]tt=1\b/.test(location.search) && !summary.ttShown) { summary.ttShown = true; setTimeout(() => $("hTT").click(), 300); }
     bg("celebrate", .16, 8);
     if (!S.track) {
       const p = danceOf().length ? S.play("dance", 22.34, [24.31, 87.26]) : S.play("cheer", 20.45, [20.45, 44.23]);

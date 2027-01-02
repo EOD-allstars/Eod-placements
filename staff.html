@@ -1926,6 +1926,17 @@ $("txBatchFile").addEventListener("change", async e => {
   catch (err) { say("txBatchMsg", "Couldn't save. Check your internet and try again.", "err"); }
 });
 
+// timetable preview popup (staff): the family's season page in a frame, opened straight onto the timetable, not counted as an open
+function ttPeek(f) {
+  let d = $("ttPeek");
+  if (!d) { d = document.createElement("dialog"); d.id = "ttPeek"; d.style.cssText = "padding:0;border:0;border-radius:18px;width:min(460px,96vw);height:min(860px,92vh);background:#0B0A0E;overflow:hidden";
+    d.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1A1820;color:#fff;font-weight:800"><span id="ttPeekT"></span><span><a id="ttPeekOpen" target="_blank" rel="noopener" style="color:#FF9ACF;margin-right:14px;font-size:13px">Open in new tab</a><button type="button" id="ttPeekX" class="btn ghost small">Close</button></span></div><iframe id="ttPeekF" style="border:0;width:100%;height:calc(100% - 48px);background:#0B0A0E" title="Timetable preview"></iframe>';
+    document.body.append(d); $("ttPeekX").onclick = () => { d.close(); $("ttPeekF").src = "about:blank"; };
+    d.addEventListener("click", e => { if (e.target === d) $("ttPeekX").click(); }); }
+  const url = seasonLink(f.kids[0]) + "&preview=1";
+  $("ttPeekT").textContent = `${famNames(f)} ${f.last}`; $("ttPeekOpen").href = url; $("ttPeekF").src = url + "&tt=1"; d.showModal();
+}
+
 // ---------- season texts ----------
 let txKind = "todo";
 const tsMs = t => !t ? 0 : typeof t === "number" ? t : t.toMillis ? t.toMillis() : t.seconds ? t.seconds * 1000 : +new Date(t) || 0;
@@ -1967,7 +1978,7 @@ function renderTexts() {
   const nb = $("txNext"); nb.replaceChildren();
   if (todo.length) { const f = todo[0], b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.cssText = "font-size:18px;padding:16px 22px;width:100%";
     b.textContent = `💬 Text next family${txBatch && txBatch !== "none" ? " (" + txBatch + ")" : ""}: ${famNames(f)} ${f.last}`; b.onclick = () => sendFamilyText(f);
-    const pv = document.createElement("a"); pv.className = "btn ghost"; pv.style.cssText = "display:block;text-align:center;text-decoration:none;margin-top:8px"; pv.target = "_blank"; pv.rel = "noopener"; pv.href = seasonLink(f.kids[0]) + "&preview=1"; pv.textContent = `👁 Check ${famNames(f)}'s timetable first`; nb.append(b, pv); b.dataset.done = "1";
+    const pv = document.createElement("button"); pv.type = "button"; pv.className = "btn ghost"; pv.style.cssText = "display:block;width:100%;margin-top:8px"; pv.onclick = () => ttPeek(f); pv.textContent = `👁 Check ${famNames(f)}'s timetable first`; nb.append(b, pv); b.dataset.done = "1";
     const p = document.createElement("p"); p.className = "sub"; p.style.margin = "6px 0 0"; p.textContent = `${todo.length} to go · ${done.length} sent · ${done.filter(f => f.opened).length} opened · ${noPh.length} with no mobile (email them instead)`; nb.append(p); }
   else { const p = document.createElement("p"); p.className = "sub"; p.textContent = withPh.length ? `All ${done.length} families${txBatch ? " in this batch" : ""} with a mobile have been texted. 🎉 ${done.filter(f => f.opened).length} have opened it. ${noPh.length} have no mobile.` : "No families here."; nb.append(p); }
   $("txPrev").textContent = all[0] ? familyText(all[0]) : ""; renderCheck();
@@ -1985,7 +1996,7 @@ function renderTexts() {
     const why = f.kids.map(a => placements.get(a.code).textBatchWhy).filter(Boolean); if (why.length && f.batch === "Complex") { const w = document.createElement("p"); w.className = "sub"; w.style.cssText = "margin:2px 0 0;color:#FFB26B"; w.textContent = "Why complex: " + [...new Set(why)].join("; "); info.append(w); }
     const acts = document.createElement("div"); acts.className = "row"; acts.style.gap = "6px";
     if (f.ph) { const b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (f.sent ? " ghost" : ""); b.textContent = f.sent ? "Text again" : "💬 Text"; b.onclick = () => sendFamilyText(f); acts.append(b); }
-    const vw = document.createElement("a"); vw.className = "btn ghost small"; vw.style.textDecoration = "none"; vw.target = "_blank"; vw.rel = "noopener"; vw.href = seasonLink(f.kids[0]) + "&preview=1"; vw.textContent = "👁 View timetable"; acts.append(vw);
+    const vw = document.createElement("button"); vw.type = "button"; vw.className = "btn ghost small"; vw.onclick = () => ttPeek(f); vw.textContent = "👁 View timetable"; acts.append(vw);
     const cp = document.createElement("button"); cp.type = "button"; cp.className = "btn ghost small"; cp.textContent = "Copy message";
     cp.onclick = async () => { try { await navigator.clipboard.writeText(familyText(f)); cp.textContent = "Copied ✓"; } catch (e) { say("txMsg", familyText(f), ""); } };
     acts.append(cp);
