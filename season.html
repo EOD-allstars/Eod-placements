@@ -407,6 +407,7 @@ button:disabled { opacity: .6; cursor: default; }
 .kenr .kn small { display: block; font-size: 12px; font-weight: 700; color: var(--pink-soft); }
 .kenr .kb { flex: none; padding: 11px 16px; border-radius: 14px; border: 0; font: 800 14px Montserrat, Arial, sans-serif; text-decoration: none; cursor: pointer; background: linear-gradient(#FFE3F1, #F7A8D3); color: #4A1030; }
 .kenr .kb.go { background: #fff; }
+.kenr .kb.done { background: rgba(80,200,140,.18); color: #8FE3B8; cursor: default; }
 .sum-foot { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 26px 0 6px;
   background: linear-gradient(180deg, rgba(8,7,10,0) 0%, rgba(8,7,10,.9) 22%, rgba(8,7,10,.96) 100%); }
 .sum-foot .btn { padding: 13px 22px; }
@@ -1884,7 +1885,7 @@ const S = (() => {
   function normPl(p) {
     const st = Array.isArray(p.styles) ? p.styles : [], so = {};
     const teams = (p.teams || []).map((t, i) => { const n = window.EOD_TEAM ? window.EOD_TEAM(t) : t; if (st[i]) so[n] = String(st[i]); return n; });
-    return { code: p.code, first: p.firstName || "", last: p.lastName || "", teams, styleOf: so, classes: Array.isArray(p.classes) ? p.classes : [], adj: Array.isArray(p.ttAdj) ? p.ttAdj : [], status: p.status || "", enrolChoice: p.enrolChoice || "", seasonOpened: !!p.seasonOpenedAt };
+    return { code: p.code, first: p.firstName || "", last: p.lastName || "", teams, styleOf: so, classes: Array.isArray(p.classes) ? p.classes : [], adj: Array.isArray(p.ttAdj) ? p.ttAdj : [], status: p.status || "", enrolChoice: p.enrolChoice || "", enrolled: !!p.enrolled, seasonOpened: !!p.seasonOpenedAt };
   }
   const kidName = k => `${k.first} ${k.last}`.trim();
   function loadKids() { return HB.kidsP || (HB.kidsP = loadKids0()); }
@@ -2038,7 +2039,7 @@ const S = (() => {
     const d = await withTimeout(dbReady, 8000);
     await withTimeout(d.lesson(id, data), 10000); return true;
   }
-  const accepted = () => P && (P.status === "accepted" || P.demo);
+  const accepted = () => P && (P.status === "accepted" || P.enrolled || P.demo);
   function updateHub() {
     const ok = accepted(); ["hX", "hP"].forEach(id => $(id).classList.toggle("locked", !ok));
     $("hubNote").hidden = ok; if (!ok) $("hubNote").textContent = "Accept your placements to apply for extra classes and private lessons.";
@@ -2345,14 +2346,20 @@ const S = (() => {
       $("secondOpen").textContent = "Withdraw interest";
     } else { $("secondState").textContent = ""; $("secondOpen").textContent = "Request a second cheer team"; }
   }
+  let stMsg = "";
   function renderStatus(msg) {
+    stMsg = msg || "";
     updateHub();
     const a = $("accept"), wrap = $("acceptWrap"), url = enrolUrl(), el = $("enrolLink"), when = enrolLabel(), late = enrolLate();
     a.disabled = false; wrap.hidden = false; el.hidden = true; $("chat").hidden = true;
     $("acceptText").textContent = "Accept teams";
     $("deadline").textContent = !when ? "" : late ? `Enrolment was due ${when}. Please complete it as soon as possible.` : `Enrolment due by ${when}`;
     $("deadline").classList.toggle("late", late);
-    if (P.status === "accepted") {
+    if (P.enrolled) {
+      wrap.hidden = true;
+      $("deadline").classList.remove("late"); $("deadline").textContent = `✓ Enrolled for ${SEASON}`;
+      note.textContent = msg || "You're all enrolled. Welcome to the team! You can still apply for extra classes and private lessons above.";
+    } else if (P.status === "accepted") {
       wrap.hidden = true;
       if (url) { el.hidden = false; el.href = url; el.textContent = "Enrol now"; }
       if (P.enrolChoice === "later") {
@@ -2373,13 +2380,15 @@ const S = (() => {
     const box = $("kidsEnrol"), ks = HB.kids;
     if (!HB.kidsReady) { loadKids().then(() => { HB.kidsReady = true; renderKidsEnrol(); }); return; }
     if (ks.length < 2) { box.hidden = true; return; }
-    ks[0].status = P.status; ks[0].enrolChoice = P.enrolChoice || "";
+    ks[0].status = P.status; ks[0].enrolChoice = P.enrolChoice || ""; ks[0].enrolled = !!P.enrolled;
     box.hidden = false; $("acceptWrap").hidden = true; $("enrolLink").hidden = true;
     const when = enrolLabel();
-    if (ks.every(k => k.status === "accepted")) $("deadline").textContent = when ? `You're in! Please make sure each child is enrolled by ${when}.` : "You're in! Please make sure each child is enrolled.";
-    box.innerHTML = ks.map((k, i) => { const [cc] = kidCol(k.first), ok = k.status === "accepted";
-      return `<div class="kenr"><span class="kav" style="background:${cc}">${esc((k.first || "?")[0])}</span><span class="kn">${esc(k.first)}<small>${ok ? "Teams accepted ✓" : "Teams not accepted yet"}</small></span>` +
-        (ok ? `<a class="kb go" href="${esc(enrolUrl(k))}" target="_blank" rel="noopener">Enrol now</a>` : `<button class="kb" type="button" data-kacc="${i}">Accept teams</button>`) + `</div>`; }).join("");
+    if (ks.every(k => k.enrolled)) { $("deadline").classList.remove("late"); $("deadline").textContent = `✓ Everyone is enrolled for ${SEASON}`; if (!stMsg) note.textContent = "You're all enrolled. Welcome to the team!"; }
+    else if (ks.some(k => k.status === "accepted" && !k.enrolled) && P.status === "accepted" && !stMsg) note.textContent = "Tap Enrol now next to each child who still needs their enrolment form done.";
+    if (!ks.every(k => k.enrolled) && ks.every(k => k.status === "accepted" || k.enrolled)) $("deadline").textContent = when ? `You're in! Please make sure each child is enrolled by ${when}.` : "You're in! Please make sure each child is enrolled.";
+    box.innerHTML = ks.map((k, i) => { const [cc] = kidCol(k.first), ok = k.status === "accepted" || k.enrolled;
+      return `<div class="kenr"><span class="kav" style="background:${cc}">${esc((k.first || "?")[0])}</span><span class="kn">${esc(k.first)}<small>${k.enrolled ? `Enrolled for ${SEASON} ✓` : ok ? "Teams accepted ✓" : "Teams not accepted yet"}</small></span>` +
+        (k.enrolled ? `<span class="kb done">✓ Enrolled</span>` : ok ? `<a class="kb go" href="${esc(enrolUrl(k))}" target="_blank" rel="noopener">Enrol now</a>` : `<button class="kb" type="button" data-kacc="${i}">Accept teams</button>`) + `</div>`; }).join("");
   }
   $("kidsEnrol").addEventListener("click", e => { const b = e.target.closest("[data-kacc]"); if (!b) return; openLock(HB.kids[+b.dataset.kacc]); });
   async function respondKid(kid, status, choice) {

@@ -622,8 +622,16 @@ async function loadAll() {
   if (c.exists()) { const d = c.data(); settings.releaseAt = d.releaseAt ? d.releaseAt.toDate() : null; settings.startAt = d.startAt ? d.startAt.toDate() : null; }
   oldRelease = s.exists() && !!s.data().releaseAt;
   renderAthletes(); renderCards(); renderSettings(); renderFamily(); renderInfo(); renderFollow(); renderSheet(); renderChase();
-  loadRequests(); loadHelp(); loadLessons(); syncSiblings(); renderTexts(); renderClasses(); renderAdj();
+  loadRequests(); loadHelp(); loadLessons(); syncSiblings(); syncEnrolled(); renderTexts(); renderClasses(); renderAdj();
   loadEntries();
+}
+// copy "enrolled" onto each placement so the family page can show it
+async function syncEnrolled() {
+  const ops = [];
+  roster.forEach(a => { const pl = a.code && placements.get(a.code); if (!pl) return;
+    if (a.enrolled && !pl.enrolled) { ops.push([doc(db, "placements", a.code), { enrolled: true }]); pl.enrolled = true; }
+    else if (!a.enrolled && pl.enrolled) { ops.push([doc(db, "placements", a.code), { enrolled: deleteField() }]); delete pl.enrolled; } });
+  if (ops.length) try { await commitAll(ops); } catch (e) {}
 }
 // how many times each code has been typed in on the reveal page (from GoatCounter)
 const ENTRIES = new Map();
@@ -754,6 +762,7 @@ addEventListener("scroll", () => { $("shPop").hidden = true; }, true);
 $("shPopGo").addEventListener("click", async () => {
   const a = popAthlete; if (!a) return; const v = !a.enrolled; $("shPopGo").disabled = true;
   try { await setDoc(doc(db, "roster", a.id), v ? { enrolled: true, enrolledBy: meName(), enrolledAt: serverTimestamp() } : { enrolled: deleteField(), enrolledBy: deleteField(), enrolledAt: deleteField() }, { merge: true });
+    const pl = a.code && placements.get(a.code); if (pl) { try { await setDoc(doc(db, "placements", a.code), { enrolled: v ? true : deleteField() }, { merge: true }); if (v) pl.enrolled = true; else delete pl.enrolled; } catch (e) {} }
     a.enrolled = v || undefined; $("shPop").hidden = true; renderSheet(); renderChase(); say("shMsg", `${fullName(a)} marked ${v ? "enrolled" : "not enrolled"}.`, "ok"); }
   catch (e) { say("shMsg", "Couldn't save. Try again.", "err"); }
   $("shPopGo").disabled = false;
@@ -770,7 +779,8 @@ $("shFile").addEventListener("change", async e => {
   const byKey = new Map(roster.map(a => [nameKey(fullName(a)), a]));
   const miss = new Set(), ops = []; let already = 0; const done = new Set();
   names.forEach(nm => { const a = byKey.get(nameKey(nm)); if (!a) { miss.add(nm); return; } if (done.has(a.id)) return; done.add(a.id);
-    if (a.enrolled) { already++; return; } ops.push([doc(db, "roster", a.id), { enrolled: true, enrolledBy: "Jotform upload", enrolledAt: serverTimestamp() }]); a.enrolled = true; });
+    if (a.enrolled) { already++; return; } ops.push([doc(db, "roster", a.id), { enrolled: true, enrolledBy: "Jotform upload", enrolledAt: serverTimestamp() }]); a.enrolled = true;
+    const pl = a.code && placements.get(a.code); if (pl) { ops.push([doc(db, "placements", a.code), { enrolled: true }]); pl.enrolled = true; } });
   say("shMsg", "Saving…");
   try { await commitAll(ops); renderSheet(); renderChase();
     say("shMsg", `${ops.length} newly marked enrolled${already ? `, ${already} already were` : ""}.` + (miss.size ? ` ${miss.size} name${miss.size === 1 ? "" : "s"} didn't match anyone: ${[...miss].join(", ")}. Tap them in the sheet to mark by hand.` : ""), miss.size ? "" : "ok"); }
