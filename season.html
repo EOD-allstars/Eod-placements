@@ -1005,7 +1005,7 @@ button:disabled { opacity: .6; cursor: default; }
   <div class="dlg" id="lockDlg" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
     <div class="dlg-box">
       <button class="dlg-x" type="button" data-close aria-label="Close">✕</button>
-      <h3 id="lockTitle">Lock in your spot</h3>
+      <h3 id="lockTitle">Accept your teams</h3>
       <p id="lockTeams" class="dlg-sub"></p>
       <button class="choice main" id="lockNow" type="button"><b>Accept &amp; enrol now</b><small>Opens the enrolment form. Takes about 5 minutes.</small></button>
       <button class="choice" id="lockLaterOpen" type="button"><b>Accept now, enrol later</b><small id="lockLaterSub">Hold your spot and enrol before the due date.</small></button>
@@ -2317,12 +2317,12 @@ const S = (() => {
     updateHub();
     const a = $("accept"), wrap = $("acceptWrap"), url = enrolUrl(), el = $("enrolLink"), when = enrolLabel(), late = enrolLate();
     a.disabled = false; wrap.hidden = false; el.hidden = true; $("chat").hidden = true;
-    $("acceptText").textContent = "Enrol now";
+    $("acceptText").textContent = "Accept teams";
     $("deadline").textContent = !when ? "" : late ? `Enrolment was due ${when}. Please complete it as soon as possible.` : `Enrolment due by ${when}`;
     $("deadline").classList.toggle("late", late);
     if (P.status === "accepted") {
       wrap.hidden = true;
-      if (url) { el.hidden = false; el.href = url; el.textContent = P.enrolChoice === "later" ? "Enrol now" : "Open the enrolment form"; }
+      if (url) { el.hidden = false; el.href = url; el.textContent = "Enrol now"; }
       if (P.enrolChoice === "later") {
         $("deadline").textContent = "You're in! " + (when ? (late ? `Enrolment was due ${when}. Please enrol as soon as possible.` : `Please enrol by ${when}.`) : "Please complete enrolment when you can.");
         note.textContent = msg || (when ? `Placement accepted. Please complete enrolment by ${when}, or your spot may be offered to another athlete.` : "Placement accepted. Tap Enrol now whenever you're ready to complete enrolment.");
