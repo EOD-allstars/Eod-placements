@@ -771,13 +771,20 @@ $("shPopGo").addEventListener("click", async () => {
 $("shUp").addEventListener("click", () => $("shFile").click());
 $("shFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  const rows = parseCSV(await f.text()); if (rows.length < 2) { say("shMsg", "That file looks empty.", "err"); return; }
-  const head = rows[0].map(x => x.toLowerCase());
-  const fi = head.findIndex(x => x.includes("athlete") && x.includes("first")), li = head.findIndex(x => x.includes("athlete") && x.includes("last"));
+  const buf = new Uint8Array(await f.arrayBuffer());
+  let text = buf[0] === 0xFF && buf[1] === 0xFE ? new TextDecoder("utf-16le").decode(buf) : buf[0] === 0xFE && buf[1] === 0xFF ? new TextDecoder("utf-16be").decode(buf) : new TextDecoder("utf-8").decode(buf);
+  text = text.replace(/^\uFEFF/, "").replace(/\u0000/g, "");
+  if (/^\s*<(!doctype|html)/i.test(text)) { say("shMsg", "That file is a web page, not the CSV. Sign in to Jotform, open the form's submissions and download the CSV from there.", "err"); return; }
+  if (/^PK/.test(text)) { say("shMsg", "That's an Excel file. Download the submissions as CSV instead.", "err"); return; }
+  let rows = parseCSV(text); if (rows.length < 2) { say("shMsg", "That file looks empty.", "err"); return; }
+  const hr = rows.slice(0, 6).findIndex(r => r.some(x => /athlete/i.test(x))); if (hr > 0) rows = rows.slice(hr);
+  const head = rows[0].map(x => x.toLowerCase().replace(/[\u2018\u2019]/g, "'"));
+  let fi = head.findIndex(x => x.includes("athlete") && x.includes("first")), li = head.findIndex(x => x.includes("athlete") && x.includes("last"));
+  if (fi < 0 && li < 0) { fi = head.indexOf("first name"); li = head.indexOf("last name"); } // Jotform CSV: the athlete's name is the first First Name / Last Name pair
   const ni = head.findIndex(x => x.includes("athlete") && x.includes("name"));
   enrolDetails(rows, head);
   const names = rows.slice(1).map(r => fi >= 0 && li >= 0 ? `${r[fi]} ${r[li]}` : ni >= 0 ? r[ni] : "").map(x => x.trim()).filter(Boolean);
-  if (!names.length) { say("shMsg", "Couldn't find the athlete name column. Upload the 2027 Enrolment form CSV from Jotform.", "err"); return; }
+  if (!names.length) { say("shMsg", "Couldn't find the athlete name column. Upload the 2027 Enrolment form CSV from Jotform. (This file starts with: " + rows[0].slice(0, 4).join(", ").slice(0, 120) + ")", "err"); return; }
   const byKey = new Map(roster.map(a => [nameKey(fullName(a)), a]));
   const miss = new Set(), ops = []; let already = 0; const done = new Set();
   names.forEach(nm => { const a = byKey.get(nameKey(nm)); if (!a) { miss.add(nm); return; } if (done.has(a.id)) return; done.add(a.id);
@@ -793,9 +800,12 @@ $("shFile").addEventListener("change", async e => {
 let shDiff = [];
 function enrolDetails(rows, head) {
   const find = (...w) => head.findIndex(x => w.every(t => x.includes(t)));
-  const iF = find("athlete", "first"), iL = find("athlete", "last"), iN = iF < 0 ? find("athlete", "name") : -1;
+  let iF = find("athlete", "first"), iL = find("athlete", "last"); if (iF < 0 && iL < 0) { iF = head.indexOf("first name"); iL = head.indexOf("last name"); }
+  const iN = iF < 0 ? find("athlete", "name") : -1;
   const iE = find("parent", "email"), iM = find("parent", "mobile") >= 0 ? find("parent", "mobile") : find("parent", "phone");
-  const iAF = find("account holder", "first"), iAL = find("account holder", "last"), iAN = iAF < 0 ? find("account holder", "name") : -1;
+  let iAF = find("account holder", "first"), iAL = find("account holder", "last");
+  if (iAF < 0) { const ph = find("account holder", "phone"), em = find("account holder", "email"), at = ph >= 0 ? ph : em; if (at >= 2 && head[at - 2] === "first name" && head[at - 1] === "last name") { iAF = at - 2; iAL = at - 1; } }
+  const iAN = iAF < 0 ? find("account holder", "name") : -1;
   const byKey = new Map(roster.map(a => [nameKey(fullName(a)), a])), seen = new Set(); shDiff = [];
   const same = (x, y) => String(x || "").trim().toLowerCase() === String(y || "").trim().toLowerCase();
   rows.slice(1).forEach(r => {
