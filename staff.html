@@ -1955,7 +1955,7 @@ function families() {
 }
 const famNames = f => { const n = f.kids.map(a => cap(String(a.firstName || "").toLowerCase())); return n.length > 1 ? n.slice(0, -1).join(", ") + " & " + n[n.length - 1] : n[0]; };
 function familyText(f) { const hi = firstOf(f.parent);
-  return `Hi${hi ? " " + hi : ""}! Your family's 2027 timetable is ready 💗\n\nView your timetable, enrol, and apply for extra classes and private lessons here:\n${seasonLink(f.kids[0])}\n\nThe EOD app is coming soon. Families who have enrolled will have access when it's released.\n\nEnrolment is due by Wednesday 20 January.\n\nEOD Allstars`; }
+  return `Hi${hi ? " " + hi : ""}! ${famNames(f)}'s 2027 timetable is ready 💗\n\nView your timetable, enrol, and apply for extra classes and private lessons here:\n${seasonLink(f.kids[0])}\n\nThe EOD app is coming soon. Families who have enrolled will have access when it's released.\n\nEnrolment is due by Wednesday 20 January.\n\nPlease don't reply to this text. For any questions, tap Contact us on the page.\n\nEOD Allstars`; }
 async function markText(f, on) {
   const ops = f.kids.map(a => [doc(db, "placements", a.code), on ? { seasonTextAt: Date.now(), seasonTextBy: meName() } : { seasonTextAt: deleteField(), seasonTextBy: deleteField() }]);
   await commitAll(ops); f.kids.forEach(a => { const p = placements.get(a.code); if (on) { p.seasonTextAt = Date.now(); p.seasonTextBy = meName(); } else { delete p.seasonTextAt; delete p.seasonTextBy; } });
