@@ -836,7 +836,7 @@ function chaseRow(a, isOut) {
       const upd = { followStatus: v || deleteField(), followStatusBy: meName() };
       if (v === "out") { upd.leaving = true; upd.leavingBy = meName(); } else if (pl.leaving) { upd.leaving = deleteField(); upd.leavingBy = deleteField(); }
       try { await setDoc(doc(db, "placements", a.code), upd, { merge: true });
-        pl.followStatus = v; if (v === "out") { pl.leaving = true; pl.leavingBy = meName(); } else { delete pl.leaving; delete pl.leavingBy; }
+        pl.followStatus = v; if (v === "out") { pl.leaving = true; pl.leavingBy = meName(); } else { delete pl.leaving; delete pl.leavingBy; } syncSiblings().then(() => { try { renderTexts(); } catch (e) {} });
         say("chMsg", v === "out" ? `${fullName(a)} taken off team lists. Find them under No response / not enrolling to change it back.` : v === "pending" ? `${fullName(a)} marked pending acceptance **. Counted as accepted on team lists.` : v === "unsure" ? `${fullName(a)} marked unsure. They stay on team lists.` : `${fullName(a)}: status cleared.`, "ok");
         renderChase(); renderSheet(); renderFollow(); renderAthletes(); }
       catch (e) { sel.value = cur; say("chMsg", "Couldn't save the status. Try again.", "err"); } });
@@ -1675,10 +1675,10 @@ $("pushFam").addEventListener("click", async () => {
 const famKey = a => a.ownFamily ? "own:" + a.id : String(a.parentEmail || "").trim().toLowerCase();
 async function syncSiblings() {
   const groups = new Map();
-  roster.forEach(a => { const e = famKey(a); if (!e || !a.code || !placements.has(a.code)) return; if (!groups.has(e)) groups.set(e, []); groups.get(e).push(a.code); });
+  roster.forEach(a => { const e = famKey(a); if (!e || !a.code || !placements.has(a.code) || placements.get(a.code).leaving) return; if (!groups.has(e)) groups.set(e, []); groups.get(e).push(a.code); });
   const ops = [];
   roster.forEach(a => { if (!a.code || !placements.has(a.code)) return; const pl = placements.get(a.code), e = famKey(a);
-    const want = (groups.get(e) || []).filter(c => c !== a.code).sort(), have = (Array.isArray(pl.sibs) ? pl.sibs : []).slice().sort();
+    const want = pl.leaving ? [] : (groups.get(e) || []).filter(c => c !== a.code).sort(), have = (Array.isArray(pl.sibs) ? pl.sibs : []).slice().sort();
     if (want.join() !== have.join()) { ops.push([doc(db, "placements", a.code), { sibs: want.length ? want : deleteField() }]); pl.sibs = want; } });
   if (ops.length) try { await commitAll(ops); } catch (e) {}
 }
