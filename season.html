@@ -400,6 +400,13 @@ button:disabled { opacity: .6; cursor: default; }
 .linkish { font: 700 13px var(--display); color: var(--chrome); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; }
 .deadline { margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--pink-soft); }
 .deadline.late { color: #FFD27A; }
+#kidsEnrol { display: grid; gap: 10px; }
+.kenr { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 18px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+.kenr .kav { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; flex: none; }
+.kenr .kn { flex: 1; min-width: 0; font-weight: 800; font-size: 16px; color: #fff; }
+.kenr .kn small { display: block; font-size: 12px; font-weight: 700; color: var(--pink-soft); }
+.kenr .kb { flex: none; padding: 11px 16px; border-radius: 14px; border: 0; font: 800 14px Montserrat, Arial, sans-serif; text-decoration: none; cursor: pointer; background: linear-gradient(#FFE3F1, #F7A8D3); color: #4A1030; }
+.kenr .kb.go { background: #fff; }
 .sum-foot { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 26px 0 6px;
   background: linear-gradient(180deg, rgba(8,7,10,0) 0%, rgba(8,7,10,.9) 22%, rgba(8,7,10,.96) 100%); }
 .sum-foot .btn { padding: 13px 22px; }
@@ -960,6 +967,7 @@ button:disabled { opacity: .6; cursor: default; }
 
       <p class="deadline" id="deadline"></p>
       <div class="sum-actions">
+        <div id="kidsEnrol" hidden></div>
         <span class="pedge" id="acceptWrap"><button class="pbtn" id="accept" type="button"><span id="acceptText">Enrol now</span></button></span>
         <a class="btn" id="enrolLink" href="#" target="_blank" rel="noopener" hidden>Open the enrolment form</a>
         <button class="helpbtn" id="helpOpen" type="button" hidden style="display:none"><b>Need help?</b><small>Ask a question or let us know if something's not right</small></button>
@@ -1855,14 +1863,14 @@ const S = (() => {
   function normPl(p) {
     const st = Array.isArray(p.styles) ? p.styles : [], so = {};
     const teams = (p.teams || []).map((t, i) => { const n = window.EOD_TEAM ? window.EOD_TEAM(t) : t; if (st[i]) so[n] = String(st[i]); return n; });
-    return { code: p.code, first: p.firstName || "", last: p.lastName || "", teams, styleOf: so, classes: Array.isArray(p.classes) ? p.classes : [], adj: Array.isArray(p.ttAdj) ? p.ttAdj : [] };
+    return { code: p.code, first: p.firstName || "", last: p.lastName || "", teams, styleOf: so, classes: Array.isArray(p.classes) ? p.classes : [], adj: Array.isArray(p.ttAdj) ? p.ttAdj : [], status: p.status || "", enrolChoice: p.enrolChoice || "" };
   }
   const kidName = k => `${k.first} ${k.last}`.trim();
-  async function loadKids() {
-    if (HB.kids) return HB.kids;
+  function loadKids() { return HB.kidsP || (HB.kidsP = loadKids0()); }
+  async function loadKids0() {
     const me = { code: P.code, first: P.firstName || "", last: P.lastName || "", teams: P.teams.slice(), styleOf: P.styleOf || {}, classes: Array.isArray(P.classes) ? P.classes : [], adj: Array.isArray(P.ttAdj) ? P.ttAdj : [] };
     HB.kids = [me];
-    if (P.demo) HB.kids.push({ code: "EOD-SIB", first: "Ella", last: P.lastName || "", teams: ["Lil Leopards", "Mini Novice", "Lil Diamond Krew"], styleOf: { "Mini Novice": "Jazz & Lyrical" }, demo: true });
+    if (P.demo) HB.kids.push({ code: "EOD-SIB", first: "Ella", last: P.lastName || "", teams: ["Lil Leopards", "Mini Novice", "Lil Diamond Krew"], styleOf: { "Mini Novice": "Jazz & Lyrical" }, demo: true, status: "pending" });
     else if (Array.isArray(P.sibs) && P.sibs.length) {
       try { const d = await withTimeout(dbReady, 8000);
         for (const s of P.sibs.slice(0, 6)) { const c = typeof s === "string" ? s : s && s.code; if (!c || c === P.code) continue;
@@ -2300,10 +2308,12 @@ const S = (() => {
   const enrolLate = () => { const d = enrolDate(); return !!d && Date.now() > d.getTime(); };
   // 2027 EOD Allstars Enrolment (Jotform). A link saved on the staff page replaces this one.
   const ENROL_FORM = "https://form.jotform.com/263536921689875";
-  function enrolUrl() {
-    const base = SET.enrolUrl || ENROL_FORM;
-    const f = k => encodeURIComponent(P[k] || "");
-    return base.replace(/\{first\}/gi, f("firstName")).replace(/\{last\}/gi, f("lastName")).replace(/\{code\}/gi, encodeURIComponent(P.code || "")).replace(/\{id\}/gi, f("athleteId"));
+  function enrolUrl(kid) {
+    const base = SET.enrolUrl || ENROL_FORM, first = kid ? kid.first : (P.firstName || ""), last = kid ? kid.last : (P.lastName || ""), code = kid ? kid.code : (P.code || "");
+    const e = encodeURIComponent;
+    if (/\{(first|last|code|id)\}/i.test(base)) return base.replace(/\{first\}/gi, e(first)).replace(/\{last\}/gi, e(last)).replace(/\{code\}/gi, e(code)).replace(/\{id\}/gi, e(kid ? "" : (P.athleteId || "")));
+    if (!/jotform/i.test(base) || !first) return base;
+    return base + (base.includes("?") ? "&" : "?") + `athletesName[first]=${e(first)}&athletesName[last]=${e(last)}`;
   }
   function renderSecond() {
     const box = $("second"), on = false; // second cheer team requests switched off for now
@@ -2333,6 +2343,29 @@ const S = (() => {
     } else if (P.status === "chat") {
       note.textContent = msg || "A coach will be in touch soon. You can still accept here any time.";
     } else note.textContent = msg || "";
+    renderKidsEnrol();
+  }
+  // families with siblings: one accept / enrol row per child
+  let lockKid = null;
+  function renderKidsEnrol() {
+    const box = $("kidsEnrol"), ks = HB.kids;
+    if (!HB.kidsReady) { loadKids().then(() => { HB.kidsReady = true; renderKidsEnrol(); }); return; }
+    if (ks.length < 2) { box.hidden = true; return; }
+    ks[0].status = P.status; ks[0].enrolChoice = P.enrolChoice || "";
+    box.hidden = false; $("acceptWrap").hidden = true; $("enrolLink").hidden = true;
+    const when = enrolLabel();
+    if (ks.every(k => k.status === "accepted")) $("deadline").textContent = when ? `You're in! Please make sure each child is enrolled by ${when}.` : "You're in! Please make sure each child is enrolled.";
+    box.innerHTML = ks.map((k, i) => { const [cc] = kidCol(k.first), ok = k.status === "accepted";
+      return `<div class="kenr"><span class="kav" style="background:${cc}">${esc((k.first || "?")[0])}</span><span class="kn">${esc(k.first)}<small>${ok ? "Teams accepted ✓" : "Teams not accepted yet"}</small></span>` +
+        (ok ? `<a class="kb go" href="${esc(enrolUrl(k))}" target="_blank" rel="noopener">Enrol now</a>` : `<button class="kb" type="button" data-kacc="${i}">Accept teams</button>`) + `</div>`; }).join("");
+  }
+  $("kidsEnrol").addEventListener("click", e => { const b = e.target.closest("[data-kacc]"); if (!b) return; openLock(HB.kids[+b.dataset.kacc]); });
+  async function respondKid(kid, status, choice) {
+    if (!kid || kid.code === P.code) return respond(status, choice);
+    if (kid.demo || P.demo) { kid.status = status; kid.enrolChoice = choice || ""; renderStatus("Demo only. Nothing was saved."); burst(); return true; }
+    try { const d = await withTimeout(dbReady, 8000); await withTimeout(d.respond(kid.code, status, choice), 10000);
+      kid.status = status; kid.enrolChoice = choice || ""; renderStatus(); burst(); return true; }
+    catch (e) { return false; }
   }
   async function respond(status, choice) {
     if (P.demo) { P.status = status; P.enrolChoice = choice || ""; renderStatus("Demo only. Nothing was saved."); if (status === "accepted") burst(); return true; }
@@ -2374,27 +2407,30 @@ const S = (() => {
   $("replayCheer").addEventListener("click", playCheer);
   $("replayDance").addEventListener("click", playDance);
   // ---------- accept: lock in your spot (enrol now, or accept now and enrol later) ----------
-  $("accept").addEventListener("click", () => {
+  $("accept").addEventListener("click", () => openLock(null));
+  function openLock(kid) {
+    lockKid = kid && kid.code !== P.code ? kid : null;
     const when = enrolLabel();
-    $("lockTeams").textContent = P.teams.join(" · ");
+    $("lockTitle").textContent = lockKid || (HB.kids && HB.kids.length > 1) ? `Accept ${(kid || {}).first || P.firstName || "your"}'s teams` : "Accept your teams";
+    $("lockTeams").textContent = (lockKid ? lockKid.teams : P.teams).join(" · ");
     $("lockLaterSub").textContent = when ? `Hold your spot and enrol by ${when}.` : "Hold your spot and enrol when you're ready.";
     $("lockLaterText").textContent = when ? `Your spot is held until ${when}. If enrolment isn't completed by then, your place may be offered to another athlete.` : "Your spot is held for you. Please complete the enrolment form as soon as you can.";
     $("lockLater").hidden = true; $("lockLaterOpen").setAttribute("aria-pressed", "false");
     $("lockOk").checked = false; $("lockLaterSend").disabled = true; $("lockMsg").textContent = "";
     openDlg("lockDlg");
-  });
+  }
   $("lockNow").addEventListener("click", async () => {
     // open the enrolment form straight from the tap so phones don't block it, then save the acceptance
-    const url = enrolUrl();
+    const url = enrolUrl(lockKid);
     if (url) { const w = window.open(url, "_blank", "noopener"); if (!w) setTimeout(() => { note.textContent = "Tap \"Open the enrolment form\" to finish enrolling."; }, 1200); }
     $("lockMsg").textContent = "Saving…";
-    if (await respond("accepted", "now")) closeDlg("lockDlg"); else $("lockMsg").textContent = "We couldn't save that. Check your internet and try again.";
+    if (await respondKid(lockKid, "accepted", "now")) closeDlg("lockDlg"); else $("lockMsg").textContent = "We couldn't save that. Check your internet and try again.";
   });
   $("lockLaterOpen").addEventListener("click", () => { const open = $("lockLater").hidden; $("lockLater").hidden = !open; $("lockLaterOpen").setAttribute("aria-pressed", String(open)); });
   $("lockOk").addEventListener("change", () => { $("lockLaterSend").disabled = !$("lockOk").checked; });
   $("lockLaterSend").addEventListener("click", async () => {
     $("lockLaterSend").disabled = true; $("lockMsg").textContent = "Saving…";
-    if (await respond("accepted", "later")) closeDlg("lockDlg");
+    if (await respondKid(lockKid, "accepted", "later")) closeDlg("lockDlg");
     else { $("lockMsg").textContent = "We couldn't save that. Check your internet and try again."; $("lockLaterSend").disabled = false; }
   });
 
