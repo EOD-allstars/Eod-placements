@@ -479,6 +479,7 @@ button:disabled { opacity: .6; cursor: default; }
 .ttc { display: flex; gap: 10px; align-items: center; font-size: 13.5px; font-weight: 700; }
 .ttc i { width: 3px; align-self: stretch; border-radius: 2px; background: var(--pink); flex: none; } .ttc i.d { background: #C9C4CE; }
 .ttc .tm { width: 94px; flex: none; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ttc small.ttn { color: #E0609F; font-style: italic; }
 .ttc small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 1px; }
 .ttc.kid { padding: 7px 9px; border-radius: 12px; gap: 9px; } .ttc.kid .tm { width: auto; min-width: 88px; white-space: nowrap; font-size: 12px; }
 .kav { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #fff; }
@@ -934,7 +935,7 @@ button:disabled { opacity: .6; cursor: default; }
     <div class="hub" id="hub">
       <div class="hubg">
         <button class="htile" id="hTT" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span class="htx"><b id="hTTb">View your schedule</b><small id="hTTs">Your 2027 weekly timetable · save it to your phone</small></span></button>
-        <button class="htile" id="hX" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><b>Extra classes</b><small>Ballet, flyers, extra tumbling, extension, strength</small></button>
+        <button class="htile" id="hX" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><b>Extra classes</b><small>Ballet, Athletic Lab, Dance &amp; Tumbling Extension</small></button>
         <button class="htile" id="hP" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg><b>Private lessons</b><small>Apply for a weekly private</small></button>
         <button class="htile soon" id="hApp" type="button"><em>Coming soon</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><b>EOD app</b><small>Dates, policies and forms in one place</small></button>
       </div>
@@ -1854,12 +1855,12 @@ const S = (() => {
   function normPl(p) {
     const st = Array.isArray(p.styles) ? p.styles : [], so = {};
     const teams = (p.teams || []).map((t, i) => { const n = window.EOD_TEAM ? window.EOD_TEAM(t) : t; if (st[i]) so[n] = String(st[i]); return n; });
-    return { code: p.code, first: p.firstName || "", last: p.lastName || "", teams, styleOf: so, classes: Array.isArray(p.classes) ? p.classes : [] };
+    return { code: p.code, first: p.firstName || "", last: p.lastName || "", teams, styleOf: so, classes: Array.isArray(p.classes) ? p.classes : [], adj: Array.isArray(p.ttAdj) ? p.ttAdj : [] };
   }
   const kidName = k => `${k.first} ${k.last}`.trim();
   async function loadKids() {
     if (HB.kids) return HB.kids;
-    const me = { code: P.code, first: P.firstName || "", last: P.lastName || "", teams: P.teams.slice(), styleOf: P.styleOf || {}, classes: Array.isArray(P.classes) ? P.classes : [] };
+    const me = { code: P.code, first: P.firstName || "", last: P.lastName || "", teams: P.teams.slice(), styleOf: P.styleOf || {}, classes: Array.isArray(P.classes) ? P.classes : [], adj: Array.isArray(P.ttAdj) ? P.ttAdj : [] };
     HB.kids = [me];
     if (P.demo) HB.kids.push({ code: "EOD-SIB", first: "Ella", last: P.lastName || "", teams: ["Lil Leopards", "Mini Novice", "Lil Diamond Krew"], styleOf: { "Mini Novice": "Jazz & Lyrical" }, demo: true });
     else if (Array.isArray(P.sibs) && P.sibs.length) {
@@ -1899,7 +1900,20 @@ const S = (() => {
     out.forEach(c => { const key = [c.day, c.short || c.time, c.room].join("|");
       if (c.room && seen.has(key)) { const m = seen.get(key); if (!m.team.split(" / ").includes(c.team)) m.team += " / " + c.team; return; }
       seen.set(key, c); merged.push(c); });
-    return merged;
+    // staff notes for this athlete: hide a class, change its time, or add a note
+    const m24 = t => { const m = String(t || "").match(/^(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : null; };
+    const h12 = v => `${Math.floor(v / 60) % 12 || 12}:${String(v % 60).padStart(2, "0")}`;
+    const adj = (k.adj || []).filter(a => a && a.day && a.cls);
+    if (!adj.length) return merged;
+    return merged.filter(c => {
+      const labels = [c.sub ? `${c.team} ${c.sub}` : c.team, ...c.team.split(" / ").map(t => c.sub ? `${t} ${c.sub}` : t)].map(nrm);
+      const a = adj.find(x => x.day === c.day && labels.includes(nrm(x.cls))); if (!a) return true;
+      if (a.hide) return false;
+      const st = m24(a.start), en = m24(a.end);
+      if (st != null || en != null) { const m = String(c.short || "").match(/^([\d:]+)–([\d:]*)$/), s0 = st != null ? h12(st) : (m ? m[1] : ""), e0 = en != null ? h12(en) : (m ? m[2] : "");
+        c.short = `${s0}–${e0}`; c.time = `${s0}–${e0}${en != null ? (en >= 720 ? "pm" : "am") : ((String(c.time).match(/(am|pm)$/) || [""])[0])}`; if (st != null) c.sort = st; }
+      if (a.note) c.note = String(a.note).slice(0, 80);
+      return true; });
   }
   function weekOf(list) {
     const by = {}; list.forEach(c => (by[c.day] = by[c.day] || []).push(c));
@@ -1933,8 +1947,8 @@ const S = (() => {
     kidPills($("ttWho"), ttSel, v => { ttSel = v; drawTT(); }, true);
     const wk = weekOf(ttList());
     $("ttTitle").textContent = ttSel === "all" ? "Family timetable" : `${HB.kids[ttSel].first}'s timetable`;
-    $("ttBody").innerHTML = wk.length ? wk.map(([d, cs]) => `<div class="ttday"><b>${esc(d.toUpperCase())}</b><div class="ttl">` + cs.map(c => c.kc ? `<div class="ttc kid" style="background:${c.kc[1]}"><span class="kav" style="background:${c.kc[0]}">${esc(c.who[0])}</span><span class="tm" style="color:#2A2730">${esc(c.time)}</span><span style="color:#2A2730">${esc(c.team)}${c.sub ? `<small style="color:#6E6571">${esc(c.sub)}</small>` : ""}</span></div>`
-        : `<div class="ttc"><i class="${c.disc === "dance" ? "d" : ""}"></i><span class="tm">${esc(c.time)}</span><span>${esc(c.team)}${c.sub ? `<small>${esc(c.sub)}</small>` : ""}</span>${c.who ? `<span class="who">${esc(c.who)}</span>` : ""}</div>`).join("") + `</div></div>`).join("") : `<p>Training times will be added soon.</p>`;
+    $("ttBody").innerHTML = wk.length ? wk.map(([d, cs]) => `<div class="ttday"><b>${esc(d.toUpperCase())}</b><div class="ttl">` + cs.map(c => c.kc ? `<div class="ttc kid" style="background:${c.kc[1]}"><span class="kav" style="background:${c.kc[0]}">${esc(c.who[0])}</span><span class="tm" style="color:#2A2730">${esc(c.time)}</span><span style="color:#2A2730">${esc(c.team)}${c.sub ? `<small style="color:#6E6571">${esc(c.sub)}</small>` : ""}${c.note ? `<small class="ttn">${esc(c.note)}</small>` : ""}</span></div>`
+        : `<div class="ttc"><i class="${c.disc === "dance" ? "d" : ""}"></i><span class="tm">${esc(c.time)}</span><span>${esc(c.team)}${c.sub ? `<small>${esc(c.sub)}</small>` : ""}${c.note ? `<small class="ttn">${esc(c.note)}</small>` : ""}</span>${c.who ? `<span class="who">${esc(c.who)}</span>` : ""}</div>`).join("") + `</div></div>`).join("") : `<p>Training times will be added soon.</p>`;
     $("ttSave").hidden = !wk.length;
   }
   $("hTT").addEventListener("click", async () => { await loadKids(); ttSel = HB.kids.length > 1 ? "all" : 0; drawTT(); openDlg("ttDlg"); });
@@ -1943,8 +1957,8 @@ const S = (() => {
     try { await document.fonts.ready; } catch (e) {}
     const logo = await loadImg("eod-logo.png");
     const wk = weekOf(ttList()), all = ttSel === "all", DAYS = { Mon: "MONDAY", Tue: "TUESDAY", Wed: "WEDNESDAY", Thu: "THURSDAY", Fri: "FRIDAY", Sat: "SATURDAY", Sun: "SUNDAY" };
-    const W = 1240, RH = all ? 74 : 62, rows = wk.reduce((n, d) => n + d[1].length, 0), top = 460;
-    const H2 = top + rows * RH + wk.length * 86 + 330;
+    const W = 1240, RH = all ? 74 : 62, NH = 28, rows = wk.reduce((n, d) => n + d[1].length, 0), notes = wk.reduce((n, d) => n + d[1].filter(c => c.note).length, 0), top = 460;
+    const H2 = top + rows * RH + notes * NH + wk.length * 86 + 330;
     const c = document.createElement("canvas"); c.width = W; c.height = H2; const x = c.getContext("2d");
     x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, W, H2);
     const g = x.createLinearGradient(0, 0, 0, 380); g.addColorStop(0, "#F8C6E0"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, W, 380);
@@ -1965,9 +1979,9 @@ const S = (() => {
     let y = top; x.textAlign = "left";
     const bar = cc => /tumbl/i.test(cc.sub) ? "#F3A6CF" : cc.disc === "dance" ? (/hip hop/i.test(cc.sub) && !cc.team.match(/Novice|Inter|Premier/) ? "#2A2730" : "#9C96A2") : "#C2287A";
     wk.forEach(([d, cs]) => {
-      const h = cs.length * RH + (all ? 40 : 46); rr(90, y, W - 180, h, 26); x.fillStyle = "#FFF7FB"; x.fill(); x.strokeStyle = "#F4D3E5"; x.lineWidth = 2; x.stroke();
+      const h = cs.length * RH + cs.filter(c => c.note).length * NH + (all ? 40 : 46); let off = 0; rr(90, y, W - 180, h, 26); x.fillStyle = "#FFF7FB"; x.fill(); x.strokeStyle = "#F4D3E5"; x.lineWidth = 2; x.stroke();
       x.fillStyle = "#E0609F"; x.font = "800 21px Montserrat, Arial"; if ("letterSpacing" in x) x.letterSpacing = "4px"; x.fillText(DAYS[d] || d.toUpperCase(), 128, y + 52); if ("letterSpacing" in x) x.letterSpacing = "0px";
-      cs.forEach((cc, i) => { const yy = y + 54 + i * RH;
+      cs.forEach((cc, i) => { const yy = y + 54 + i * RH + off; if (cc.note) off += NH;
         if (cc.kc) { rr(330, yy - 38, W - 180 - 260, 60, 18); x.fillStyle = cc.kc[1]; x.fill(); x.beginPath(); x.arc(364, yy - 8, 20, 0, Math.PI * 2); x.fillStyle = cc.kc[0]; x.fill();
           x.fillStyle = "#FFFFFF"; x.font = "900 20px Montserrat, Arial"; x.textAlign = "center"; x.fillText(cc.who[0], 364, yy); x.textAlign = "left"; }
         else { x.fillStyle = bar(cc); rr(344, yy - 24, 7, 32, 3.5); x.fill(); }
@@ -1976,7 +1990,8 @@ const S = (() => {
         const label = cc.sub ? `${cc.team} ${cc.sub}` : cc.team;
         x.font = "700 25px Montserrat, Arial"; const maxw = cc.kc ? 420 : 470; let lab = label; while (x.measureText(lab).width > maxw && lab.length > 8) lab = lab.slice(0, -2); if (lab !== label) lab += "…";
         x.fillText(lab, lx, yy);
-        if (cc.room) { x.textAlign = "right"; x.fillStyle = "#8C848F"; x.font = "600 18px Montserrat, Arial"; x.fillText(cc.room, W - 124, yy); x.textAlign = "left"; } });
+        if (cc.room) { x.textAlign = "right"; x.fillStyle = "#8C848F"; x.font = "600 18px Montserrat, Arial"; x.fillText(cc.room, W - 124, yy); x.textAlign = "left"; }
+        if (cc.note) { x.fillStyle = "#E0609F"; x.font = "italic 600 20px Montserrat, Arial"; x.fillText(cc.note, lx, yy + 30); } });
       y += h + 40; });
     const off = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].filter(d => !wk.some(w => w[0] === d)).map(d => DAYS[d]);
     x.textAlign = "center";
