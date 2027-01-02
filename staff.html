@@ -1672,11 +1672,12 @@ $("pushFam").addEventListener("click", async () => {
 });
 
 // ---------- siblings: athletes with the same parent email can apply for each other on the reveal page ----------
+const famKey = a => a.ownFamily ? "own:" + a.id : String(a.parentEmail || "").trim().toLowerCase();
 async function syncSiblings() {
   const groups = new Map();
-  roster.forEach(a => { const e = String(a.parentEmail || "").trim().toLowerCase(); if (!e || !a.code || !placements.has(a.code)) return; if (!groups.has(e)) groups.set(e, []); groups.get(e).push(a.code); });
+  roster.forEach(a => { const e = famKey(a); if (!e || !a.code || !placements.has(a.code)) return; if (!groups.has(e)) groups.set(e, []); groups.get(e).push(a.code); });
   const ops = [];
-  roster.forEach(a => { if (!a.code || !placements.has(a.code)) return; const pl = placements.get(a.code), e = String(a.parentEmail || "").trim().toLowerCase();
+  roster.forEach(a => { if (!a.code || !placements.has(a.code)) return; const pl = placements.get(a.code), e = famKey(a);
     const want = (groups.get(e) || []).filter(c => c !== a.code).sort(), have = (Array.isArray(pl.sibs) ? pl.sibs : []).slice().sort();
     if (want.join() !== have.join()) { ops.push([doc(db, "placements", a.code), { sibs: want.length ? want : deleteField() }]); pl.sibs = want; } });
   if (ops.length) try { await commitAll(ops); } catch (e) {}
@@ -1955,7 +1956,7 @@ let txBatch = "";
 function families() {
   const by = new Map();
   roster.forEach(a => { const pl = a.code && placements.get(a.code); if (!pl || pl.leaving || !(pl.teams || []).length) return;
-    const k = String(a.parentEmail || "").trim().toLowerCase() || "id:" + a.id; if (!by.has(k)) by.set(k, []); by.get(k).push(a); });
+    const k = famKey(a) || "id:" + a.id; if (!by.has(k)) by.set(k, []); by.get(k).push(a); });
   return [...by.values()].map(kids => { kids.sort((x, y) => (x.firstName || "").localeCompare(y.firstName || ""));
     const ph = kids.map(a => mobileOf(a.parentPhone)).find(Boolean) || "", sent = kids.map(a => placements.get(a.code)).find(p => p.seasonTextAt);
     const bs = kids.map(a => placements.get(a.code).textBatch).filter(Boolean), batch = bs.includes("Complex") ? "Complex" : bs[0] || "";
@@ -1966,6 +1967,11 @@ function families() {
 const famNames = f => { const n = f.kids.map(a => cap(String(a.firstName || "").toLowerCase())); return n.length > 1 ? n.slice(0, -1).join(", ") + " & " + n[n.length - 1] : n[0]; };
 function familyText(f) { const hi = firstOf(f.parent);
   return `Hi${hi ? " " + hi : ""}! ${famNames(f)}'s 2027 timetable is ready 💗\n\nView your timetable, enrol, and apply for extra classes and private lessons here:\n${seasonLink(f.kids[0])}\n\nThe EOD app is coming soon. Families who have enrolled will have access when it's released.\n\nEnrolment is due by Wednesday 20 January.\n\nPlease don't reply to this text. For any questions, tap Contact us on the page.\n\nEOD Allstars`; }
+async function splitFamily(kids, on) {
+  await commitAll(kids.map(a => [doc(db, "roster", a.id), on ? { ownFamily: true } : { ownFamily: deleteField() }]));
+  kids.forEach(a => { if (on) a.ownFamily = true; else delete a.ownFamily; });
+  await syncSiblings();
+}
 async function holdText(f, on) {
   const ops = f.kids.map(a => [doc(db, "placements", a.code), on ? { textHold: true, textHoldBy: meName() } : { textHold: deleteField(), textHoldBy: deleteField() }]);
   await commitAll(ops); f.kids.forEach(a => { const p = placements.get(a.code); if (on) { p.textHold = true; p.textHoldBy = meName(); } else { delete p.textHold; delete p.textHoldBy; } });
@@ -2019,6 +2025,11 @@ function renderTexts() {
       em.addEventListener("click", () => { markText(f, true).then(renderTexts).catch(() => {}); }); acts.append(em); }
     if (!f.sent) { const h = document.createElement("button"); h.type = "button"; h.className = "btn ghost small"; h.textContent = f.hold ? "✅ Ready to text" : "✋ Don't text yet";
       h.onclick = async () => { h.disabled = true; try { await holdText(f, !f.hold); renderTexts(); say("txMsg", f.hold ? `${famNames(f)} ${f.last} moved back to To send.` : `${famNames(f)} ${f.last} won't be texted yet. Find them under "Not yet".`, "ok"); } catch (e) { h.disabled = false; say("txMsg", "Couldn't save. Try again.", "err"); } }; acts.append(h); }
+    if (f.kids.length > 1) { const sp = document.createElement("button"); sp.type = "button"; sp.className = "btn ghost small"; sp.textContent = "✂️ Not siblings, split";
+      sp.onclick = async () => { if (!sp.dataset.sure) { sp.dataset.sure = "1"; sp.textContent = `Tap again to split ${famNames(f)}`; setTimeout(() => { sp.textContent = "✂️ Not siblings, split"; delete sp.dataset.sure; }, 4000); return; }
+        sp.disabled = true; try { await splitFamily(f.kids, true); renderTexts(); say("txMsg", `${famNames(f)} are now separate families, with a text each.`, "ok"); } catch (e) { sp.disabled = false; say("txMsg", "Couldn't save. Try again.", "err"); } }; acts.append(sp); }
+    else if (f.kids[0].ownFamily) { const jn = document.createElement("button"); jn.type = "button"; jn.className = "btn ghost small"; jn.textContent = "🔗 Join back with siblings";
+      jn.onclick = async () => { jn.disabled = true; try { const e = String(f.kids[0].parentEmail || "").trim().toLowerCase(); await splitFamily(roster.filter(a => a.ownFamily && String(a.parentEmail || "").trim().toLowerCase() === e), false); renderTexts(); say("txMsg", "Joined back with the other children on the same email.", "ok"); } catch (e) { jn.disabled = false; say("txMsg", "Couldn't save. Try again.", "err"); } }; acts.append(jn); }
     if (f.sent) { const u = document.createElement("button"); u.type = "button"; u.className = "btn ghost small"; u.textContent = "Not sent"; u.onclick = async () => { try { await markText(f, false); renderTexts(); } catch (e) { say("txMsg", "Couldn't save. Try again.", "err"); } }; acts.append(u); }
     info.append(acts); c.append(info); box.append(c);
   });
