@@ -1856,8 +1856,9 @@ const S = (() => {
     const back = P.status === "accepted" || P.status === "chat";
     $("startSub").textContent = back ? "Welcome back. Watch your reveal again or go straight to your placements." : "Your placement is ready.";
     $("toSummary").hidden = !back;
-    if (!P.demo && !P.openedAt) dbReady.then(d => d.opened(P.code));
-    if (!P.demo) loadKids().then(ks => dbReady.then(d => { if (!d.seasonOpened) return; (ks || []).forEach(k => { if (k.code === P.code ? !P.seasonOpenedAt : !k.seasonOpened) d.seasonOpened(k.code); }); })).catch(() => {});
+    const PREVIEW = /[?&]preview=1\b/.test(location.search); // staff checking a timetable: don't count it as the family opening it
+    if (!P.demo && !PREVIEW && !P.openedAt) dbReady.then(d => d.opened(P.code));
+    if (!P.demo && !PREVIEW) loadKids().then(ks => dbReady.then(d => { if (!d.seasonOpened) return; (ks || []).forEach(k => { if (k.code === P.code ? !P.seasonOpenedAt : !k.seasonOpened) d.seasonOpened(k.code); }); })).catch(() => {});
     buildSummary();
     flashGo(); show("start"); bg("opening", .38, 3);
     P.teams.forEach(loadLogo);
