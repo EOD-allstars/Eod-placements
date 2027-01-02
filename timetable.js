@@ -30,7 +30,7 @@ window.EOD_TIMETABLE = {
   "Pink Couture": [["Thu", "7:30", "9:00", "Team training", "", "Cheer 02"], ["Fri", "6:45", "8:15", "Team training", "", "Cheer 02"]],
   "Pink Ladies": [["Thu", "8:00", "9:00", "Hip Hop", "", "Dance 01"]],
   "Pink Panthers": [["Mon", "7:00", "9:00", "Team training", "", "Cheer 01"], ["Wed", "7:00", "9:00", "Team training", "", "Cheer 01"]],
-  "Pink Poison": [["Mon", "4:00", "5:45", "Team training", "", "Cheer 02"], ["Wed", "7:00", "7:45", "Team training", "", "Cheer 02"]],
+  "Pink Poison": [["Mon", "4:00", "5:45", "Team training", "", "Cheer 02"], ["Wed", "7:00", "9:00", "Team training", "", "Cheer 02"]],
   "Senior Intermediate": [["Tue", "4:45", "5:45", "Technique", "", "Dance 02"], ["Tue", "5:45", "6:45", "Jazz", "Jazz", "Dance 02"], ["Fri", "5:45", "6:45", "Lyrical", "Lyrical", "Dance 01"]],
   "Senior Novice": [["Wed", "6:00", "6:45", "Technique", "", "Dance 03"], ["Wed", "6:45", "7:30", "Lyrical", "Lyrical", "Dance 03"], ["Wed", "7:30", "8:15", "Hip Hop", "Hip Hop", "Dance 01"], ["Wed", "8:15", "9:00", "Jazz", "Jazz", "Dance 01"]],
   "Sparkle": [["Sat", "10:45", "12:00", "Team training", "", "Cheer 01"]],
