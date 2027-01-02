@@ -1939,10 +1939,10 @@ const S = (() => {
       const labels = [c.sub ? `${c.team} ${c.sub}` : c.team, ...c.team.split(" / ").map(t => c.sub ? `${t} ${c.sub}` : t)].map(nrm);
       const a = adj.find(x => x.day === c.day && labels.includes(nrm(x.cls))); if (!a) return true;
       if (a.hide) return false;
-      const st = m24(a.start), en = m24(a.end);
-      if (st != null || en != null) { const m = String(c.short || "").match(/^([\d:]+)–([\d:]*)$/), s0 = st != null ? h12(st) : (m ? m[1] : ""), e0 = en != null ? h12(en) : (m ? m[2] : "");
-        c.short = `${s0}–${e0}`; c.time = `${s0}–${e0}${en != null ? (en >= 720 ? "pm" : "am") : ((String(c.time).match(/(am|pm)$/) || [""])[0])}`; if (st != null) c.sort = st; }
-      if (a.note) c.note = String(a.note).slice(0, 80);
+      // keep the class's real time; a changed start or finish shows as a note instead
+      const st = m24(a.start), en = m24(a.end), ampm = v => h12(v) + (v >= 720 ? "pm" : "am");
+      const auto = [st != null ? `Arrives at ${ampm(st)}` : "", en != null ? `Leaves at ${ampm(en)}` : ""].filter(Boolean).join(", ");
+      if (a.note || auto) c.note = String(a.note || auto).slice(0, 80);
       return true; });
   }
   function weekOf(list) {
